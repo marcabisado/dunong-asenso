@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<!-- Made by Dunong (https://dunong.org). Free to use and share. Keep the visible "Made by Dunong" credit and do not sell it. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#48b327">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to compute food cost and profit for a carinderia · Dunong Asenso</title>
+<meta name="description" content="A food-costing guide for carinderias: cost per serving, pricing ulam, deciding how much to cook, cutting leftovers and tracking daily income. With a worked example.">
+<link rel="canonical" href="https://asenso.dunong.org/guides/en/carinderia-food-costing-and-profit/"><link rel="alternate" hreflang="fil" href="https://asenso.dunong.org/guides/gastos-at-tubo-ng-carinderia/"><link rel="alternate" hreflang="en" href="https://asenso.dunong.org/guides/en/carinderia-food-costing-and-profit/"><link rel="alternate" hreflang="x-default" href="https://asenso.dunong.org/guides/gastos-at-tubo-ng-carinderia/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Dunong Asenso">
+<meta property="og:title" content="How to compute food cost and profit for a carinderia"><meta property="og:description" content="A food-costing guide for carinderias: cost per serving, pricing ulam, deciding how much to cook, cutting leftovers and tracking daily income. With a worked example."><meta property="og:url" content="https://asenso.dunong.org/guides/en/carinderia-food-costing-and-profit/">
+<meta property="og:image" content="https://asenso.dunong.org/og.png"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "How to compute food cost and profit for a carinderia", "description": "A food-costing guide for carinderias: cost per serving, pricing ulam, deciding how much to cook, cutting leftovers and tracking daily income. With a worked example.", "url": "https://asenso.dunong.org/guides/en/carinderia-food-costing-and-profit/", "inLanguage": "en", "author": {"@type": "Organization", "name": "Dunong", "url": "https://dunong.org"}, "publisher": {"@type": "Organization", "name": "Dunong", "url": "https://dunong.org"}, "dateModified": "2026-12-12"}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Dunong Asenso", "item": "https://asenso.dunong.org/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://asenso.dunong.org/guides/en/"}, {"@type": "ListItem", "position": 3, "name": "How to compute food cost and profit for a carinderia", "item": "https://asenso.dunong.org/guides/en/carinderia-food-costing-and-profit/"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What percentage of the price should ingredients be?", "acceptedAnswer": {"@type": "Answer", "text": "Many food businesses aim for about 30% to 40%. In low-priced carinderias it is sometimes higher. What matters is that the rest still covers rent, electricity, wages and profit."}}, {"@type": "Question", "name": "What if meat prices go up?", "acceptedAnswer": {"@type": "Answer", "text": "Recompute the cost per serving. You can trim the meat slightly, add vegetables, or raise prices gradually."}}, {"@type": "Question", "name": "Should gas be included in the cost?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, even as an estimate. Divide the price of a tank by the days it lasts, then by the number of pots per day."}}, {"@type": "Question", "name": "How do I know which dishes make money?", "acceptedAnswer": {"@type": "Answer", "text": "Enter the cost per serving for each dish in the app. Report shows the best sellers, and Items shows the profit per serving."}}]}]</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Lora:ital@0;1&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e140b);--ink:light-dark(#16240f,#e9f2e3);--soft:light-dark(#5b6b52,#a7b89c);--line:light-dark(#dfe8d6,#2b3a23);--card:light-dark(#f6fbf2,#172012);--mat:light-dark(#48b327,#2f6e19);--acd:light-dark(#2c7a12,#8fdc6f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acd)}
+.hero{background:var(--mat);padding:20px max(5vw,16px) clamp(36px,5vw,64px)}
+.hero .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px;margin-bottom:clamp(20px,4vw,40px)}
+.hero .nav a{color:#0d2606;font-weight:600;text-decoration:none}.hero .nav a.made{font-weight:400;font-size:13px;opacity:.8}
+.hero small{font-weight:600;font-size:15px;color:#0d2606;opacity:.85}
+h1{font-size:clamp(32px,5.2vw,52px);line-height:1.06;margin:6px 0 12px;font-weight:700;color:#0d2606;text-wrap:balance;max-width:20em}
+.hero p{margin:0;max-width:38em;color:#0d2606;font-size:18px}
+.hero .lsw{font-size:14px;color:#0d2606}.hero .lsw b{font-weight:700}
+@media(prefers-color-scheme:dark){.hero .nav a,.hero small,.hero h1,.hero p,.hero .lsw{color:#f0f8ea}}
+main{padding:clamp(28px,4vw,48px) max(5vw,16px) 56px}
+.art{max-width:740px;margin:0 auto}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;margin:0 0 28px}
+.toc b{width:100%}
+h2{font-size:clamp(24px,3vw,30px);line-height:1.15;margin:40px 0 10px;text-wrap:balance}
+h3{font-size:19px;margin:24px 0 4px}
+ul,ol{padding-left:1.3em}li{margin:4px 0}
+.note{color:var(--soft);font-size:15px}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:34px 0;padding:20px 22px;border-radius:16px;background:var(--mat);color:#0d2606}
+.cta p{margin:0;flex:1 1 260px;color:#0d2606;font-weight:600}
+@media(prefers-color-scheme:dark){.cta,.cta p{color:#f0f8ea}}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;background:#0d2606;color:#eaf8e0;font-weight:600;text-decoration:none}
+.ex{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px 18px;margin:12px 0}
+.ex .lb{display:block;font-size:13px;font-weight:600;color:var(--soft);margin-bottom:4px}
+.ex p{margin:0 0 4px;font-family:Lora,Georgia,serif;font-size:18px;line-height:1.5}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;max-width:1000px;margin:0 auto}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;text-decoration:none;color:inherit}
+.card h2,.card h3{font-size:22px;margin:0 0 6px;line-height:1.2}.card p{margin:0;color:var(--soft);font-size:16px}.card span.go{display:inline-block;margin-top:12px;font-weight:600;color:var(--acd)}
+.card .ic{font-size:30px;display:block;margin-bottom:6px}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.03em;padding:2px 9px;border-radius:999px;background:var(--mat);color:#0d2606;margin-bottom:8px}
+.tag.soon{background:var(--line);color:var(--soft)}
+footer.lfoot a{color:var(--acd)}
+@media print{.hero .nav,.cta,.dfam,.lfoot{display:none!important}}
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[hreflang]');if(a){try{localStorage.setItem('asenso-lang',a.getAttribute('hreflang')==='en'?'en':'tl')}catch(x){}}})</script>
+</head>
+<body>
+<header class="hero">
+ <div class="nav"><a href="/guides/en/">‹ Guides</a><span class="lsw"><a href="/guides/gastos-at-tubo-ng-carinderia/" hreflang="fil" lang="fil">Tagalog</a> · <b>English</b> · <a class="made" href="https://dunong.org" target="_blank" rel="noopener">Made by Dunong</a></span></div>
+ <small>Guide · Carinderia</small>
+ <h1>How to compute food cost and profit for a carinderia</h1>
+ <p>A carinderia&#x27;s income depends on three things: the right cost per serving, cooking the right amount, and keeping leftovers small. Here is how to work out each one.</p>
+</header>
+<main>
+<article class="art">
+<nav class="toc" aria-label="Contents"><b>In this guide</b><a href="#serving">Cost per serving</a><a href="#price">Pricing ulam</a><a href="#amount">How much to cook</a><a href="#leftover">Cut leftovers</a><a href="#daily">Daily numbers</a><a href="#faq">FAQ</a></nav>
+
+<h2 id="serving">1. Work out the cost per serving</h2>
+<p>List every ingredient in one pot and its price, including oil, garlic, onion, seasoning and gas.</p>
+<div class="ex"><span class="lb">Example: chicken adobo, one pot</span>
+<p>Chicken 2 kilos: ₱440 · Soy sauce, vinegar, garlic, pepper, bay leaf: ₱45 · Oil: ₱20 · Gas (estimate): ₱25</p>
+<p>Total: ₱530 · Servings: 20</p>
+<p><b>Cost per serving: ₱26.50</b></p></div>
+<p>Use the same ladle or container every day so servings stay the same. When servings vary, profit varies too.</p>
+
+<h2 id="price">2. Set the price of each ulam</h2>
+<p>Many food businesses aim for ingredients to be about 30% to 40% of the selling price. The rest covers rent, electricity, water, wages, containers and your profit.</p>
+<div class="ex"><span class="lb">Example</span><p>Cost per serving ₱26.50. At a 40% target: ₱26.50 ÷ 0.40 = ₱66.25. At 45%: ₱58.90.</p><p>If customers in your area can only pay ₱50, make the serving smaller, change the cut of meat, or add more vegetables.</p></div>
+<p>Not every dish needs the same profit. A favorite dish can earn less as long as rice, vegetables and drinks earn more.</p>
+
+<div class="cta"><p>Track sales, credit, stock and profit for free with Dunong Tinda. No sign-up, works offline.</p><a class="btn" href="/tinda/">Open Dunong Tinda ›</a></div><h2 id="amount">3. How much should you cook?</h2>
+<p>Look at past sales. In Dunong Tinda, <b>Report → 7 days</b> shows how many servings of each dish sold. If adobo usually sells about 18 servings a day, do not cook 30.</p>
+<ul>
+<li>Sales differ on Mondays, paydays and school days.</li>
+<li>Selling out by 2 p.m. is better than half a pot left over.</li>
+</ul>
+
+<h2 id="leftover">4. Cut leftovers</h2>
+<ul>
+<li>Set <b>Today's menu</b> and serving counts in the app. They count down as you sell, so slow dishes are easy to spot.</li>
+<li>In the afternoon, offer a "budget meal" or lower the price of slow dishes a little before closing.</li>
+<li>Note how many servings of each dish were left. After a week you will know which to cook less of.</li>
+<li>Follow safe food handling. Do not sell food that has been out too long or smells off.</li>
+</ul>
+
+<h2 id="daily">5. Daily numbers</h2>
+<p>Before going home, check three numbers: <b>sales</b>, <b>market spending</b> and <b>cash in the drawer</b>. In Dunong Tinda, record the market run as an expense and use <b>Cash count</b> to see whether the money matches your sales.</p>
+
+<h2 id="faq">Frequently asked questions</h2><h3>What percentage of the price should ingredients be?</h3><p>Many food businesses aim for about 30% to 40%. In low-priced carinderias it is sometimes higher. What matters is that the rest still covers rent, electricity, wages and profit.</p><h3>What if meat prices go up?</h3><p>Recompute the cost per serving. You can trim the meat slightly, add vegetables, or raise prices gradually.</p><h3>Should gas be included in the cost?</h3><p>Yes, even as an estimate. Divide the price of a tank by the days it lasts, then by the number of pots per day.</p><h3>How do I know which dishes make money?</h3><p>Enter the cost per serving for each dish in the app. Report shows the best sellers, and Items shows the profit per serving.</p>
+<h2>More guides</h2><ul><li><a href="/guides/en/how-to-use-dunong-tinda/">How to use Dunong Tinda, a free POS for small stores</a></li><li><a href="/guides/en/managing-customer-credit-utang/">How to manage customer credit (utang) without losing money</a></li><li><a href="/guides/en/pricing-and-markup-for-sari-sari-stores/">How to price items in a sari-sari store: markup, margin and tingi</a></li></ul>
+<p class="note" style="margin-top:32px">A guide from Dunong Asenso, free tools for business, savings and money. Updated 2026-12-12.</p>
+</article>
+</main>
+<footer class="lfoot" style="padding:22px max(4vw,16px);text-align:center;font-size:15px"><a href="/" style="font-weight:600">Dunong Asenso</a> · <a href="/guides/en/" style="font-weight:600">Guides</a> · <a href="/privacy/" style="font-weight:600">Privacy</a></footer>
+<!-- dunong-family --><nav class="dfam" aria-label="Dunong sites"><style>.dfam{border-top:1px solid rgba(127,140,150,.28);padding:22px max(5vw,16px) 26px;font:14px/1.45 system-ui,sans-serif;color:inherit}.dfam-in{max-width:980px;margin:0 auto}.dfam-h{margin:0 0 10px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;opacity:.72}.dfam-h a{color:inherit;font-weight:700}.dfam ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.dfam li>*{display:block;height:100%;box-sizing:border-box;padding:10px 12px;border:1px solid rgba(127,140,150,.28);border-left:4px solid var(--dfc);border-radius:10px;color:inherit;text-decoration:none}.dfam a.dfam-c:hover,.dfam a.dfam-c:focus-visible{background:rgba(127,140,150,.10)}.dfam b{display:block;font-size:15px}.dfam span{display:block;opacity:.75}.dfam em{font-style:normal;font-size:12px;opacity:.7}@media print{.dfam{display:none!important}}</style><div class="dfam-in"><p class="dfam-h">Bahagi ng <a href="https://dunong.org/">Dunong</a></p><ul><li style="--dfc:#ffb733"><a class="dfam-c" href="https://balita.dunong.org/"><b>☀️ Balitang Panalo</b><span>Good news para sa bawat Pilipino, araw-araw</span></a></li><li style="--dfc:#63cccb"><a class="dfam-c" href="https://basa.dunong.org/"><b>📖 Dunong Basa</b><span>Bible-based reading practice para sa mga bata</span></a></li><li style="--dfc:#e3c786"><a class="dfam-c" href="https://agapay.dunong.org/"><b>⭐ Dunong Agapay</b><span>Libreng tools para sa church, school at iba pang organization</span></a></li><li style="--dfc:#48b327"><a class="dfam-c" href="/" aria-current="page"><b>🌱 Dunong Asenso</b><span>Libreng tools para sa negosyo, ipon at pera</span><em>Nandito ka</em></a></li><li style="--dfc:#8fcf6a"><a class="dfam-c" href="https://laro.dunong.org/"><b>🎮 Dunong Laro</b><span>Libreng Bible games para sa mga bata at kabataan</span></a></li></ul></div></nav><!-- /dunong-family -->
+</body>
+</html>

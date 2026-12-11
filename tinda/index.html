@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<!-- Made by Dunong (https://dunong.org). Free to use and share. Keep the visible "Made by Dunong" credit and do not sell it. -->
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dunong Tinda · Libreng POS para sa sari-sari store at carinderia</title>
+<meta name="description" content="Libreng POS app para sa sari-sari store, carinderia at online seller. Benta, sukli, listahan ng utang, stock, gastos at kita. Walang sign-up, gumagana kahit walang internet.">
+<link rel="canonical" href="https://asenso.dunong.org/tinda/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#48b327">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tinda">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Dunong Asenso">
+<meta property="og:title" content="Dunong Tinda · Libreng POS para sa sari-sari store at carinderia">
+<meta property="og:description" content="Benta, sukli, utang, stock at kita sa isang libreng app. Walang sign-up, gumagana offline.">
+<meta property="og:url" content="https://asenso.dunong.org/tinda/"><meta property="og:image" content="https://asenso.dunong.org/og.png"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Dunong Tinda","applicationCategory":"BusinessApplication","operatingSystem":"Android, iOS, Windows, macOS (web browser)","url":"https://asenso.dunong.org/tinda/","description":"Free point-of-sale app for sari-sari stores, carinderias and online sellers in the Philippines: sales, change, customer credit (utang), stock, expenses and profit. No sign-up, works offline.","inLanguage":["fil","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"PHP"},"publisher":{"@type":"Organization","name":"Dunong","url":"https://dunong.org"}}</script>
+<style>
+:root{color-scheme:light dark;
+--g:#48b327;--gd:light-dark(#2c7a12,#8fdc6f);--btn:light-dark(#1d5410,#48b327);--btnink:light-dark(#ffffff,#0d2606);
+--bg:light-dark(#f6f9f3,#0e140b);--card:light-dark(#ffffff,#172012);--ink:light-dark(#16240f,#e9f2e3);--soft:light-dark(#5b6b52,#a7b89c);
+--line:light-dark(#dfe8d6,#2b3a23);--tint:light-dark(#e9f6e2,#1d2e15);--red:light-dark(#b3261e,#ff8a80);--redt:light-dark(#fdecea,#3a1512);--amber:light-dark(#8a5a00,#ffcc66);--ambert:light-dark(#fff4d6,#33280c)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:var(--g);color:#0d2606}
+.top h1{font-size:18px;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.top .lg,.welcome .lg{border:0;background:rgba(255,255,255,.35);border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;color:#0d2606}
+#view{max-width:760px;margin:0 auto;padding:14px 14px 150px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{border:0;background:none;padding:8px 2px 9px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;color:var(--soft)}
+.tabs button b{font-size:21px;line-height:1.1;font-weight:400}
+.tabs button[aria-current=page]{color:var(--gd);font-weight:700}
+h2{font-size:21px;margin:4px 0 12px}
+h3{font-size:16px;margin:18px 0 8px}
+.row{display:flex;gap:8px;align-items:center}.row>.grow{flex:1}
+.wrap{flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--btn);color:var(--btnink);font-weight:700;text-decoration:none}
+.btn.sec{background:var(--tint);color:var(--ink)}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn.red{background:var(--redt);color:var(--red)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+.btn.full{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+input[type=text],input[type=number],input[type=tel],input[type=search],input[type=date],select,textarea{width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px}
+textarea{min-height:70px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--g);outline-offset:0;border-color:transparent}
+label.f{display:block;margin:10px 0}label.f>span{display:block;font-size:14px;font-weight:600;color:var(--soft);margin-bottom:4px}
+.hint{font-size:13px;color:var(--soft);margin:4px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-size:14px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:transparent;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:104px;padding:10px 6px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:center}
+.tile:active{transform:scale(.97)}
+.tile .em{font-size:28px;line-height:1}
+.tile .nm{font-size:14px;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile .pr{font-size:14px;color:var(--gd);font-weight:700}
+.tile .st{position:absolute;top:5px;right:6px;font-size:11px;padding:1px 6px;border-radius:999px;background:var(--tint);color:var(--soft)}
+.tile .st.low{background:var(--ambert);color:var(--amber)}.tile .st.out{background:var(--redt);color:var(--red)}
+.tile .qn{position:absolute;top:5px;left:6px;min-width:22px;height:22px;border-radius:999px;background:var(--btn);color:var(--btnink);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.tile.out{opacity:.55}
+.tile.add{border-style:dashed;color:var(--soft)}
+.cartbar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:5;padding:0 12px 10px;pointer-events:none}
+.cartbar button{pointer-events:auto;display:flex;width:100%;max-width:736px;margin:0 auto;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:0 18px;border:0;border-radius:16px;background:var(--btn);color:var(--btnink);font-weight:700;font-size:17px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:12px}
+.li{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.li:last-child{border-bottom:0}
+.li .em{font-size:24px;width:32px;text-align:center;flex:none}
+.li .mid{flex:1}.li .mid b{display:block;font-weight:600}.li .mid small{display:block;color:var(--soft);font-size:13px}
+.li .amt{font-weight:700;white-space:nowrap;text-align:right}.li .amt small{display:block;font-weight:400;color:var(--soft);font-size:12px}
+.red{color:var(--red)}.green{color:var(--gd)}.soft{color:var(--soft)}
+.big{font-size:30px;font-weight:800;line-height:1.1}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat small{display:block;color:var(--soft);font-size:13px}.stat b{display:block;font-size:22px;margin-top:2px}
+.stat.hl{background:var(--tint);border-color:transparent}
+.empty{text-align:center;padding:30px 16px;color:var(--soft)}
+.empty .em{font-size:44px}
+.banner{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--ambert);color:var(--amber);font-size:14px;margin-bottom:12px}
+.banner .btn{margin-left:auto}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.42);display:flex;align-items:flex-end;justify-content:center}
+.sh-in{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{align-items:center}.sh-in{border-radius:20px}}
+.sh-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}.sh-h h2{flex:1;margin:0}
+.x{border:0;background:var(--tint);width:38px;height:38px;border-radius:999px;font-size:18px}
+.cl{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.cl .mid{flex:1}.cl .mid b{display:block;font-weight:600}.cl .mid small{color:var(--soft)}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:18px;font-weight:700}
+.qty input{width:56px;min-height:36px;padding:4px;text-align:center}
+.tot{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0}
+.tot.main{font-size:24px;font-weight:800}
+.pm{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin:6px 0 10px}
+.pm button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.pm button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:transparent}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.quick button{flex:1 1 64px;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.change{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:14px;background:var(--tint);font-size:20px;font-weight:800;margin:8px 0}
+.change.neg{background:var(--redt);color:var(--red)}
+.emojis{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:4px;max-height:150px;overflow:auto;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.emojis button{border:0;background:none;font-size:24px;height:42px;border-radius:8px}
+.emojis button[aria-pressed=true]{background:var(--tint);outline:2px solid var(--g)}
+.unit{display:grid;grid-template-columns:1.3fr 1fr 1fr 40px;gap:6px;align-items:end;margin:6px 0}
+.unit .x{width:40px;height:46px;border-radius:12px}
+.unit small{font-size:12px;color:var(--soft)}
+.chk{display:flex;align-items:center;gap:10px;margin:10px 0;font-weight:600}
+.chk input{width:22px;height:22px;accent-color:var(--g)}
+.seg{display:flex;background:var(--tint);border-radius:12px;padding:3px;gap:3px;margin:6px 0 10px}
+.seg button{flex:1;border:0;background:none;min-height:40px;border-radius:10px;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.bar{height:8px;border-radius:99px;background:var(--tint);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--g)}
+.receipt{background:#fff;color:#111;border-radius:12px;padding:16px;font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;border:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:30;background:#16240f;color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+.welcome{max-width:640px;margin:0 auto;padding:18px 16px 60px}
+.welcome .hero{background:var(--g);color:#0d2606;border-radius:20px;padding:22px 20px;margin-bottom:16px}
+.welcome .hero h1{font-size:28px;line-height:1.1;margin:0 0 8px}
+.welcome .hero p{margin:0;font-size:17px}
+.welcome ul.feat{padding-left:1.2em}.welcome ul.feat li{margin:5px 0}
+.types{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 12px}
+.types button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-weight:600}
+.types button b{font-size:30px;font-weight:400}
+.types button[aria-pressed=true]{outline:3px solid var(--g);border-color:transparent;background:var(--tint)}
+.made{display:block;text-align:center;font-size:13px;color:var(--soft);margin:18px 0 0}
+.made a{color:var(--gd)}
+video.scan{width:100%;border-radius:14px;background:#000;max-height:50vh;object-fit:cover}
+@media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;left:0;top:0;width:58mm;padding:0;border:0;font-size:11px}@page{margin:3mm}}
+</style>
+</head>
+<body>
+<!-- First visit: welcome + setup (also what search engines read) -->
+<section class="welcome" id="welcome" hidden>
+ <div class="hero">
+  <div class="row" style="justify-content:space-between;margin-bottom:10px;font-size:14px"><a href="/" style="color:#0d2606;font-weight:700;text-decoration:none">‹ Dunong Asenso</a><span><button type="button" class="lg" data-setlang="tl">Tagalog</button> <button type="button" class="lg" data-setlang="en">English</button></span></div>
+  <h1 data-ab="tl">Dunong Tinda: libreng POS para sa tindahan mo</h1>
+  <h1 data-ab="en">Dunong Tinda: a free POS for your small store</h1>
+  <p data-ab="tl">Para sa sari-sari store, carinderia, online seller at iba pang maliit na negosyo. Walang sign-up, walang bayad, at gumagana kahit walang internet.</p>
+  <p data-ab="en">For sari-sari stores, carinderias, online sellers and other small businesses. No sign-up, no fees, and it works even without internet.</p>
+ </div>
+ <div class="card">
+  <ul class="feat" data-ab="tl">
+   <li><b>Mabilis na benta</b> na may sukli calculator, cash, GCash, Maya at utang</li>
+   <li><b>Listahan ng utang</b> bawat suki, may paalala na puwedeng i-text</li>
+   <li><b>Tingi at pakete</b>: isang item, iba-ibang presyo (per piraso, per pack, per kilo)</li>
+   <li><b>Stock</b> na kusang bumabawas, may babala kapag paubos na</li>
+   <li><b>Menu ngayon</b> at bilang ng servings para sa carinderia</li>
+   <li><b>Gastos, tubo at kaha</b>: alam mo kung magkano talaga ang kinita</li>
+   <li><b>Lahat ng record nasa phone mo</b>. Walang account, walang password na makakalimutan</li>
+  </ul>
+  <ul class="feat" data-ab="en">
+   <li><b>Fast selling</b> with a change calculator, cash, GCash, Maya and credit (utang)</li>
+   <li><b>Credit list</b> for each regular customer, with reminders you can text</li>
+   <li><b>Tingi and packs</b>: one item, several prices (per piece, per pack, per kilo)</li>
+   <li><b>Stock</b> that updates by itself and warns you when it runs low</li>
+   <li><b>Today's menu</b> and serving counts for carinderias</li>
+   <li><b>Expenses, profit and cash count</b>, so you know what you really earned</li>
+   <li><b>All records stay on your phone</b>. No account, no password to forget</li>
+  </ul>
+ </div>
+ <form class="card" id="setupForm">
+  <h2 data-ab="tl">Simulan na</h2><h2 data-ab="en">Get started</h2>
+  <label class="f"><span data-ab="tl">Pangalan ng tindahan</span><span data-ab="en">Store name</span><input type="text" id="setupName" maxlength="60" placeholder="Aling Nena Sari-sari Store" required></label>
+  <span class="hint" style="display:block;font-weight:600;font-size:14px" data-ab="tl">Anong klase ng negosyo?</span><span class="hint" style="display:block;font-weight:600;font-size:14px" data-ab="en">What kind of business?</span>
+  <div class="types" id="setupTypes">
+   <button type="button" data-type="sari" aria-pressed="true"><b>🏪</b>Sari-sari store</button>
+   <button type="button" data-type="carinderia" aria-pressed="false"><b>🍛</b>Carinderia</button>
+   <button type="button" data-type="online" aria-pressed="false"><b>📦</b>Online seller</button>
+   <button type="button" data-type="other" aria-pressed="false"><b>🛒</b><span data-ab="tl">Iba pa</span><span data-ab="en">Other</span></button>
+  </div>
+  <button class="btn full" type="submit"><span data-ab="tl">Buksan ang tindahan</span><span data-ab="en">Open my store</span></button>
+  <p class="hint" data-ab="tl">May backup ka galing sa ibang phone? <a href="#" id="setupRestore" class="green">I-restore dito</a>.</p>
+  <p class="hint" data-ab="en">Have a backup from another phone? <a href="#" id="setupRestore2" class="green">Restore it here</a>.</p>
+ </form>
+ <p class="hint" style="text-align:center"><a class="green" href="/guides/paano-gamitin-ang-dunong-tinda/" data-ab="tl">Paano gamitin ang Dunong Tinda</a><a class="green" href="/guides/en/how-to-use-dunong-tinda/" data-ab="en">How to use Dunong Tinda</a> · <a class="green" href="/privacy/">Privacy</a></p>
+ <span class="made"><a href="https://dunong.org" target="_blank" rel="noopener">Made by Dunong</a> · Dunong Asenso</span>
+</section>
+
+<div id="app" hidden>
+ <header class="top"><h1 id="bizName">Tinda</h1><button class="lg" id="langBtn" type="button">EN</button></header>
+ <main id="view"></main>
+ <div class="cartbar" id="cartbar" hidden><button type="button" id="cartBtn"></button></div>
+ <nav class="tabs" id="tabs">
+  <button type="button" data-tab="sell"><b>🛒</b><span></span></button>
+  <button type="button" data-tab="credit"><b>📒</b><span></span></button>
+  <button type="button" data-tab="items"><b>📦</b><span></span></button>
+  <button type="button" data-tab="report"><b>📊</b><span></span></button>
+  <button type="button" data-tab="more"><b>☰</b><span></span></button>
+ </nav>
+</div>
+<div id="sheet" class="sheet" hidden><div class="sh-in" id="sheetIn" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+<noscript><p style="padding:20px">Kailangan ng JavaScript para gumana ang Dunong Tinda. / Dunong Tinda needs JavaScript to run.</p></noscript>
+
+<script>
+"use strict";
+/* ========== Language ========== */
+const LK='asenso-lang';
+let lang=(()=>{try{const v=localStorage.getItem(LK);if(v==='en'||v==='tl')return v}catch(e){}return 'tl'})();
+const tt=(en,tl)=>lang==='tl'?tl:en;
+function applyAB(){document.querySelectorAll('[data-ab]').forEach(e=>e.hidden=e.dataset.ab!==lang);document.documentElement.lang=lang==='tl'?'fil':'en'}
+function setLang(l){lang=l;try{localStorage.setItem(LK,l)}catch(e){}applyAB();if(st.settings&&st.settings.setup)renderAll()}
+
+/* ========== Helpers ========== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function peso(c){c=Math.round(c||0);const n=c<0;c=Math.abs(c);return(n?'−':'')+'₱'+(c/100).toLocaleString('en-PH',{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2})}
+function toC(v){const n=parseFloat(String(v==null?'':v).replace(/[^0-9.\-]/g,''));return isFinite(n)?Math.round(n*100):0}
+const inC=c=>c?String(Math.round(c)/100):'';
+function num(v){const n=parseFloat(String(v==null?'':v).replace(/[^0-9.\-]/g,''));return isFinite(n)?n:0}
+const fq=q=>(Math.round(q*100)/100).toLocaleString('en-PH');
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const startOfDay=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+function fdate(t,withTime){const d=new Date(t);const o={month:'short',day:'numeric'};if(d.getFullYear()!==new Date().getFullYear())o.year='numeric';let s=d.toLocaleDateString(lang==='tl'?'fil-PH':'en-PH',o);if(withTime)s+=' '+d.toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'});return s}
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+function focusSoon(el){setTimeout(()=>{const a=document.activeElement;if(!a||a===document.body||!$('#sheetIn').contains(a))el.focus()},60)}
+const sum=(a,f)=>a.reduce((s,x)=>s+(f?f(x):x),0);
+
+/* ========== Storage (IndexedDB, all on this device) ========== */
+const STORES=['kv','sales','credit','expenses','closes'];
+const DB={db:null,mem:false,
+ open(){return new Promise(res=>{try{const r=indexedDB.open('dunong-tinda',1);
+  r.onupgradeneeded=()=>{const d=r.result;STORES.forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:n==='kv'?'k':'id'})})};
+  r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>{this.mem=true;res()}}catch(e){this.mem=true;res()}})},
+ all(s){if(this.mem)return Promise.resolve([]);return new Promise((res,rej)=>{const q=this.db.transaction(s).objectStore(s).getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+ put(s,v){if(this.mem)return Promise.resolve();return new Promise((res,rej)=>{const tx=this.db.transaction(s,'readwrite');tx.objectStore(s).put(v);tx.oncomplete=res;tx.onerror=()=>{rej(tx.error);toast(tt('Could not save! Phone storage may be full.','Hindi na-save! Baka puno na ang storage ng phone.'))}})},
+ del(s,id){if(this.mem)return Promise.resolve();return new Promise(res=>{const tx=this.db.transaction(s,'readwrite');tx.objectStore(s).delete(id);tx.oncomplete=res;tx.onerror=res})},
+ clear(s){if(this.mem)return Promise.resolve();return new Promise(res=>{const tx=this.db.transaction(s,'readwrite');tx.objectStore(s).clear();tx.oncomplete=res;tx.onerror=res})}
+};
+const st={settings:{},products:[],customers:[],sales:[],credit:[],expenses:[],closes:[]};
+const saveKV=k=>DB.put('kv',{k,v:st[k]});
+async function loadAll(){
+ const kv=await DB.all('kv');kv.forEach(r=>st[r.k]=r.v);
+ st.settings=st.settings||{};st.products=st.products||[];st.customers=st.customers||[];
+ for(const s of ['sales','credit','expenses','closes'])st[s]=(await DB.all(s)).sort((a,b)=>a.t-b.t);
+}
+
+/* ========== Business types ========== */
+const TYPES={sari:{em:'🏪',cats:['Inumin','Pagkain','Snacks','Kape','Sabon at panlinis','Load','Iba pa']},
+ carinderia:{em:'🍛',cats:['Ulam','Kanin','Inumin','Merienda','Iba pa']},
+ online:{em:'📦',cats:['Products','Shipping','Iba pa']},
+ other:{em:'🛒',cats:['Products','Services','Iba pa']}};
+const isCar=()=>st.settings.type==='carinderia';
+const isOnline=()=>st.settings.type==='online';
+const EMOJIS='🛒🥫🍚🍜🍝🥤🧃☕🍵🥛🧋🍞🥖🍬🍫🍭🍪🥜🍿🧂🧄🧅🥚🍳🧈🍗🍖🥩🐟🦐🦑🥓🌭🍔🍕🍟🍲🍛🥘🍢🍡🥟🍤🥗🥬🥦🥕🌽🍆🍅🍌🍍🥭🍉🍊🍎🧊🍦🎂🧁🍰🍮🧴🧼🧽🧻🪥🧹🪣🔋💡🕯️🔥⛽📱💳🎫✂️👕👗👟🧢🎒💄🪮🧸🎁📦🧾⭐'.match(/\p{Extended_Pictographic}️?/gu);
+const EXP_CATS=[['Paninda / Restock','Stock / Restock'],['Kuryente','Electricity'],['Tubig','Water'],['Upa','Rent'],['Gasul / LPG','LPG / Gas'],['Sahod','Wages'],['Pamasahe / Delivery','Fare / Delivery'],['Iba pa','Other']];
+const PAY={cash:['Cash','Cash'],gcash:['GCash','GCash'],maya:['Maya','Maya'],bank:['Bank','Bangko'],utang:['Credit (utang)','Utang'],other:['Other','Iba pa']};
+const payName=k=>tt(...(PAY[k]||PAY.other));
+
+/* ========== Product helpers ========== */
+const P=id=>st.products.find(p=>p.id===id);
+function unitsOf(p){return [{id:'',label:p.base||'pc',price:p.price,qty:1}].concat(p.units||[])}
+function stockBadge(p){if(!p.track)return'';const s=p.stock||0;if(s<=0)return'<span class="st out">'+tt('Out','Ubos')+'</span>';const cls=s<=(p.low||0)?' low':'';return'<span class="st'+cls+'">'+fq(s)+'</span>'}
+const lowItems=()=>st.products.filter(p=>p.track&&!p.hide&&(p.stock||0)<=(p.low||0));
+
+/* ========== Credit helpers ========== */
+const C=id=>st.customers.find(c=>c.id===id);
+function balance(cid){return sum(st.credit.filter(e=>e.cid===cid),e=>e.type==='utang'?e.amt:-e.amt)}
+const totalCredit=()=>sum(st.customers,c=>Math.max(0,balance(c.id)));
+
+/* ========== Cart ========== */
+let cart=[];try{cart=JSON.parse(localStorage.getItem('tinda-cart')||'[]')}catch(e){cart=[]}
+const saveCart=()=>{try{localStorage.setItem('tinda-cart',JSON.stringify(cart))}catch(e){}};
+let order={pay:'cash',recv:'',disc:'',fee:'',cid:'',otype:'dine',note:'',down:''};
+function addToCart(p,u,q){q=q||1;const key=p?p.id+'|'+(u.id||''):'custom|'+uid();
+ const ex=cart.find(c=>c.key===key);if(ex)ex.qty+=q;else cart.push({key,pid:p?p.id:null,uid:u.id||'',name:p?p.name:u.label,label:p&&unitsOf(p).length>1?u.label:'',em:p?p.emoji:'➕',price:u.price,cost:p?Math.round((p.cost||0)*(u.qty||1)):0,base:u.qty||1,qty:q});
+ saveCart();
+ if(p&&p.track){const need=sum(cart.filter(c=>c.pid===p.id),c=>c.qty*c.base);if(need>(p.stock||0)){const left=fq(Math.max(0,p.stock||0));toast(tt('Heads up: stock shows only '+left+' left of '+p.name,'Paalala: '+left+' na lang ang stock ng '+p.name))}}
+ renderCartBar();if(tab==='sell')renderSellGrid();}
+const cartTotal=()=>sum(cart,c=>c.price*c.qty);
+
+/* ========== Navigation ========== */
+let tab='sell',sellCat='',sellQ='',itemsFilter='all',repPeriod='today',creditQ='';
+function go(t){tab=t;renderAll();window.scrollTo(0,0)}
+function renderAll(){
+ $('#bizName').textContent=st.settings.name||'Tinda';
+ $('#langBtn').textContent=lang==='tl'?'EN':'TL';$('#langBtn').title=tt('Tagalog','English');
+ const names={sell:tt('Sell','Benta'),credit:tt('Credit','Listahan'),items:tt('Items','Paninda'),report:tt('Report','Ulat'),more:tt('More','Iba pa')};
+ document.querySelectorAll('#tabs button').forEach(b=>{b.querySelector('span').textContent=names[b.dataset.tab];if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ ({sell:renderSell,credit:renderCredit,items:renderItems,report:renderReport,more:renderMore})[tab]();
+ renderCartBar();
+}
+function renderCartBar(){const show=tab==='sell'&&cart.length>0;$('#cartbar').hidden=!show;if(show){const n=sum(cart,c=>c.qty);$('#cartBtn').innerHTML='<span>🧺 '+fq(n)+' '+tt(n===1?'item':'items','item')+'</span><span>'+peso(cartTotal())+' · '+tt('Pay','Bayaran')+' ›</span>'}}
+
+/* ========== SELL ========== */
+function backupBanner(){const last=st.settings.lastBackup||0;const n=st.sales.length;if(n<5)return'';if(Date.now()-last<7*864e5)return'';
+ return'<div class="banner">💾 <span>'+tt('Back up your records so you won\'t lose them if your phone breaks.','I-backup ang records para hindi mawala kung masira ang phone.')+'</span><button class="btn sm" data-act="backup">'+tt('Back up','Backup')+'</button></div>'}
+function renderSell(){
+ const v=$('#view');const prods=st.products.filter(p=>!p.hide);
+ if(!prods.length){v.innerHTML=backupBanner()+'<div class="empty"><div class="em">'+(TYPES[st.settings.type]||TYPES.sari).em+'</div><h2>'+tt('Add your first items','Ilagay ang unang paninda')+'</h2><p>'+(isCar()?tt('Add your ulam, rice and drinks with their prices. Then tap them here to sell.','Ilagay ang mga ulam, kanin at inumin kasama ang presyo. Pindutin dito para magbenta.'):tt('Add what you sell with its price. Then tap items here to sell fast.','Ilagay ang paninda at presyo nito. Pindutin dito para mabilis magbenta.'))+'</p><button class="btn" data-act="newItem">+ '+tt('Add item','Magdagdag ng item')+'</button><p style="margin-top:14px"><button class="btn sec" data-act="custom">➕ '+tt('Sell a custom amount','Magbenta ng kahit anong halaga')+'</button></p></div>';return}
+ const cats=[...new Set(prods.map(p=>p.cat).filter(Boolean))];
+ const hasBc='BarcodeDetector' in window;
+ v.innerHTML=backupBanner()+'<div class="row" style="margin-bottom:8px"><input type="search" id="sellQ" class="grow" placeholder="'+tt('Search or scan barcode','Hanapin o i-scan ang barcode')+'" value="'+esc(sellQ)+'" enterkeyhint="search" autocomplete="off">'+(hasBc?'<button class="btn sec" data-act="scanSell" aria-label="Scan" style="padding:0 14px">📷</button>':'')+'</div>'
+ +'<div class="chips" id="sellChips"><button class="chip" data-cat="" aria-pressed="'+(sellCat==='')+'">'+tt('All','Lahat')+'</button>'+(isCar()?'<button class="chip" data-cat="__menu" aria-pressed="'+(sellCat==='__menu')+'">🍲 '+tt('Today\'s menu','Menu ngayon')+'</button>':'')+cats.map(c=>'<button class="chip" data-cat="'+esc(c)+'" aria-pressed="'+(sellCat===c)+'">'+esc(c)+'</button>').join('')+'</div><div class="grid" id="sellGrid"></div>';
+ renderSellGrid();
+ const q=$('#sellQ');q.addEventListener('input',()=>{sellQ=q.value;renderSellGrid()});
+ q.addEventListener('keydown',e=>{if(e.key==='Enter'){const code=q.value.trim();const p=code&&st.products.find(x=>x.barcode&&x.barcode===code&&!x.hide);if(p){addToCart(p,unitsOf(p)[0]);q.value='';sellQ='';renderSellGrid();toast('✓ '+p.name)}else{const list=filteredSell();if(list.length===1){tapItem(list[0]);q.value='';sellQ='';renderSellGrid()}}}});
+}
+function filteredSell(){const q=sellQ.trim().toLowerCase();return st.products.filter(p=>!p.hide&&(sellCat===''||(sellCat==='__menu'?p.menu:p.cat===sellCat))&&(!q||p.name.toLowerCase().includes(q)||(p.barcode||'')===q)).sort((a,b)=>(b.sold||0)-(a.sold||0)||a.name.localeCompare(b.name))}
+function renderSellGrid(){const g=$('#sellGrid');if(!g)return;const list=filteredSell();
+ const inCart=pid=>sum(cart.filter(c=>c.pid===pid),c=>c.qty);
+ g.innerHTML=list.map(p=>{const n=inCart(p.id);const us=unitsOf(p);const out=p.track&&(p.stock||0)<=0;
+  return'<button class="tile'+(out?' out':'')+'" data-item="'+p.id+'">'+(n?'<span class="qn">'+fq(n)+'</span>':'')+stockBadge(p)+'<span class="em">'+(p.emoji||'🛒')+'</span><span class="nm">'+esc(p.name)+'</span><span class="pr">'+peso(p.price)+(us.length>1?'+':'')+'</span></button>'}).join('')
+ +'<button class="tile add" data-act="custom"><span class="em">➕</span><span class="nm">'+tt('Custom amount','Ibang halaga')+'</span></button>'
+ +'<button class="tile add" data-act="newItem"><span class="em">＋</span><span class="nm">'+tt('New item','Bagong item')+'</span></button>';
+}
+function tapItem(p){const us=unitsOf(p);if(us.length===1){addToCart(p,us[0]);return}
+ openSheet('<div class="sh-h"><h2>'+(p.emoji||'')+' '+esc(p.name)+'</h2><button class="x" data-act="close">✕</button></div><p class="hint">'+tt('Which one?','Alin dito?')+'</p><div class="list">'+us.map((u,i)=>'<button class="li" data-unit="'+i+'"><span class="mid"><b>'+esc(u.label)+'</b>'+(p.track?'<small>'+tt('uses','bawas')+' '+fq(u.qty)+' '+esc(p.base||'pc')+'</small>':'')+'</span><span class="amt">'+peso(u.price)+'</span></button>').join('')+'</div>',
+ el=>el.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{addToCart(p,us[+b.dataset.unit]);closeSheet()}))}
+function customSheet(){openSheet('<div class="sh-h"><h2>➕ '+tt('Custom amount','Ibang halaga')+'</h2><button class="x" data-act="close">✕</button></div><p class="hint">'+tt('For anything not in your list, like a service or a one-time item.','Para sa hindi nakalista, gaya ng serbisyo o minsanang item.')+'</p><label class="f"><span>'+tt('Amount','Halaga')+'</span><input type="number" inputmode="decimal" id="cAmt" min="0" step="0.01"></label><label class="f"><span>'+tt('What is it? (optional)','Ano ito? (optional)')+'</span><input type="text" id="cName" maxlength="60"></label><button class="btn full" id="cAdd">'+tt('Add to sale','Idagdag sa benta')+'</button>',
+ el=>{const a=el.querySelector('#cAmt');focusSoon(a);el.querySelector('#cAdd').onclick=()=>{const c=toC(a.value);if(c<=0){a.focus();return}addToCart(null,{label:el.querySelector('#cName').value.trim()||tt('Other item','Iba pang item'),price:c,qty:1});closeSheet()}})}
+
+/* ----- Checkout ----- */
+function checkoutSheet(){if(!cart.length)return;
+ if(isCar()&&!order.otype)order.otype='dine';
+ const sub=cartTotal(),disc=toC(order.disc),fee=toC(order.fee),total=Math.max(0,sub-disc+fee);
+ const recv=toC(order.recv);const custOpts=st.customers.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>'<option value="'+c.id+'"'+(order.cid===c.id?' selected':'')+'>'+esc(c.name)+(balance(c.id)>0?' ('+peso(balance(c.id))+')':'')+'</option>').join('');
+ const quick=[...new Set([total,Math.ceil(total/2000)*2000,Math.ceil(total/5000)*5000,Math.ceil(total/10000)*10000,Math.ceil(total/20000)*20000,Math.ceil(total/50000)*50000,100000])].filter(x=>x>=total&&x>0).sort((a,b)=>a-b).slice(0,5);
+ const h='<div class="sh-h"><h2>🧺 '+tt('Checkout','Bayaran')+'</h2><button class="x" data-act="close">✕</button></div>'
+ +cart.map((c,i)=>'<div class="cl"><span style="font-size:22px">'+(c.em||'🛒')+'</span><div class="mid"><b>'+esc(c.name)+(c.label?' · '+esc(c.label):'')+'</b><small>'+peso(c.price)+' × '+fq(c.qty)+' = <b>'+peso(c.price*c.qty)+'</b></small></div><div class="qty"><button data-q="'+i+'" data-d="-1" aria-label="minus">−</button><input type="number" inputmode="decimal" value="'+c.qty+'" data-qi="'+i+'" aria-label="qty"><button data-q="'+i+'" data-d="1" aria-label="plus">+</button></div></div>').join('')
+ +(isCar()?'<div class="seg" style="margin-top:12px">'+[['dine',tt('Dine-in','Dine-in')],['take',tt('Take-out','Take-out')]].map(o=>'<button data-ot="'+o[0]+'" aria-pressed="'+(order.otype===o[0])+'">'+o[1]+'</button>').join('')+'</div>':'')
+ +'<details style="margin:10px 0"'+(order.disc||order.fee||order.note?' open':'')+'><summary class="soft" style="cursor:pointer">'+tt('Discount, delivery fee, note','Discount, delivery fee, note')+'</summary><div class="row"><label class="f grow"><span>Discount</span><input type="number" inputmode="decimal" id="oDisc" value="'+esc(order.disc)+'"></label><label class="f grow"><span>'+tt('Delivery/shipping fee','Delivery/shipping fee')+'</span><input type="number" inputmode="decimal" id="oFee" value="'+esc(order.fee)+'"></label></div><label class="f"><span>'+tt('Note (e.g. address, table no.)','Note (hal. address, table no.)')+'</span><input type="text" id="oNote" value="'+esc(order.note)+'" maxlength="120"></label></details>'
+ +(disc||fee?'<div class="tot soft"><span>Subtotal</span><span>'+peso(sub)+'</span></div>':'')+(disc?'<div class="tot soft"><span>Discount</span><span>−'+peso(disc)+'</span></div>':'')+(fee?'<div class="tot soft"><span>Delivery</span><span>'+peso(fee)+'</span></div>':'')
+ +'<div class="tot main"><span>Total</span><span>'+peso(total)+'</span></div>'
+ +'<div class="pm">'+Object.keys(PAY).map(k=>'<button data-pay="'+k+'" aria-pressed="'+(order.pay===k)+'">'+payName(k)+'</button>').join('')+'</div>'
+ +(order.pay==='cash'?'<label class="f"><span>'+tt('Cash received','Tinanggap na pera')+'</span><input type="number" inputmode="decimal" id="oRecv" value="'+esc(order.recv)+'" placeholder="'+inC(total)+'"></label><div class="quick">'+quick.map(q=>'<button data-recv="'+q+'">'+(q===total?tt('Exact','Eksakto'):peso(q))+'</button>').join('')+'</div>'+(order.recv!==''?'<div class="change'+(recv<total?' neg':'')+'"><span>'+(recv<total?tt('Short','Kulang'):tt('Change','Sukli'))+'</span><span>'+peso(Math.abs(recv-total))+'</span></div>':''):'')
+ +(order.pay==='utang'||isOnline()||order.cid?'<label class="f"><span>'+tt('Customer','Customer / Suki')+(order.pay==='utang'?' *':' (optional)')+'</span><div class="row"><select id="oCust" class="grow"><option value="">'+tt('— choose —','— pumili —')+'</option>'+custOpts+'</select><button class="btn sec" data-act="newCustInline" style="padding:0 14px">+ '+tt('New','Bago')+'</button></div></label>':'')
+ +(order.pay==='utang'?'<label class="f"><span>'+tt('Down payment in cash (optional)','Paunang bayad na cash (optional)')+'</span><input type="number" inputmode="decimal" id="oDown" value="'+esc(order.down)+'"></label><p class="hint">'+tt('Credit to record: ','Ililista bilang utang: ')+'<b>'+peso(Math.max(0,total-toC(order.down)))+'</b></p>':'')
+ +'<div class="row" style="margin-top:12px"><button class="btn red" data-act="clearCart">'+tt('Clear','I-clear')+'</button><button class="btn grow" id="oDone">✓ '+tt('Complete sale','Tapos na ang benta')+'</button></div>';
+ openSheet(h,el=>{
+  el.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const c=cart[+b.dataset.q];c.qty=Math.round((c.qty+(+b.dataset.d))*100)/100;if(c.qty<=0)cart.splice(+b.dataset.q,1);saveCart();if(!cart.length){closeSheet();renderAll()}else checkoutSheet()});
+  el.querySelectorAll('[data-qi]').forEach(b=>b.onchange=()=>{const c=cart[+b.dataset.qi];const q=num(b.value);if(q<=0)cart.splice(+b.dataset.qi,1);else c.qty=q;saveCart();if(!cart.length){closeSheet();renderAll()}else checkoutSheet()});
+  el.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{order.pay=b.dataset.pay;checkoutSheet()});
+  el.querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>{order.otype=b.dataset.ot;checkoutSheet()});
+  el.querySelectorAll('[data-recv]').forEach(b=>b.onclick=()=>{order.recv=inC(+b.dataset.recv);checkoutSheet()});
+  const bind=(id,k)=>{const i=el.querySelector(id);if(i)i.onchange=()=>{order[k]=i.value;checkoutSheet()}};
+  bind('#oDisc','disc');bind('#oFee','fee');bind('#oDown','down');bind('#oRecv','recv');
+  const n=el.querySelector('#oNote');if(n)n.oninput=()=>order.note=n.value;
+  const r=el.querySelector('#oRecv');if(r)r.oninput=()=>{order.recv=r.value;const ch=el.querySelector('.change');const rv=toC(r.value);if(ch&&r.value!==''){ch.className='change'+(rv<total?' neg':'');ch.innerHTML='<span>'+(rv<total?tt('Short','Kulang'):tt('Change','Sukli'))+'</span><span>'+peso(Math.abs(rv-total))+'</span>'}};
+  const cs=el.querySelector('#oCust');if(cs)cs.onchange=()=>{order.cid=cs.value};
+  el.querySelector('#oDone').onclick=()=>completeSale(total,sub,disc,fee);
+ });
+}
+async function completeSale(total,sub,disc,fee){
+ const n=document.querySelector('#oNote');if(n)order.note=n.value;
+ const r=document.querySelector('#oRecv');if(r)order.recv=r.value;
+ if(order.pay==='utang'&&!order.cid){toast(tt('Choose the customer for this credit','Piliin kung sino ang may utang'));return}
+ if(order.pay==='cash'&&order.recv!==''&&toC(order.recv)<total){toast(tt('Cash received is less than the total','Kulang ang tinanggap na pera'));return}
+ const cust=order.cid?C(order.cid):null;const down=order.pay==='utang'?Math.min(total,toC(order.down)):0;
+ const sale={id:uid(),t:Date.now(),items:cart.map(c=>({pid:c.pid,name:c.name,label:c.label,qty:c.qty,price:c.price,cost:c.cost,base:c.base})),sub,disc,fee,total,pay:order.pay,
+  recv:order.pay==='cash'?(order.recv===''?total:toC(order.recv)):0,down,cid:cust?cust.id:'',cname:cust?cust.name:'',otype:isCar()?order.otype:'',note:order.note||''};
+ sale.change=order.pay==='cash'?sale.recv-total:0;
+ for(const c of cart){const p=c.pid&&P(c.pid);if(p){p.sold=(p.sold||0)+c.qty;if(p.track)p.stock=Math.round(((p.stock||0)-c.qty*c.base)*100)/100}}
+ st.sales.push(sale);await DB.put('sales',sale);await saveKV('products');
+ if(sale.pay==='utang'&&total-down>0){const e={id:uid(),t:sale.t,cid:sale.cid,type:'utang',amt:total-down,saleId:sale.id,note:sale.items.map(i=>i.name).slice(0,3).join(', ')};st.credit.push(e);await DB.put('credit',e)}
+ cart=[];saveCart();order={pay:'cash',recv:'',disc:'',fee:'',cid:'',otype:order.otype,note:'',down:''};
+ renderAll();receiptSheet(sale,true);
+}
+function receiptText(s){const S=st.settings;const L=[];L.push(S.name||'Tinda');if(S.address)L.push(S.address);if(S.phone)L.push(S.phone);L.push(fdate(s.t,true));if(s.cname)L.push(tt('Customer: ','Customer: ')+s.cname);if(s.otype)L.push(s.otype==='dine'?'Dine-in':'Take-out');L.push('------------------------');
+ s.items.forEach(i=>{L.push(fq(i.qty)+' x '+i.name+(i.label?' ('+i.label+')':''));L.push('    '+peso(i.price*i.qty))});
+ L.push('------------------------');if(s.disc)L.push('Discount: −'+peso(s.disc));if(s.fee)L.push('Delivery: '+peso(s.fee));L.push('TOTAL: '+peso(s.total));
+ if(s.pay==='cash'){L.push('Cash: '+peso(s.recv));L.push(tt('Change: ','Sukli: ')+peso(s.change))}else if(s.pay==='utang'){if(s.down)L.push(tt('Paid: ','Bayad: ')+peso(s.down));L.push(tt('On credit: ','Utang: ')+peso(s.total-s.down))}else L.push(tt('Paid via ','Bayad sa ')+payName(s.pay));
+ if(s.note)L.push('Note: '+s.note);if(s.void)L.push('*** VOID ***');L.push('');L.push(S.footer||tt('Thank you!','Salamat po!'));return L.join('\n')}
+function receiptSheet(s,fresh){const txt=receiptText(s);
+ openSheet('<div class="sh-h"><h2>'+(fresh?'✅ '+tt('Sale saved','Na-save ang benta'):'🧾 '+tt('Receipt','Resibo'))+'</h2><button class="x" data-act="close">✕</button></div>'
+ +(fresh&&s.pay==='cash'&&s.change>0?'<div class="change"><span>'+tt('Change','Sukli')+'</span><span>'+peso(s.change)+'</span></div>':'')
+ +'<div class="receipt" id="printArea">'+esc(txt)+'</div><div class="row wrap" style="margin-top:12px"><button class="btn sec" id="rShare">↗ '+tt('Share','I-share')+'</button><button class="btn sec" id="rPrint">🖨 Print</button>'+(!fresh&&!s.void?'<button class="btn red" id="rVoid">'+tt('Void sale','I-void')+'</button>':'')+'<button class="btn grow" data-act="close">'+(fresh?tt('Next customer','Susunod na customer'):tt('Close','Isara'))+'</button></div>',
+ el=>{el.querySelector('#rShare').onclick=()=>shareText(txt);el.querySelector('#rPrint').onclick=()=>window.print();const v=el.querySelector('#rVoid');if(v)v.onclick=()=>voidSale(s)})}
+async function voidSale(s){if(!confirm(tt('Void this sale? Stock will be returned and any credit from it removed.','I-void ang benta na ito? Ibabalik ang stock at tatanggalin ang utang mula rito.')))return;
+ s.void=true;for(const i of s.items){const p=i.pid&&P(i.pid);if(p){p.sold=Math.max(0,(p.sold||0)-i.qty);if(p.track)p.stock=Math.round(((p.stock||0)+i.qty*i.base)*100)/100}}
+ for(const e of st.credit.filter(e=>e.saleId===s.id)){await DB.del('credit',e.id)}st.credit=st.credit.filter(e=>e.saleId!==s.id);
+ await DB.put('sales',s);await saveKV('products');closeSheet();renderAll();toast(tt('Sale voided','Na-void ang benta'))}
+async function shareText(txt){try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(txt);toast(tt('Copied. Paste it in Messenger or SMS.','Na-copy. I-paste sa Messenger o SMS.'))}catch(e){prompt(tt('Copy this:','I-copy ito:'),txt)}}
+
+/* ========== CREDIT (Listahan) ========== */
+function renderCredit(){const v=$('#view');const q=creditQ.toLowerCase();
+ const list=st.customers.map(c=>({c,b:balance(c.id),last:Math.max(0,...st.credit.filter(e=>e.cid===c.id).map(e=>e.t))})).filter(x=>!q||x.c.name.toLowerCase().includes(q)).sort((a,b)=>b.b-a.b||a.c.name.localeCompare(b.c.name));
+ const owing=list.filter(x=>x.b>0).length;
+ v.innerHTML='<h2>📒 '+tt('Credit list','Listahan ng utang')+'</h2><div class="stats"><div class="stat hl"><small>'+tt('Total owed to you','Kabuuang utang sa iyo')+'</small><b class="red">'+peso(totalCredit())+'</b></div><div class="stat"><small>'+tt('Customers with balance','Suki na may balanse')+'</small><b>'+owing+'</b></div></div>'
+ +'<div class="row" style="margin-bottom:10px"><input type="search" id="crQ" class="grow" placeholder="'+tt('Search name','Hanapin ang pangalan')+'" value="'+esc(creditQ)+'"><button class="btn" data-act="newCust">+ '+tt('Customer','Suki')+'</button></div>'
+ +(list.length?'<div class="list">'+list.map(x=>'<button class="li" data-cust="'+x.c.id+'"><span class="em">👤</span><span class="mid"><b>'+esc(x.c.name)+'</b><small>'+(x.last?tt('Last: ','Huling galaw: ')+fdate(x.last):tt('No records yet','Wala pang record'))+(x.c.limit?' · limit '+peso(x.c.limit):'')+'</small></span><span class="amt '+(x.b>0?'red':'green')+'">'+(x.b>0?peso(x.b):tt('Paid','Bayad na'))+(x.c.limit&&x.b>x.c.limit?'<small>⚠ '+tt('over limit','lampas sa limit')+'</small>':'')+'</span></button>').join('')+'</div>'
+  :'<div class="empty"><div class="em">📒</div><p>'+tt('No customers yet. Add a regular customer (suki) to start a credit list, or choose "Credit (utang)" when you checkout.','Wala pang suki. Magdagdag ng suki para magsimula ng listahan, o piliin ang "Utang" sa pagbayad.')+'</p></div>')
+ +'<p class="hint">💡 '+tt('Tip: set a credit limit for each customer so utang does not grow too big.','Tip: lagyan ng limit ang bawat suki para hindi lumaki nang sobra ang utang.')+' <a class="green" href="'+tt('/guides/en/managing-customer-credit-utang/','/guides/paano-maglista-ng-utang/')+'">'+tt('Read the guide','Basahin ang gabay')+'</a></p>';
+ const i=$('#crQ');i.oninput=()=>{creditQ=i.value;const pos=i.selectionStart;renderCredit();const n=$('#crQ');n.focus();n.setSelectionRange(pos,pos)};
+}
+function custForm(c,after){c=c||{};openSheet('<div class="sh-h"><h2>👤 '+(c.id?tt('Edit customer','I-edit ang suki'):tt('New customer','Bagong suki'))+'</h2><button class="x" data-act="close">✕</button></div><label class="f"><span>'+tt('Name','Pangalan')+'</span><input type="text" id="cuN" value="'+esc(c.name)+'" maxlength="50"></label><label class="f"><span>'+tt('Mobile number (optional)','Mobile number (optional)')+'</span><input type="tel" id="cuP" value="'+esc(c.phone)+'" maxlength="20" placeholder="09xx xxx xxxx"></label><label class="f"><span>'+tt('Credit limit (optional)','Limit ng utang (optional)')+'</span><input type="number" inputmode="decimal" id="cuL" value="'+inC(c.limit)+'"></label><label class="f"><span>'+tt('Note (optional)','Note (optional)')+'</span><input type="text" id="cuO" value="'+esc(c.note)+'" maxlength="100" placeholder="'+tt('e.g. pays every 15th','hal. nagbabayad tuwing a-15')+'"></label><div class="row">'+(c.id&&balance(c.id)===0?'<button class="btn red" id="cuDel">'+tt('Delete','Burahin')+'</button>':'')+'<button class="btn grow" id="cuS">'+tt('Save','I-save')+'</button></div>',
+ el=>{const n=el.querySelector('#cuN');focusSoon(n);el.querySelector('#cuS').onclick=async()=>{const name=n.value.trim();if(!name){n.focus();return}
+  const isNew=!c.id;const o=isNew?{id:uid(),t:Date.now()}:C(c.id);o.name=name;o.phone=el.querySelector('#cuP').value.trim();o.limit=toC(el.querySelector('#cuL').value);o.note=el.querySelector('#cuO').value.trim();if(isNew)st.customers.push(o);await saveKV('customers');closeSheet();if(after)after(o);else{renderAll();if(!isNew)custSheet(o.id)}};
+  const d=el.querySelector('#cuDel');if(d)d.onclick=async()=>{if(!confirm(tt('Delete this customer?','Burahin ang suki na ito?')))return;for(const e of st.credit.filter(e=>e.cid===c.id))await DB.del('credit',e.id);st.credit=st.credit.filter(e=>e.cid!==c.id);st.customers=st.customers.filter(x=>x.id!==c.id);await saveKV('customers');closeSheet();renderAll()}})}
+function custSheet(id){const c=C(id);if(!c)return;const b=balance(id);const ents=st.credit.filter(e=>e.cid===id).sort((a,b)=>b.t-a.t);
+ openSheet('<div class="sh-h"><h2>👤 '+esc(c.name)+'</h2><button class="x" data-act="close">✕</button></div>'
+ +'<div class="stat hl" style="margin-bottom:10px"><small>'+tt('Balance','Balanse')+'</small><b class="'+(b>0?'red':'green')+'" style="font-size:28px">'+peso(b)+'</b>'+(c.limit?'<small>Limit: '+peso(c.limit)+'</small>':'')+(c.phone?'<small>📱 '+esc(c.phone)+'</small>':'')+(c.note?'<small>📝 '+esc(c.note)+'</small>':'')+'</div>'
+ +'<div class="row wrap" style="margin-bottom:12px"><button class="btn grow" id="cPay">💵 '+tt('Record payment','Magbayad')+'</button><button class="btn sec grow" id="cAddU">+ '+tt('Add credit','Dagdag utang')+'</button></div>'
+ +'<div class="row wrap" style="margin-bottom:12px">'+(b>0?'<button class="btn ghost sm" id="cRem">💬 '+tt('Send reminder','Ipaalala')+'</button>':'')+'<button class="btn ghost sm" id="cStmt">🧾 '+tt('Statement','Statement')+'</button><button class="btn ghost sm" id="cEdit">✏️ '+tt('Edit','I-edit')+'</button></div>'
+ +'<h3>'+tt('History','Kasaysayan')+'</h3>'+(ents.length?'<div class="list">'+ents.map(e=>'<div class="li"><span class="em">'+(e.type==='utang'?'📕':'💵')+'</span><span class="mid"><b>'+(e.type==='utang'?tt('Credit','Utang'):tt('Payment','Bayad')+(e.method&&e.method!=='cash'?' · '+payName(e.method):''))+'</b><small>'+fdate(e.t,true)+(e.note?' · '+esc(e.note):'')+'</small></span><span class="amt '+(e.type==='utang'?'red':'green')+'">'+(e.type==='utang'?'+':'−')+peso(e.amt)+'</span>'+(!e.saleId?'<button class="x" data-delent="'+e.id+'" aria-label="delete" style="width:32px;height:32px;font-size:14px">✕</button>':'')+'</div>').join('')+'</div>':'<p class="soft">'+tt('No records yet.','Wala pang record.')+'</p>'),
+ el=>{el.querySelector('#cPay').onclick=()=>entryForm(c,'bayad');el.querySelector('#cAddU').onclick=()=>entryForm(c,'utang');el.querySelector('#cEdit').onclick=()=>custForm(c);
+  const r=el.querySelector('#cRem');if(r)r.onclick=()=>remindSheet(c);
+  el.querySelector('#cStmt').onclick=()=>shareText(statementText(c));
+  el.querySelectorAll('[data-delent]').forEach(x=>x.onclick=async()=>{if(!confirm(tt('Delete this entry?','Burahin ang entry na ito?')))return;await DB.del('credit',x.dataset.delent);st.credit=st.credit.filter(e=>e.id!==x.dataset.delent);custSheet(id);renderAll()})})}
+function statementText(c){const ents=st.credit.filter(e=>e.cid===c.id).sort((a,b)=>a.t-b.t);let run=0;const L=[(st.settings.name||'Tinda'),tt('Statement for ','Statement para kay ')+c.name,fdate(Date.now()),'------------------------'];
+ ents.forEach(e=>{run+=e.type==='utang'?e.amt:-e.amt;L.push(fdate(e.t)+'  '+(e.type==='utang'?tt('Credit','Utang')+' +':tt('Paid','Bayad')+' −')+peso(e.amt)+(e.note?' ('+e.note+')':''))});
+ L.push('------------------------');L.push(tt('Balance: ','Balanse: ')+peso(run));return L.join('\n')}
+function remindSheet(c){const b=balance(c.id);const S=st.settings.name||'';
+ const msg=tt('Hi '+c.name+'! A friendly reminder from '+S+': your balance is '+peso(b)+' as of '+fdate(Date.now())+'. Thank you and God bless!','Hi '+c.name+'! Paalala lang po mula sa '+S+': ang balanse ninyo ay '+peso(b)+' as of '+fdate(Date.now())+'. Maraming salamat po!');
+ openSheet('<div class="sh-h"><h2>💬 '+tt('Reminder','Paalala')+'</h2><button class="x" data-act="close">✕</button></div><label class="f"><span>'+tt('Message (you can edit it)','Mensahe (puwedeng baguhin)')+'</span><textarea id="rmT" rows="5">'+esc(msg)+'</textarea></label><div class="row wrap">'+(c.phone?'<a class="btn" id="rmS" href="#">📱 SMS</a>':'')+'<button class="btn sec" id="rmH">↗ '+tt('Share','I-share')+'</button></div><p class="hint">'+tt('Be kind and private: send it to the person only, never post it publicly.','Maging magalang at pribado: ipadala sa tao lang, huwag i-post sa publiko.')+'</p>',
+ el=>{const tx=el.querySelector('#rmT');const s=el.querySelector('#rmS');if(s)s.onclick=e=>{e.preventDefault();location.href='sms:'+c.phone.replace(/[^0-9+]/g,'')+'?body='+encodeURIComponent(tx.value)};el.querySelector('#rmH').onclick=()=>shareText(tx.value)})}
+function entryForm(c,type){const b=balance(c.id);
+ openSheet('<div class="sh-h"><h2>'+(type==='bayad'?'💵 '+tt('Payment from ','Bayad ni ')+esc(c.name):'📕 '+tt('Add credit for ','Dagdag utang ni ')+esc(c.name))+'</h2><button class="x" data-act="close">✕</button></div>'
+ +(type==='bayad'?'<p class="hint">'+tt('Balance: ','Balanse: ')+'<b>'+peso(b)+'</b></p>':'')+'<label class="f"><span>'+tt('Amount','Halaga')+'</span><input type="number" inputmode="decimal" id="enA"></label>'
+ +(type==='bayad'?'<div class="quick">'+(b>0?'<button data-full="1">'+tt('Full','Buo')+' '+peso(b)+'</button>':'')+'</div><div class="pm">'+['cash','gcash','maya','bank'].map(k=>'<button data-m="'+k+'" aria-pressed="'+(k==='cash')+'">'+payName(k)+'</button>').join('')+'</div>':'')
+ +'<label class="f"><span>'+tt('Note (optional)','Note (optional)')+'</span><input type="text" id="enN" maxlength="80" placeholder="'+(type==='utang'?tt('e.g. 1 kilo rice, sardines','hal. 1 kilo bigas, sardinas'):'')+'"></label><button class="btn full" id="enS">'+tt('Save','I-save')+'</button>',
+ el=>{const a=el.querySelector('#enA');focusSoon(a);let m='cash';
+  el.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{m=x.dataset.m;el.querySelectorAll('[data-m]').forEach(y=>y.setAttribute('aria-pressed',y===x))});
+  const f=el.querySelector('[data-full]');if(f)f.onclick=()=>a.value=inC(b);
+  el.querySelector('#enS').onclick=async()=>{const amt=toC(a.value);if(amt<=0){a.focus();return}
+   if(type==='utang'&&c.limit&&b+amt>c.limit&&!confirm(tt('This goes over the credit limit of ','Lalampas ito sa limit na ')+peso(c.limit)+'. '+tt('Continue?','Ituloy?')))return;
+   const e={id:uid(),t:Date.now(),cid:c.id,type,amt,note:el.querySelector('#enN').value.trim()};if(type==='bayad')e.method=m;st.credit.push(e);await DB.put('credit',e);toast('✓ '+tt('Saved','Na-save'));custSheet(c.id);renderAll()}})}
+
+/* ========== ITEMS (Paninda) ========== */
+function renderItems(){const v=$('#view');const low=lowItems();
+ let list=st.products.slice();if(itemsFilter==='low')list=low;else if(itemsFilter==='hidden')list=list.filter(p=>p.hide);else if(itemsFilter==='menu')list=list.filter(p=>!p.hide);else list=list.filter(p=>!p.hide);
+ list.sort((a,b)=>(a.cat||'').localeCompare(b.cat||'')||a.name.localeCompare(b.name));
+ const stockVal=sum(st.products.filter(p=>p.track&&!p.hide&&p.cost&&p.stock>0),p=>p.cost*p.stock);
+ v.innerHTML='<div class="row" style="margin-bottom:10px"><h2 class="grow" style="margin:0">📦 '+tt('Items & stock','Paninda at stock')+'</h2><button class="btn" data-act="newItem">+ '+tt('Item','Item')+'</button></div>'
+ +(st.products.length?'<div class="stats"><div class="stat"><small>'+tt('Items','Bilang ng item')+'</small><b>'+st.products.filter(p=>!p.hide).length+'</b></div><div class="stat"><small>'+tt('Stock value (at cost)','Halaga ng stock (puhunan)')+'</small><b>'+peso(stockVal)+'</b></div></div>':'')
+ +'<div class="chips"><button class="chip" data-if="all" aria-pressed="'+(itemsFilter==='all')+'">'+tt('All','Lahat')+'</button><button class="chip" data-if="low" aria-pressed="'+(itemsFilter==='low')+'">⚠ '+tt('Low / out','Paubos / ubos')+' ('+low.length+')</button>'+(isCar()?'<button class="chip" data-if="menu" aria-pressed="'+(itemsFilter==='menu')+'">🍲 '+tt('Set today\'s menu','I-set ang menu ngayon')+'</button>':'')+'<button class="chip" data-if="hidden" aria-pressed="'+(itemsFilter==='hidden')+'">'+tt('Hidden','Nakatago')+'</button></div>'
+ +(itemsFilter==='menu'?menuEditor(list):(list.length?'<div class="list">'+list.map(p=>{const us=unitsOf(p);return'<button class="li" data-edit="'+p.id+'"><span class="em">'+(p.emoji||'🛒')+'</span><span class="mid"><b>'+esc(p.name)+(p.menu&&isCar()?' 🍲':'')+'</b><small>'+esc([p.cat,p.cost?tt('cost ','puhunan ')+peso(p.cost):'',p.cost?tt('margin ','tubo ')+Math.round((p.price-p.cost)/p.price*100)+'%':'',us.length>1?us.length+' '+tt('prices','presyo'):''].filter(Boolean).join(' · '))+'</small></span><span class="amt">'+peso(p.price)+(p.track?'<small class="'+((p.stock||0)<=0?'red':(p.stock||0)<=(p.low||0)?'red':'')+'">'+tt('stock ','stock ')+fq(p.stock||0)+' '+esc(p.base||'pc')+'</small>':'')+'</span></button>'}).join('')+'</div>'
+  :'<div class="empty"><div class="em">📦</div><p>'+(itemsFilter==='low'?tt('Nothing is running low. 👍','Walang paubos. 👍'):tt('No items here yet.','Wala pang item dito.'))+'</p></div>'))
+ +(low.length&&itemsFilter==='low'?'<button class="btn sec full" id="shopList">🛍 '+tt('Share restock list','I-share ang listahan ng bibilhin')+'</button>':'');
+ const sl=$('#shopList');if(sl)sl.onclick=()=>shareText(tt('Restock list','Bibilhin')+' – '+(st.settings.name||'')+'\n'+low.map(p=>'☐ '+p.name+' ('+tt('left: ','natitira: ')+fq(p.stock||0)+' '+(p.base||'pc')+')').join('\n'));
+ if(itemsFilter==='menu')bindMenuEditor();
+}
+function menuEditor(list){return'<p class="hint" style="margin:0 0 8px">'+tt('Check what you cooked today and how many servings. Servings go down as you sell.','I-check ang niluto ngayon at ilang servings. Bababa ito habang nagbebenta.')+'</p><div class="list">'+list.map(p=>'<div class="li"><input type="checkbox" data-mn="'+p.id+'" '+(p.menu?'checked':'')+' style="width:24px;height:24px;accent-color:var(--g)" aria-label="'+esc(p.name)+'"><span class="em">'+(p.emoji||'🍲')+'</span><span class="mid"><b>'+esc(p.name)+'</b><small>'+peso(p.price)+'</small></span><input type="number" inputmode="numeric" data-sv="'+p.id+'" value="'+(p.track?fq(p.stock||0).replace(/,/g,''):'')+'" placeholder="'+tt('servings','servings')+'" style="width:96px;min-height:40px"></div>').join('')+'</div><button class="btn full" id="mnSave">✓ '+tt('Save today\'s menu','I-save ang menu ngayon')+'</button><p class="hint">'+tt('Leave servings blank if you do not want to count them.','Iwanang blangko ang servings kung ayaw bilangin.')+'</p>'}
+function bindMenuEditor(){$('#mnSave').onclick=async()=>{document.querySelectorAll('[data-mn]').forEach(c=>{const p=P(c.dataset.mn);p.menu=c.checked;const s=document.querySelector('[data-sv="'+p.id+'"]').value;if(s!==''){p.track=true;p.stock=num(s)}else{p.track=false}});await saveKV('products');sellCat='__menu';toast('✓ '+tt('Menu saved','Na-save ang menu'));go('sell')}}
+function itemForm(p){const isNew=!p;p=p?JSON.parse(JSON.stringify(p)):{emoji:'🛒',cat:'',base:isCar()?'serving':'pc',price:0,cost:0,units:[],track:!isCar(),stock:0,low:isCar()?3:5,menu:isCar()};
+ const cats=[...new Set(st.products.map(x=>x.cat).filter(Boolean).concat((TYPES[st.settings.type]||TYPES.sari).cats))];
+ const unitRow=(u,i)=>'<div class="unit" data-ur="'+i+'"><label><small>'+tt('Name (e.g. pack of 10)','Pangalan (hal. 1 pack)')+'</small><input type="text" data-uf="label" value="'+esc(u.label)+'" maxlength="30"></label><label><small>'+tt('Price','Presyo')+'</small><input type="number" inputmode="decimal" data-uf="price" value="'+inC(u.price)+'"></label><label><small>'+tt('Contains','Laman')+' ('+esc(p.base||'pc')+')</small><input type="number" inputmode="decimal" data-uf="qty" value="'+(u.qty||'')+'"></label><button type="button" class="x" data-urx="'+i+'" aria-label="remove">✕</button></div>';
+ openSheet('<div class="sh-h"><h2>'+(isNew?'+ '+tt('New item','Bagong item'):'✏️ '+tt('Edit item','I-edit ang item'))+'</h2><button class="x" data-act="close">✕</button></div>'
+ +'<label class="f"><span>'+tt('Name','Pangalan')+'</span><input type="text" id="itN" value="'+esc(p.name)+'" maxlength="50" placeholder="'+(isCar()?'Adobong manok':'Kape 3-in-1')+'"></label>'
+ +'<div class="emojis" id="itE">'+EMOJIS.map(e=>'<button type="button" aria-pressed="'+(p.emoji===e)+'">'+e+'</button>').join('')+'</div>'
+ +'<label class="f"><span>'+tt('Category','Kategorya')+'</span><input type="text" id="itC" value="'+esc(p.cat)+'" list="catList" maxlength="30"><datalist id="catList">'+cats.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist></label>'
+ +'<div class="row"><label class="f grow"><span>'+tt('Selling price','Presyo')+'</span><input type="number" inputmode="decimal" id="itP" value="'+inC(p.price)+'"></label><label class="f grow"><span>'+tt('Cost (puhunan)','Puhunan')+'</span><input type="number" inputmode="decimal" id="itK" value="'+inC(p.cost)+'" placeholder="optional"></label></div>'
+ +'<p class="hint" id="itMg"></p>'
+ +'<label class="f"><span>'+tt('Sold per (unit name)','Benta per (unit)')+'</span><input type="text" id="itB" value="'+esc(p.base||'pc')+'" maxlength="20" placeholder="pc, sachet, kilo, serving"></label>'
+ +'<h3>'+tt('Other sizes / prices (tingi, pack, bundle)','Ibang laki / presyo (tingi, pakete, bundle)')+'</h3><p class="hint">'+tt('Example: base unit is 1 piece at ₱2. Add "1 pack" at ₱20 that contains 12 pieces. Selling one pack takes 12 pieces from stock.','Halimbawa: 1 piraso ay ₱2. Idagdag ang "1 pack" na ₱20 na may lamang 12 piraso. Kapag nabenta ang isang pack, 12 piraso ang mababawas sa stock.')+'</p><div id="itU">'+(p.units||[]).map(unitRow).join('')+'</div><button type="button" class="btn sec sm" id="itUA">+ '+tt('Add size/price','Magdagdag ng presyo')+'</button>'
+ +'<label class="chk"><input type="checkbox" id="itT" '+(p.track?'checked':'')+'> '+tt('Count stock for this item','Bilangin ang stock nito')+'</label>'
+ +'<div id="itTS" '+(p.track?'':'hidden')+'><div class="row"><label class="f grow"><span>'+tt('In stock now','Stock ngayon')+'</span><input type="number" inputmode="decimal" id="itS" value="'+(p.stock||0)+'"></label><label class="f grow"><span>'+tt('Warn when at or below','Babala kapag umabot sa')+'</span><input type="number" inputmode="decimal" id="itL" value="'+(p.low||0)+'"></label></div>'
+ +(!isNew?'<button type="button" class="btn sec sm" id="itR">📥 '+tt('Restock (add stock)','Restock (magdagdag ng stock)')+'</button>':'')+'</div>'
+ +(isCar()?'<label class="chk"><input type="checkbox" id="itM" '+(p.menu?'checked':'')+'> 🍲 '+tt('On today\'s menu','Kasama sa menu ngayon')+'</label>':'')
+ +'<label class="f"><span>Barcode (optional)</span><div class="row"><input type="text" id="itBC" class="grow" value="'+esc(p.barcode)+'" inputmode="numeric" maxlength="40">'+('BarcodeDetector' in window?'<button type="button" class="btn sec" id="itBS" style="padding:0 14px">📷</button>':'')+'</div></label>'
+ +'<div class="row" style="margin-top:14px">'+(!isNew?'<button class="btn red" id="itH">'+(p.hide?tt('Unhide','Ipakita'):tt('Hide','Itago'))+'</button>':'')+'<button class="btn grow" id="itSave">'+tt('Save','I-save')+'</button></div>'
+ +(!isNew?'<p class="hint">'+tt('Hidden items keep their sales history but do not show in Sell.','Ang nakatagong item ay may sales history pa rin pero hindi lalabas sa Benta.')+' <a href="#" id="itDel" class="red">'+tt('Delete forever','Burahin nang tuluyan')+'</a></p>':''),
+ el=>{const g=s=>el.querySelector(s);if(isNew)focusSoon(g('#itN'));
+  const mg=()=>{const pr=toC(g('#itP').value),co=toC(g('#itK').value);g('#itMg').textContent=pr&&co?tt('Profit per unit: ','Tubo kada isa: ')+peso(pr-co)+' ('+Math.round((pr-co)/pr*100)+'% '+tt('margin','margin')+', '+Math.round((pr-co)/co*100)+'% markup)':''};mg();g('#itP').oninput=mg;g('#itK').oninput=mg;
+  g('#itE').onclick=e=>{const b=e.target.closest('button');if(!b)return;p.emoji=b.textContent;g('#itE').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+  const readUnits=()=>[...el.querySelectorAll('[data-ur]')].map(r=>({id:r.dataset.uid||uid(),label:r.querySelector('[data-uf=label]').value.trim(),price:toC(r.querySelector('[data-uf=price]').value),qty:num(r.querySelector('[data-uf=qty]').value)||1}));
+  const bindU=()=>{el.querySelectorAll('[data-urx]').forEach(x=>x.onclick=()=>{p.units=readUnits();p.units.splice(+x.dataset.urx,1);g('#itU').innerHTML=p.units.map(unitRow).join('');tagU();bindU()})};
+  const tagU=()=>el.querySelectorAll('[data-ur]').forEach((r,i)=>{if(p.units[i]&&p.units[i].id)r.dataset.uid=p.units[i].id});
+  tagU();bindU();
+  g('#itUA').onclick=()=>{p.units=readUnits();p.units.push({id:uid(),label:'',price:0,qty:0});g('#itU').innerHTML=p.units.map(unitRow).join('');tagU();bindU();el.querySelector('[data-ur="'+(p.units.length-1)+'"] input').focus()};
+  g('#itT').onchange=()=>g('#itTS').hidden=!g('#itT').checked;
+  const bs=g('#itBS');if(bs)bs.onclick=()=>scanBarcode(code=>{g('#itBC').value=code});
+  const r=g('#itR');if(r)r.onclick=()=>restockForm(P(p.id));
+  const h=g('#itH');if(h)h.onclick=async()=>{const o=P(p.id);o.hide=!o.hide;await saveKV('products');closeSheet();renderAll()};
+  const d=g('#itDel');if(d)d.onclick=async e=>{e.preventDefault();if(!confirm(tt('Delete this item forever? Past sales stay in your reports.','Burahin nang tuluyan? Mananatili ang dating benta sa ulat.')))return;st.products=st.products.filter(x=>x.id!==p.id);cart=cart.filter(c=>c.pid!==p.id);saveCart();await saveKV('products');closeSheet();renderAll()};
+  g('#itSave').onclick=async()=>{const name=g('#itN').value.trim();const price=toC(g('#itP').value);if(!name){g('#itN').focus();return}if(price<=0){g('#itP').focus();toast(tt('Enter the selling price','Ilagay ang presyo'));return}
+   const bc=g('#itBC').value.trim();if(bc&&st.products.some(x=>x.barcode===bc&&x.id!==p.id)){toast(tt('Another item already has this barcode','May ibang item na may ganitong barcode'));return}
+   const o=isNew?{id:uid(),t:Date.now(),sold:0}:P(p.id);
+   Object.assign(o,{name,emoji:p.emoji||'🛒',cat:g('#itC').value.trim(),price,cost:toC(g('#itK').value),base:g('#itB').value.trim()||'pc',units:readUnits().filter(u=>u.label&&u.price>0),track:g('#itT').checked,stock:num(g('#itS').value),low:num(g('#itL').value),barcode:bc,menu:g('#itM')?g('#itM').checked:false});
+   if(isNew)st.products.push(o);await saveKV('products');closeSheet();renderAll();toast('✓ '+tt('Saved','Na-save'))};
+ })}
+function restockForm(p){openSheet('<div class="sh-h"><h2>📥 Restock: '+esc(p.name)+'</h2><button class="x" data-act="close">✕</button></div><p class="hint">'+tt('Now in stock: ','Stock ngayon: ')+fq(p.stock||0)+' '+esc(p.base||'pc')+'</p><label class="f"><span>'+tt('How many did you add? ','Ilan ang idinagdag? ')+'('+esc(p.base||'pc')+')</span><input type="number" inputmode="decimal" id="rsQ"></label><label class="f"><span>'+tt('Total amount paid (optional)','Kabuuang ibinayad (optional)')+'</span><input type="number" inputmode="decimal" id="rsC"></label><label class="chk"><input type="checkbox" id="rsE" checked> '+tt('Record as expense','Itala bilang gastos')+'</label><label class="chk"><input type="checkbox" id="rsU" checked> '+tt('Update cost per unit from this purchase','I-update ang puhunan kada isa mula rito')+'</label><button class="btn full" id="rsS">'+tt('Add stock','Idagdag ang stock')+'</button>',
+ el=>{const q=el.querySelector('#rsQ');focusSoon(q);el.querySelector('#rsS').onclick=async()=>{const n=num(q.value);if(n<=0){q.focus();return}const c=toC(el.querySelector('#rsC').value);
+  p.stock=Math.round(((p.stock||0)+n)*100)/100;if(c>0&&el.querySelector('#rsU').checked)p.cost=Math.round(c/n);await saveKV('products');
+  if(c>0&&el.querySelector('#rsE').checked){const e={id:uid(),t:Date.now(),cat:'Paninda / Restock',amt:c,note:p.name+' ×'+fq(n),cash:true};st.expenses.push(e);await DB.put('expenses',e)}
+  closeSheet();renderAll();toast('✓ '+tt('Stock added','Nadagdagan ang stock'))}})}
+
+/* ========== Barcode scan (Android Chrome and others with BarcodeDetector) ========== */
+async function scanBarcode(cb){let stream,stop=false;
+ openSheet('<div class="sh-h"><h2>📷 Scan</h2><button class="x" data-act="close">✕</button></div><video class="scan" playsinline muted></video><p class="hint">'+tt('Point the camera at the barcode.','Itapat ang camera sa barcode.')+'</p>',async el=>{
+  const v=el.querySelector('video');try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});v.srcObject=stream;await v.play();
+   const det=new BarcodeDetector();const loop=async()=>{if(stop||$('#sheet').hidden){stream.getTracks().forEach(t=>t.stop());return}try{const r=await det.detect(v);if(r.length){stop=true;stream.getTracks().forEach(t=>t.stop());closeSheet();if(navigator.vibrate)navigator.vibrate(60);cb(r[0].rawValue);return}}catch(e){}setTimeout(loop,250)};loop();
+  }catch(e){el.querySelector('.hint').textContent=tt('Camera not available. You can type the barcode instead.','Hindi mabuksan ang camera. I-type na lang ang barcode.')}})}
+
+/* ========== REPORT (Ulat) ========== */
+function periodRange(k){const now=Date.now(),t0=startOfDay(now),d=new Date(t0);
+ if(k==='today')return[t0,now+1];if(k==='yest')return[t0-864e5,t0];if(k==='7d')return[t0-6*864e5,now+1];
+ if(k==='month'){d.setDate(1);return[d.getTime(),now+1]}if(k==='lmonth'){d.setDate(1);const e=d.getTime();d.setMonth(d.getMonth()-1);return[d.getTime(),e]}return[0,now+1]}
+function renderReport(){const v=$('#view');const[a,b]=periodRange(repPeriod);
+ const sales=st.sales.filter(s=>!s.void&&s.t>=a&&s.t<b);const exps=st.expenses.filter(e=>e.t>=a&&e.t<b);const cr=st.credit.filter(e=>e.t>=a&&e.t<b);
+ const total=sum(sales,s=>s.total);let cogs=0,noCost=0;const byItem={};
+ sales.forEach(s=>s.items.forEach(i=>{if(i.cost)cogs+=i.cost*i.qty;else noCost+=i.price*i.qty;const k=i.name+(i.label?' · '+i.label:'');const o=byItem[k]||(byItem[k]={q:0,amt:0});o.q+=i.qty;o.amt+=i.price*i.qty}));
+ const disc=sum(sales,s=>s.disc||0);const gross=total-cogs-noCost;const exp=sum(exps,e=>e.amt);const net=gross-exp;
+ const byPay={};sales.forEach(s=>{if(s.pay==='utang'){byPay.cash=(byPay.cash||0)+(s.down||0);byPay.utang=(byPay.utang||0)+s.total-(s.down||0)}else byPay[s.pay]=(byPay[s.pay]||0)+s.total});
+ const collected=sum(cr.filter(e=>e.type==='bayad'),e=>e.amt),given=sum(cr.filter(e=>e.type==='utang'),e=>e.amt);
+ const top=Object.entries(byItem).sort((x,y)=>y[1].amt-x[1].amt).slice(0,10);const topMax=top.length?top[0][1].amt:1;
+ const P2=[['today',tt('Today','Ngayon')],['yest',tt('Yesterday','Kahapon')],['7d',tt('7 days','7 araw')],['month',tt('This month','Ngayong buwan')],['lmonth',tt('Last month','Nakaraang buwan')]];
+ v.innerHTML='<h2>📊 '+tt('Report','Ulat')+'</h2><div class="chips">'+P2.map(p=>'<button class="chip" data-per="'+p[0]+'" aria-pressed="'+(repPeriod===p[0])+'">'+p[1]+'</button>').join('')+'</div>'
+ +'<div class="stats"><div class="stat hl"><small>'+tt('Sales','Benta')+'</small><b>'+peso(total)+'</b><small>'+sales.length+' '+tt('transactions','transaksyon')+'</small></div>'
+ +'<div class="stat hl"><small>'+tt('Gross profit','Tubo (bago gastos)')+'</small><b class="green">'+peso(gross)+'</b><small>'+(total?Math.round(gross/total*100)+'%':'')+'</small></div>'
+ +'<div class="stat"><small>'+tt('Expenses','Gastos')+'</small><b class="red">'+peso(exp)+'</b></div>'
+ +'<div class="stat"><small>'+tt('Net (profit − expenses)','Netong kita')+'</small><b class="'+(net<0?'red':'green')+'">'+peso(net)+'</b></div></div>'
+ +(noCost?'<p class="hint" style="margin-top:-4px">⚠ '+tt('Some items have no cost (puhunan) entered, so ','May item na walang puhunan, kaya ')+peso(noCost)+tt(' of sales is not counted as profit. Add costs in Items for a true profit figure.',' ng benta ang hindi binilang na tubo. Ilagay ang puhunan sa Paninda para tama ang tubo.')+'</p>':'')
+ +'<div class="card"><h3 style="margin-top:0">'+tt('How you were paid','Paano nagbayad')+'</h3>'+(Object.keys(byPay).length?Object.entries(byPay).map(([k,x])=>'<div class="tot"><span>'+payName(k)+'</span><b>'+peso(x)+'</b></div>').join(''):'<p class="soft">—</p>')+(disc?'<div class="tot soft"><span>'+tt('Discounts given','Discount na ibinigay')+'</span><span>'+peso(disc)+'</span></div>':'')+'</div>'
+ +'<div class="card"><h3 style="margin-top:0">📒 '+tt('Credit','Utang')+'</h3><div class="tot"><span>'+tt('New credit given','Bagong utang')+'</span><b class="red">'+peso(given)+'</b></div><div class="tot"><span>'+tt('Payments collected','Nasingil')+'</span><b class="green">'+peso(collected)+'</b></div><div class="tot"><span>'+tt('Total still owed (all time)','Kabuuang utang ngayon')+'</span><b>'+peso(totalCredit())+'</b></div></div>'
+ +'<div class="card"><h3 style="margin-top:0">🏆 '+tt('Best sellers','Pinakamabenta')+'</h3>'+(top.length?top.map(([k,o])=>'<div style="margin:8px 0"><div class="tot" style="padding:0"><span>'+esc(k)+' <span class="soft">×'+fq(o.q)+'</span></span><b>'+peso(o.amt)+'</b></div><div class="bar"><i style="width:'+Math.max(3,o.amt/topMax*100)+'%"></i></div></div>').join(''):'<p class="soft">'+tt('No sales in this period.','Walang benta sa panahong ito.')+'</p>')+'</div>'
+ +(repPeriod==='today'?'<button class="btn full" data-act="kaha">💰 '+tt('Close the day (cash count)','Isara ang araw (bilang ng kaha)')+'</button>':'')
+ +'<div class="row wrap" style="margin-top:10px"><button class="btn sec grow" data-act="history">🧾 '+tt('Sales history','Listahan ng benta')+'</button><button class="btn sec grow" data-act="csv">⬇ CSV</button></div>';
+}
+function kahaSheet(){const t0=startOfDay(Date.now());const today=st.sales.filter(s=>!s.void&&s.t>=t0);const last=st.closes.filter(c=>c.t>=t0).pop();
+ const cashSales=sum(today.filter(s=>s.pay==='cash'),s=>s.total)+sum(today.filter(s=>s.pay==='utang'),s=>s.down||0);
+ const cashIn=sum(st.credit.filter(e=>e.t>=t0&&e.type==='bayad'&&(e.method||'cash')==='cash'),e=>e.amt);
+ const cashOut=sum(st.expenses.filter(e=>e.t>=t0&&e.cash!==false),e=>e.amt);
+ const calc=start=>start+cashSales+cashIn-cashOut;
+ openSheet('<div class="sh-h"><h2>💰 '+tt('Cash count','Bilang ng kaha')+'</h2><button class="x" data-act="close">✕</button></div>'
+ +'<label class="f"><span>'+tt('Starting cash this morning (panukli)','Panimulang pera kaninang umaga (panukli)')+'</span><input type="number" inputmode="decimal" id="kS" value="'+inC(last?last.start:(st.settings.startCash||0))+'"></label>'
+ +'<div class="tot"><span>+ '+tt('Cash sales','Cash na benta')+'</span><b>'+peso(cashSales)+'</b></div><div class="tot"><span>+ '+tt('Credit payments in cash','Bayad-utang na cash')+'</span><b>'+peso(cashIn)+'</b></div><div class="tot"><span>− '+tt('Expenses paid from the drawer','Gastos mula sa kaha')+'</span><b>'+peso(cashOut)+'</b></div>'
+ +'<div class="tot main"><span>'+tt('Expected cash','Dapat na laman')+'</span><span id="kE"></span></div>'
+ +'<label class="f"><span>'+tt('Actual cash counted','Aktwal na binilang')+'</span><input type="number" inputmode="decimal" id="kC" value="'+(last?inC(last.counted):'')+'"></label><div id="kD"></div><button class="btn full" id="kSave">'+tt('Save cash count','I-save ang bilang')+'</button>'
+ +(st.closes.length?'<h3>'+tt('Past counts','Nakaraang bilang')+'</h3><div class="list">'+st.closes.slice(-7).reverse().map(c=>'<div class="li"><span class="mid"><b>'+fdate(c.t)+'</b><small>'+tt('Expected ','Dapat ')+peso(c.expected)+' · '+tt('counted ','binilang ')+peso(c.counted)+'</small></span><span class="amt '+(c.counted-c.expected<0?'red':'green')+'">'+(c.counted-c.expected>=0?'+':'')+peso(c.counted-c.expected)+'</span></div>').join('')+'</div>':''),
+ el=>{const s=el.querySelector('#kS'),c=el.querySelector('#kC');const up=()=>{const e=calc(toC(s.value));el.querySelector('#kE').textContent=peso(e);if(c.value!==''){const d=toC(c.value)-e;el.querySelector('#kD').innerHTML='<div class="change'+(d<0?' neg':'')+'"><span>'+(d===0?tt('Exact! 🎉','Eksakto! 🎉'):d<0?tt('Short','Kulang'):tt('Over','Sobra'))+'</span><span>'+peso(Math.abs(d))+'</span></div>'}else el.querySelector('#kD').innerHTML=''};s.oninput=up;c.oninput=up;up();
+  el.querySelector('#kSave').onclick=async()=>{if(c.value===''){c.focus();return}const rec={id:last?last.id:uid(),t:Date.now(),start:toC(s.value),expected:calc(toC(s.value)),counted:toC(c.value)};st.closes=st.closes.filter(x=>x.id!==rec.id);st.closes.push(rec);await DB.put('closes',rec);st.settings.startCash=rec.start;await saveKV('settings');closeSheet();toast('✓ '+tt('Saved','Na-save'))}})}
+function historySheet(){const list=st.sales.slice().reverse().slice(0,300);let lastDay='';
+ openSheet('<div class="sh-h"><h2>🧾 '+tt('Sales history','Listahan ng benta')+'</h2><button class="x" data-act="close">✕</button></div>'+(list.length?list.map(s=>{const d=dayKey(s.t);let h='';if(d!==lastDay){lastDay=d;h='<h3>'+fdate(s.t)+'</h3>'}return h+'<button class="li card" style="margin:0 0 6px;padding:10px 12px" data-sale="'+s.id+'"><span class="mid"><b'+(s.void?' style="text-decoration:line-through"':'')+'>'+esc(s.items.map(i=>fq(i.qty)+'× '+i.name).join(', ').slice(0,60))+'</b><small>'+new Date(s.t).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'})+' · '+payName(s.pay)+(s.cname?' · '+esc(s.cname):'')+(s.void?' · VOID':'')+'</small></span><span class="amt">'+peso(s.total)+'</span></button>'}).join(''):'<p class="soft">'+tt('No sales yet.','Wala pang benta.')+'</p>')+(st.sales.length>300?'<p class="hint">'+tt('Showing the latest 300. Download CSV for everything.','Huling 300 lang ang ipinapakita. I-download ang CSV para sa lahat.')+'</p>':''),
+ el=>el.querySelectorAll('[data-sale]').forEach(b=>b.onclick=()=>receiptSheet(st.sales.find(s=>s.id===b.dataset.sale))))}
+function downloadCSV(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const rows=[['Date','Time','Sale ID','Item','Size','Qty','Price','Line total','Cost','Payment','Customer','Order type','Sale total','Void']];
+ st.sales.forEach(s=>s.items.forEach(i=>{const d=new Date(s.t);rows.push([dayKey(s.t),d.toLocaleTimeString('en-PH'),s.id,i.name,i.label,i.qty,i.price/100,i.price*i.qty/100,i.cost?i.cost*i.qty/100:'',s.pay,s.cname,s.otype,s.total/100,s.void?'yes':''])}));
+ dl('tinda-sales-'+dayKey(Date.now())+'.csv','﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv');
+ const er=[['Date','Category','Amount','Note']].concat(st.expenses.map(e=>[dayKey(e.t),e.cat,e.amt/100,e.note]));
+ if(st.expenses.length)setTimeout(()=>dl('tinda-expenses-'+dayKey(Date.now())+'.csv','﻿'+er.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv'),600)}
+function dl(name,data,type){const b=new Blob([data],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+
+/* ========== MORE ========== */
+function renderMore(){const v=$('#view');const S=st.settings;const t0=startOfDay(Date.now());const expToday=sum(st.expenses.filter(e=>e.t>=t0),e=>e.amt);
+ v.innerHTML='<h2>☰ '+tt('More','Iba pa')+'</h2>'
+ +'<div class="list"><button class="li" data-act="expenses"><span class="em">💸</span><span class="mid"><b>'+tt('Expenses','Gastos')+'</b><small>'+tt('Today: ','Ngayon: ')+peso(expToday)+'</small></span><span>›</span></button>'
+ +'<button class="li" data-act="kaha"><span class="em">💰</span><span class="mid"><b>'+tt('Cash count','Bilang ng kaha')+'</b><small>'+tt('Check if the drawer matches your sales','Tingnan kung tugma ang kaha sa benta')+'</small></span><span>›</span></button>'
+ +'<button class="li" data-act="history"><span class="em">🧾</span><span class="mid"><b>'+tt('Sales history','Listahan ng benta')+'</b><small>'+tt('Receipts, void a sale','Resibo, mag-void ng benta')+'</small></span><span>›</span></button>'
+ +'<button class="li" data-act="calc"><span class="em">🧮</span><span class="mid"><b>'+tt('Price calculator','Kalkulador ng presyo')+'</b><small>'+tt('Set a price from your cost and target profit','Itakda ang presyo mula sa puhunan at tubo')+'</small></span><span>›</span></button></div>'
+ +'<div class="list"><button class="li" data-act="backup"><span class="em">💾</span><span class="mid"><b>'+tt('Back up records','I-backup ang records')+'</b><small>'+(S.lastBackup?tt('Last backup: ','Huling backup: ')+fdate(S.lastBackup):tt('Never backed up','Hindi pa nakaka-backup'))+'</small></span><span>›</span></button>'
+ +'<button class="li" data-act="restore"><span class="em">📂</span><span class="mid"><b>'+tt('Restore from backup','I-restore mula sa backup')+'</b><small>'+tt('Move records to a new phone','Ilipat sa bagong phone')+'</small></span><span>›</span></button>'
+ +'<button class="li" data-act="csv"><span class="em">⬇</span><span class="mid"><b>'+tt('Download sales as CSV','I-download ang benta (CSV)')+'</b><small>'+tt('Open in Excel or Google Sheets','Buksan sa Excel o Google Sheets')+'</small></span><span>›</span></button></div>'
+ +'<div class="list"><button class="li" data-act="settings"><span class="em">⚙️</span><span class="mid"><b>'+tt('Store settings','Settings ng tindahan')+'</b><small>'+esc(S.name||'')+'</small></span><span>›</span></button>'
+ +'<button class="li" data-act="install"><span class="em">📲</span><span class="mid"><b>'+tt('Install on home screen','Ilagay sa home screen')+'</b><small>'+tt('Opens like an app, even offline','Bubukas na parang app, kahit offline')+'</small></span><span>›</span></button>'
+ +'<a class="li" href="'+tt('/guides/en/','/guides/')+'" style="color:inherit;text-decoration:none"><span class="em">📚</span><span class="mid"><b>'+tt('Business guides','Mga gabay sa negosyo')+'</b><small>'+tt('Utang, pricing, carinderia costing and more','Utang, presyo, gastos sa carinderia at iba pa')+'</small></span><span>›</span></a>'
+ +'<a class="li" href="/" style="color:inherit;text-decoration:none"><span class="em">🌱</span><span class="mid"><b>Dunong Asenso</b><small>'+tt('More free money and business tools','Iba pang libreng tools sa pera at negosyo')+'</small></span><span>›</span></a></div>'
+ +'<p class="hint">🔒 '+tt('Your records are saved only on this phone or computer. Nothing is sent to us. Back up regularly.','Nasa phone o computer na ito lang ang records mo. Walang ipinapadala sa amin. Mag-backup palagi.')+' <a class="green" href="/privacy/">Privacy</a></p>'
+ +'<span class="made"><a href="https://dunong.org" target="_blank" rel="noopener">Made by Dunong</a> · '+tt('Free forever for small businesses','Libre para sa maliliit na negosyo')+'</span>';
+}
+function expensesSheet(){const list=st.expenses.slice().reverse().slice(0,100);
+ openSheet('<div class="sh-h"><h2>💸 '+tt('Expenses','Gastos')+'</h2><button class="x" data-act="close">✕</button></div>'
+ +'<div class="pm" id="exC">'+EXP_CATS.map((c,i)=>'<button data-ec="'+i+'" aria-pressed="'+(i===0)+'">'+(lang==='tl'?c[0]:c[1])+'</button>').join('')+'</div>'
+ +'<div class="row"><label class="f grow"><span>'+tt('Amount','Halaga')+'</span><input type="number" inputmode="decimal" id="exA"></label><label class="f grow"><span>Note</span><input type="text" id="exN" maxlength="60"></label></div>'
+ +'<label class="chk"><input type="checkbox" id="exK" checked> '+tt('Paid from the store\'s cash drawer','Kinuha sa kaha ng tindahan')+'</label><button class="btn full" id="exS">+ '+tt('Add expense','Idagdag ang gastos')+'</button>'
+ +'<h3>'+tt('Recent','Pinakabago')+'</h3>'+(list.length?'<div class="list">'+list.map(e=>'<div class="li"><span class="mid"><b>'+esc(e.cat)+'</b><small>'+fdate(e.t,true)+(e.note?' · '+esc(e.note):'')+'</small></span><span class="amt red">'+peso(e.amt)+'</span><button class="x" data-delx="'+e.id+'" style="width:32px;height:32px;font-size:14px" aria-label="delete">✕</button></div>').join('')+'</div>':'<p class="soft">'+tt('No expenses yet.','Wala pang gastos.')+'</p>'),
+ el=>{let cat=0;el.querySelectorAll('[data-ec]').forEach(b=>b.onclick=()=>{cat=+b.dataset.ec;el.querySelectorAll('[data-ec]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  el.querySelector('#exS').onclick=async()=>{const a=toC(el.querySelector('#exA').value);if(a<=0){el.querySelector('#exA').focus();return}const e={id:uid(),t:Date.now(),cat:EXP_CATS[cat][0],amt:a,note:el.querySelector('#exN').value.trim(),cash:el.querySelector('#exK').checked};st.expenses.push(e);await DB.put('expenses',e);toast('✓ '+tt('Saved','Na-save'));expensesSheet();renderAll()};
+  el.querySelectorAll('[data-delx]').forEach(b=>b.onclick=async()=>{if(!confirm(tt('Delete this expense?','Burahin ang gastos na ito?')))return;await DB.del('expenses',b.dataset.delx);st.expenses=st.expenses.filter(e=>e.id!==b.dataset.delx);expensesSheet();renderAll()})})}
+function calcSheet(){openSheet('<div class="sh-h"><h2>🧮 '+tt('Price calculator','Kalkulador ng presyo')+'</h2><button class="x" data-act="close">✕</button></div>'
+ +'<label class="f"><span>'+tt('Cost of the whole pack/box','Puhunan sa buong pack/kahon')+'</span><input type="number" inputmode="decimal" id="pcC"></label><label class="f"><span>'+tt('Pieces inside','Ilang piraso ang laman')+'</span><input type="number" inputmode="decimal" id="pcN" value="1"></label><label class="f"><span>'+tt('Markup you want (%)','Gustong patong (%)')+'</span><input type="number" inputmode="decimal" id="pcM" value="15"></label><div class="card" id="pcR"></div><p class="hint">'+tt('Markup is added on top of cost. 15% markup on ₱10 = ₱11.50. Many sari-sari stores use about 10–20%, but check what nearby stores charge.','Ang patong (markup) ay idinadagdag sa puhunan. 15% sa ₱10 = ₱11.50. Maraming sari-sari store ang nasa 10–20%, pero tingnan din ang presyo sa kalapit na tindahan.')+'</p>',
+ el=>{const f=()=>{const c=num(el.querySelector('#pcC').value),n=num(el.querySelector('#pcN').value)||1,m=num(el.querySelector('#pcM').value);const per=c/n,pr=per*(1+m/100);const r=Math.ceil(pr*4)/4;
+  el.querySelector('#pcR').innerHTML=c?'<div class="tot"><span>'+tt('Cost per piece','Puhunan kada piraso')+'</span><b>'+peso(per*100)+'</b></div><div class="tot"><span>'+tt('Price with markup','Presyo na may patong')+'</span><b>'+peso(pr*100)+'</b></div><div class="tot main"><span>'+tt('Suggested price','Mungkahing presyo')+'</span><span class="green">'+peso(Math.ceil(pr)*100)+'</span></div><p class="hint">'+tt('Profit per piece at that price: ','Tubo kada piraso sa presyong iyan: ')+peso((Math.ceil(pr)-per)*100)+' · '+tt('per pack: ','sa buong pack: ')+peso((Math.ceil(pr)-per)*n*100)+'</p>':'<p class="soft">'+tt('Enter your cost.','Ilagay ang puhunan.')+'</p>'};el.querySelectorAll('input').forEach(i=>i.oninput=f);f();focusSoon(el.querySelector('#pcC'))})}
+function settingsSheet(){const S=st.settings;
+ openSheet('<div class="sh-h"><h2>⚙️ '+tt('Store settings','Settings ng tindahan')+'</h2><button class="x" data-act="close">✕</button></div>'
+ +'<label class="f"><span>'+tt('Store name','Pangalan ng tindahan')+'</span><input type="text" id="sN" value="'+esc(S.name)+'" maxlength="60"></label>'
+ +'<span class="hint" style="display:block;font-weight:600">'+tt('Business type','Uri ng negosyo')+'</span><div class="types" id="sT">'+Object.keys(TYPES).map(k=>'<button type="button" data-type="'+k+'" aria-pressed="'+(S.type===k)+'"><b>'+TYPES[k].em+'</b>'+({sari:'Sari-sari store',carinderia:'Carinderia',online:'Online seller',other:tt('Other','Iba pa')})[k]+'</button>').join('')+'</div>'
+ +'<label class="f"><span>'+tt('Address (for receipts, optional)','Address (sa resibo, optional)')+'</span><input type="text" id="sA" value="'+esc(S.address)+'" maxlength="100"></label><label class="f"><span>'+tt('Contact number (optional)','Contact number (optional)')+'</span><input type="tel" id="sP" value="'+esc(S.phone)+'" maxlength="30"></label><label class="f"><span>'+tt('Receipt message','Mensahe sa resibo')+'</span><input type="text" id="sF" value="'+esc(S.footer)+'" maxlength="80" placeholder="'+tt('Thank you!','Salamat po!')+'"></label>'
+ +'<div class="seg">'+[['tl','Tagalog'],['en','English']].map(l=>'<button data-sl="'+l[0]+'" aria-pressed="'+(lang===l[0])+'">'+l[1]+'</button>').join('')+'</div>'
+ +'<button class="btn full" id="sS">'+tt('Save','I-save')+'</button><h3 class="red">'+tt('Danger zone','Delikado')+'</h3><button class="btn red full" id="sWipe">'+tt('Delete ALL records on this phone','Burahin ang LAHAT ng records sa phone na ito')+'</button>',
+ el=>{let ty=S.type;el.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{ty=b.dataset.type;el.querySelectorAll('[data-type]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  el.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{setLang(b.dataset.sl);settingsSheet()});
+  el.querySelector('#sS').onclick=async()=>{Object.assign(S,{name:el.querySelector('#sN').value.trim()||S.name,type:ty,address:el.querySelector('#sA').value.trim(),phone:el.querySelector('#sP').value.trim(),footer:el.querySelector('#sF').value.trim()});await saveKV('settings');closeSheet();renderAll();toast('✓ '+tt('Saved','Na-save'))};
+  el.querySelector('#sWipe').onclick=async()=>{if(!confirm(tt('Delete ALL items, sales, credit and expenses on this phone? This cannot be undone. Back up first!','Burahin ang LAHAT ng paninda, benta, utang at gastos sa phone na ito? Hindi na maibabalik. Mag-backup muna!')))return;if(prompt(tt('Type DELETE to confirm','I-type ang DELETE para ituloy'))!=='DELETE')return;for(const s of STORES)await DB.clear(s);localStorage.removeItem('tinda-cart');location.reload()}})}
+async function doBackup(){const data={app:'dunong-tinda',v:1,at:Date.now(),settings:st.settings,products:st.products,customers:st.customers,sales:st.sales,credit:st.credit,expenses:st.expenses,closes:st.closes};
+ const name='tinda-backup-'+(st.settings.name||'store').replace(/[^\w]+/g,'-').slice(0,30)+'-'+dayKey(Date.now())+'.json';const json=JSON.stringify(data);
+ st.settings.lastBackup=Date.now();await saveKV('settings');
+ try{const f=new File([json],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})&&confirm(tt('Share the backup file (e.g. to Google Drive, Messenger or email)? Press Cancel to just download it.','I-share ang backup file (hal. sa Google Drive, Messenger o email)? Pindutin ang Cancel para i-download lang.'))){await navigator.share({files:[f],title:name});toast('✓ Backup');renderAll();return}}catch(e){if(e&&e.name==='AbortError'){renderAll();return}}
+ dl(name,json,'application/json');toast(tt('Backup downloaded. Keep it somewhere safe, like Google Drive.','Na-download ang backup. Itago sa ligtas na lugar, gaya ng Google Drive.'));renderAll()}
+function doRestore(){const f=$('#fileIn');f.value='';f.onchange=async()=>{const file=f.files[0];if(!file)return;try{const d=JSON.parse(await file.text());if(d.app!=='dunong-tinda')throw 0;
+  if(!confirm(tt('Replace everything on this phone with this backup from ','Palitan ang lahat ng nasa phone ng backup na ito mula ')+fdate(d.at,true)+'?'))return;
+  for(const s of STORES)await DB.clear(s);for(const k of ['settings','products','customers']){st[k]=d[k]||(k==='settings'?{}:[]);await saveKV(k)}
+  for(const s of ['sales','credit','expenses','closes']){st[s]=d[s]||[];for(const r of st[s])await DB.put(s,r)}
+  st.settings.setup=true;await saveKV('settings');toast('✓ '+tt('Restored','Na-restore'));start()}catch(e){alert(tt('This file is not a Dunong Tinda backup.','Hindi ito backup ng Dunong Tinda.'))}};f.click()}
+let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
+async function doInstall(){if(installEvt){installEvt.prompt();installEvt=null;return}
+ openSheet('<div class="sh-h"><h2>📲 '+tt('Install','I-install')+'</h2><button class="x" data-act="close">✕</button></div><p><b>Android (Chrome):</b> '+tt('tap the ⋮ menu, then "Add to Home screen" or "Install app".','pindutin ang ⋮ menu, tapos "Add to Home screen" o "Install app".')+'</p><p><b>iPhone (Safari):</b> '+tt('tap Share ⬆, then "Add to Home Screen".','pindutin ang Share ⬆, tapos "Add to Home Screen".')+'</p><p class="hint">'+tt('After that, Tinda opens from your home screen and works without internet.','Pagkatapos, bubukas ang Tinda mula sa home screen at gagana kahit walang internet.')+'</p>')}
+
+/* ========== Sheet + events ========== */
+function openSheet(html,bind){const s=$('#sheet'),i=$('#sheetIn');i.innerHTML=html;s.hidden=false;document.body.style.overflow='hidden';if(bind)bind(i);i.scrollTop=0}
+function closeSheet(){$('#sheet').hidden=true;$('#sheetIn').innerHTML='';document.body.style.overflow=''}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');
+ if(a){const k=a.dataset.act;e.preventDefault();
+  if(k==='close')closeSheet();else if(k==='newItem')itemForm();else if(k==='custom')customSheet();else if(k==='clearCart'){if(confirm(tt('Remove all items from this sale?','Alisin lahat ng item sa benta na ito?'))){cart=[];saveCart();closeSheet();renderAll()}}
+  else if(k==='newCust')custForm(null,c=>{renderAll();custSheet(c.id)});else if(k==='newCustInline')custForm(null,c=>{order.cid=c.id;checkoutSheet()});
+  else if(k==='backup')doBackup();else if(k==='restore')doRestore();else if(k==='csv')downloadCSV();else if(k==='kaha')kahaSheet();else if(k==='history')historySheet();else if(k==='expenses')expensesSheet();else if(k==='settings')settingsSheet();else if(k==='calc')calcSheet();else if(k==='install')doInstall();
+  else if(k==='scanSell')scanBarcode(code=>{const p=st.products.find(x=>x.barcode===code&&!x.hide);if(p){addToCart(p,unitsOf(p)[0]);toast('✓ '+p.name)}else{toast(tt('No item with barcode ','Walang item na may barcode ')+code)}});
+  return}
+ const t=e.target.closest('[data-tab]');if(t){go(t.dataset.tab);return}
+ const it=e.target.closest('[data-item]');if(it){tapItem(P(it.dataset.item));return}
+ const ch=e.target.closest('[data-cat]');if(ch){sellCat=ch.dataset.cat;renderSell();return}
+ const cu=e.target.closest('[data-cust]');if(cu){custSheet(cu.dataset.cust);return}
+ const ed=e.target.closest('[data-edit]');if(ed){itemForm(P(ed.dataset.edit));return}
+ const fi=e.target.closest('[data-if]');if(fi){itemsFilter=fi.dataset.if;renderItems();return}
+ const pe=e.target.closest('[data-per]');if(pe){repPeriod=pe.dataset.per;renderReport();return}
+});
+$('#cartBtn').onclick=checkoutSheet;
+$('#langBtn').onclick=()=>setLang(lang==='tl'?'en':'tl');
+document.querySelectorAll('[data-setlang]').forEach(b=>b.onclick=()=>setLang(b.dataset.setlang));
+
+/* ========== Start ========== */
+let setupType='sari';
+$('#setupTypes').onclick=e=>{const b=e.target.closest('[data-type]');if(!b)return;setupType=b.dataset.type;$('#setupTypes').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('#setupForm').onsubmit=async e=>{e.preventDefault();const n=$('#setupName').value.trim();if(!n)return;st.settings={...st.settings,name:n,type:setupType,setup:true,created:Date.now()};await saveKV('settings');if(setupType==='carinderia')sellCat='';start()};
+['#setupRestore','#setupRestore2'].forEach(s=>$(s).onclick=e=>{e.preventDefault();doRestore()});
+async function start(){applyAB();
+ if(!st.settings.setup){$('#welcome').hidden=false;$('#app').hidden=true;return}
+ $('#welcome').hidden=true;$('#app').hidden=false;
+ if(isCar()&&st.products.some(p=>p.menu))sellCat='__menu';
+ renderAll();
+ if(DB.mem)toast(tt('Private mode: records will NOT be saved.','Private mode: HINDI mase-save ang records.'));
+}
+(async()=>{applyAB();await DB.open();await loadAll();
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+ start();
+ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
