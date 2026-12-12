@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Dunong Tinda · Libreng POS para sa sari-sari store at carinderia</title>
+<title>Tinda · Libreng POS para sa sari-sari store at carinderia</title>
 <meta name="description" content="Libreng POS app para sa sari-sari store, carinderia at online seller. Benta, sukli, listahan ng utang, stock, gastos at kita. Walang sign-up, gumagana kahit walang internet.">
 <link rel="canonical" href="https://asenso.dunong.org/tinda/">
 <link rel="manifest" href="manifest.webmanifest">
@@ -12,10 +12,10 @@
 <meta name="theme-color" content="#1b6b3a">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tinda">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Dunong Asenso">
-<meta property="og:title" content="Dunong Tinda · Libreng POS para sa sari-sari store at carinderia">
+<meta property="og:title" content="Tinda · Libreng POS para sa sari-sari store at carinderia">
 <meta property="og:description" content="Benta, sukli, utang, stock at kita sa isang libreng app. Walang sign-up, gumagana offline.">
 <meta property="og:url" content="https://asenso.dunong.org/tinda/"><meta property="og:image" content="https://asenso.dunong.org/og.png"><meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Dunong Tinda","applicationCategory":"BusinessApplication","operatingSystem":"Android, iOS, Windows, macOS (web browser)","url":"https://asenso.dunong.org/tinda/","description":"Free point-of-sale app for sari-sari stores, carinderias and online sellers in the Philippines: sales, change, customer credit (utang), stock, expenses and profit. No sign-up, works offline.","inLanguage":["fil","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"PHP"},"publisher":{"@type":"Organization","name":"Dunong","url":"https://dunong.org"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Tinda","applicationCategory":"BusinessApplication","operatingSystem":"Android, iOS, Windows, macOS (web browser)","url":"https://asenso.dunong.org/tinda/","description":"Free point-of-sale app for sari-sari stores, carinderias and online sellers in the Philippines: sales, change, customer credit (utang), stock, expenses and profit. No sign-up, works offline.","inLanguage":["fil","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"PHP"},"publisher":{"@type":"Organization","name":"Dunong","url":"https://dunong.org"}}</script>
 <style>
 :root{color-scheme:light dark;
 --g:#1b6b3a;--gd:light-dark(#1b6b3a,#7fd39b);--btn:light-dark(#1b6b3a,#3f9e63);--btnink:light-dark(#ffffff,#06200f);
@@ -122,6 +122,8 @@ label.f{display:block;margin:10px 0}label.f>span{display:block;font-size:14px;fo
 .welcome .hero{background:var(--g);color:#f0f8ea;border-radius:20px;padding:22px 20px;margin-bottom:16px}
 .welcome .hero h1{font-size:28px;line-height:1.1;margin:0 0 8px}
 .welcome .hero p{margin:0;font-size:17px}
+.welcome .hero h1{font-size:34px;margin:0 0 2px}
+.welcome .hero p.sub{font-size:19px;font-weight:600;margin:0 0 12px;opacity:.95}
 .welcome ul.feat{padding-left:1.2em}.welcome ul.feat li{margin:5px 0}
 .types{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 12px}
 .types button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-weight:600}
@@ -138,8 +140,9 @@ video.scan{width:100%;border-radius:14px;background:#000;max-height:50vh;object-
 <section class="welcome" id="welcome" hidden>
  <div class="hero">
   <div class="row" style="justify-content:space-between;margin-bottom:10px;font-size:14px"><a href="/" style="color:#f0f8ea;font-weight:700;text-decoration:none">‹ Dunong Asenso</a><span><button type="button" class="lg" data-setlang="tl">Tagalog</button> <button type="button" class="lg" data-setlang="en">English</button></span></div>
-  <h1 data-ab="tl">Dunong Tinda: libreng POS para sa tindahan mo</h1>
-  <h1 data-ab="en">Dunong Tinda: a free POS for your small store</h1>
+  <h1>Tinda</h1>
+  <p class="sub" data-ab="tl">Ang libreng kaha at listahan ng tindahan mo</p>
+  <p class="sub" data-ab="en">The free cash register and notebook for your store</p>
   <p data-ab="tl">Para sa sari-sari store, carinderia, online seller at iba pang maliit na negosyo. Walang sign-up, walang bayad, at gumagana kahit walang internet.</p>
   <p data-ab="en">For sari-sari stores, carinderias, online sellers and other small businesses. No sign-up, no fees, and it works even without internet.</p>
  </div>
@@ -177,7 +180,7 @@ video.scan{width:100%;border-radius:14px;background:#000;max-height:50vh;object-
   <p class="hint" data-ab="tl">May backup ka galing sa ibang phone? <a href="#" id="setupRestore" class="green">I-restore dito</a>.</p>
   <p class="hint" data-ab="en">Have a backup from another phone? <a href="#" id="setupRestore2" class="green">Restore it here</a>.</p>
  </form>
- <p class="hint" style="text-align:center"><a class="green" href="/guides/paano-gamitin-ang-dunong-tinda/" data-ab="tl">Paano gamitin ang Dunong Tinda</a><a class="green" href="/guides/en/how-to-use-dunong-tinda/" data-ab="en">How to use Dunong Tinda</a> · <a class="green" href="/privacy/">Privacy</a></p>
+ <p class="hint" style="text-align:center"><a class="green" href="/guides/paano-gamitin-ang-dunong-tinda/" data-ab="tl">Paano gamitin ang Tinda</a><a class="green" href="/guides/en/how-to-use-dunong-tinda/" data-ab="en">How to use Tinda</a> · <a class="green" href="/privacy/">Privacy</a></p>
  <span class="made"><a href="https://dunong.org" target="_blank" rel="noopener">Made by Dunong</a> · Dunong Asenso</span>
 </section>
 
@@ -196,7 +199,7 @@ video.scan{width:100%;border-radius:14px;background:#000;max-height:50vh;object-
 <div id="sheet" class="sheet" hidden><div class="sh-in" id="sheetIn" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
-<noscript><p style="padding:20px">Kailangan ng JavaScript para gumana ang Dunong Tinda. / Dunong Tinda needs JavaScript to run.</p></noscript>
+<noscript><p style="padding:20px">Kailangan ng JavaScript para gumana ang Tinda. / Tinda needs JavaScript to run.</p></noscript>
 
 <script>
 "use strict";
@@ -588,7 +591,7 @@ function doRestore(){const f=$('#fileIn');f.value='';f.onchange=async()=>{const 
   if(!confirm(tt('Replace everything on this phone with this backup from ','Palitan ang lahat ng nasa phone ng backup na ito mula ')+fdate(d.at,true)+'?'))return;
   for(const s of STORES)await DB.clear(s);for(const k of ['settings','products','customers']){st[k]=d[k]||(k==='settings'?{}:[]);await saveKV(k)}
   for(const s of ['sales','credit','expenses','closes']){st[s]=d[s]||[];for(const r of st[s])await DB.put(s,r)}
-  st.settings.setup=true;await saveKV('settings');toast('✓ '+tt('Restored','Na-restore'));start()}catch(e){alert(tt('This file is not a Dunong Tinda backup.','Hindi ito backup ng Dunong Tinda.'))}};f.click()}
+  st.settings.setup=true;await saveKV('settings');toast('✓ '+tt('Restored','Na-restore'));start()}catch(e){alert(tt('This file is not a Tinda backup.','Hindi ito backup ng Tinda.'))}};f.click()}
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
 async function doInstall(){if(installEvt){installEvt.prompt();installEvt=null;return}
  openSheet('<div class="sh-h"><h2>📲 '+tt('Install','I-install')+'</h2><button class="x" data-act="close">✕</button></div><p><b>Android (Chrome):</b> '+tt('tap the ⋮ menu, then "Add to Home screen" or "Install app".','pindutin ang ⋮ menu, tapos "Add to Home screen" o "Install app".')+'</p><p><b>iPhone (Safari):</b> '+tt('tap Share ⬆, then "Add to Home Screen".','pindutin ang Share ⬆, tapos "Add to Home Screen".')+'</p><p class="hint">'+tt('After that, Tinda opens from your home screen and works without internet.','Pagkatapos, bubukas ang Tinda mula sa home screen at gagana kahit walang internet.')+'</p>')}
