@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#48b327">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#1b6b3a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How to compute food cost and profit for a carinderia · Dunong Asenso</title>
 <meta name="description" content="A food-costing guide for carinderias: cost per serving, pricing ulam, deciding how much to cook, cutting leftovers and tracking daily income. With a worked example.">
@@ -14,17 +14,17 @@
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "How to compute food cost and profit for a carinderia", "description": "A food-costing guide for carinderias: cost per serving, pricing ulam, deciding how much to cook, cutting leftovers and tracking daily income. With a worked example.", "url": "https://asenso.dunong.org/guides/en/carinderia-food-costing-and-profit/", "inLanguage": "en", "author": {"@type": "Organization", "name": "Dunong", "url": "https://dunong.org"}, "publisher": {"@type": "Organization", "name": "Dunong", "url": "https://dunong.org"}, "dateModified": "2026-12-12"}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Dunong Asenso", "item": "https://asenso.dunong.org/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://asenso.dunong.org/guides/en/"}, {"@type": "ListItem", "position": 3, "name": "How to compute food cost and profit for a carinderia", "item": "https://asenso.dunong.org/guides/en/carinderia-food-costing-and-profit/"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What percentage of the price should ingredients be?", "acceptedAnswer": {"@type": "Answer", "text": "Many food businesses aim for about 30% to 40%. In low-priced carinderias it is sometimes higher. What matters is that the rest still covers rent, electricity, wages and profit."}}, {"@type": "Question", "name": "What if meat prices go up?", "acceptedAnswer": {"@type": "Answer", "text": "Recompute the cost per serving. You can trim the meat slightly, add vegetables, or raise prices gradually."}}, {"@type": "Question", "name": "Should gas be included in the cost?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, even as an estimate. Divide the price of a tank by the days it lasts, then by the number of pots per day."}}, {"@type": "Question", "name": "How do I know which dishes make money?", "acceptedAnswer": {"@type": "Answer", "text": "Enter the cost per serving for each dish in the app. Report shows the best sellers, and Items shows the profit per serving."}}]}]</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Lora:ital@0;1&display=swap" media="print" onload="this.media='all'">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e140b);--ink:light-dark(#16240f,#e9f2e3);--soft:light-dark(#5b6b52,#a7b89c);--line:light-dark(#dfe8d6,#2b3a23);--card:light-dark(#f6fbf2,#172012);--mat:light-dark(#48b327,#2f6e19);--acd:light-dark(#2c7a12,#8fdc6f)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e140b);--ink:light-dark(#16240f,#e9f2e3);--soft:light-dark(#5b6b52,#a7b89c);--line:light-dark(#dfe8d6,#2b3a23);--card:light-dark(#f6fbf2,#172012);--mat:light-dark(#1b6b3a,#15532d);--acd:light-dark(#1b6b3a,#7fd39b)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Outfit,system-ui,sans-serif;overflow-x:clip}
 a{color:var(--acd)}
 .hero{background:var(--mat);padding:20px max(5vw,16px) clamp(36px,5vw,64px)}
 .hero .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px;margin-bottom:clamp(20px,4vw,40px)}
-.hero .nav a{color:#0d2606;font-weight:600;text-decoration:none}.hero .nav a.made{font-weight:400;font-size:13px;opacity:.8}
-.hero small{font-weight:600;font-size:15px;color:#0d2606;opacity:.85}
-h1{font-size:clamp(32px,5.2vw,52px);line-height:1.06;margin:6px 0 12px;font-weight:700;color:#0d2606;text-wrap:balance;max-width:20em}
-.hero p{margin:0;max-width:38em;color:#0d2606;font-size:18px}
-.hero .lsw{font-size:14px;color:#0d2606}.hero .lsw b{font-weight:700}
+.hero .nav a{color:#f0f8ea;font-weight:600;text-decoration:none}.hero .nav a.made{font-weight:400;font-size:13px;opacity:.8}
+.hero small{font-weight:600;font-size:15px;color:#f0f8ea;opacity:.85}
+h1{font-size:clamp(32px,5.2vw,52px);line-height:1.06;margin:6px 0 12px;font-weight:700;color:#f0f8ea;text-wrap:balance;max-width:20em}
+.hero p{margin:0;max-width:38em;color:#f0f8ea;font-size:18px}
+.hero .lsw{font-size:14px;color:#f0f8ea}.hero .lsw b{font-weight:700}
 @media(prefers-color-scheme:dark){.hero .nav a,.hero small,.hero h1,.hero p,.hero .lsw{color:#f0f8ea}}
 main{padding:clamp(28px,4vw,48px) max(5vw,16px) 56px}
 .art{max-width:740px;margin:0 auto}
@@ -34,10 +34,10 @@ h2{font-size:clamp(24px,3vw,30px);line-height:1.15;margin:40px 0 10px;text-wrap:
 h3{font-size:19px;margin:24px 0 4px}
 ul,ol{padding-left:1.3em}li{margin:4px 0}
 .note{color:var(--soft);font-size:15px}
-.cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:34px 0;padding:20px 22px;border-radius:16px;background:var(--mat);color:#0d2606}
-.cta p{margin:0;flex:1 1 260px;color:#0d2606;font-weight:600}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:34px 0;padding:20px 22px;border-radius:16px;background:var(--mat);color:#f0f8ea}
+.cta p{margin:0;flex:1 1 260px;color:#f0f8ea;font-weight:600}
 @media(prefers-color-scheme:dark){.cta,.cta p{color:#f0f8ea}}
-.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;background:#0d2606;color:#eaf8e0;font-weight:600;text-decoration:none}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;background:#1b6b3a;color:#ffffff;font-weight:600;text-decoration:none}.cta .btn{background:#f0f8ea;color:#0f3d21}
 .ex{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px 18px;margin:12px 0}
 .ex .lb{display:block;font-size:13px;font-weight:600;color:var(--soft);margin-bottom:4px}
 .ex p{margin:0 0 4px;font-family:Lora,Georgia,serif;font-size:18px;line-height:1.5}
@@ -45,7 +45,7 @@ ul,ol{padding-left:1.3em}li{margin:4px 0}
 .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;text-decoration:none;color:inherit}
 .card h2,.card h3{font-size:22px;margin:0 0 6px;line-height:1.2}.card p{margin:0;color:var(--soft);font-size:16px}.card span.go{display:inline-block;margin-top:12px;font-weight:600;color:var(--acd)}
 .card .ic{font-size:30px;display:block;margin-bottom:6px}
-.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.03em;padding:2px 9px;border-radius:999px;background:var(--mat);color:#0d2606;margin-bottom:8px}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.03em;padding:2px 9px;border-radius:999px;background:var(--mat);color:#f0f8ea;margin-bottom:8px}
 .tag.soon{background:var(--line);color:var(--soft)}
 footer.lfoot a{color:var(--acd)}
 @media print{.hero .nav,.cta,.dfam,.lfoot{display:none!important}}
@@ -100,7 +100,7 @@ footer.lfoot a{color:var(--acd)}
 </article>
 </main>
 <footer class="lfoot" style="padding:22px max(4vw,16px);text-align:center;font-size:15px"><a href="/" style="font-weight:600">Dunong Asenso</a> · <a href="/guides/en/" style="font-weight:600">Guides</a> · <a href="/privacy/" style="font-weight:600">Privacy</a></footer>
-<!-- dunong-family --><nav class="dfam" aria-label="Dunong sites"><style>.dfam{border-top:1px solid rgba(127,140,150,.28);padding:22px max(5vw,16px) 26px;font:14px/1.45 system-ui,sans-serif;color:inherit}.dfam-in{max-width:980px;margin:0 auto}.dfam-h{margin:0 0 10px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;opacity:.72}.dfam-h a{color:inherit;font-weight:700}.dfam ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.dfam li>*{display:block;height:100%;box-sizing:border-box;padding:10px 12px;border:1px solid rgba(127,140,150,.28);border-left:4px solid var(--dfc);border-radius:10px;color:inherit;text-decoration:none}.dfam a.dfam-c:hover,.dfam a.dfam-c:focus-visible{background:rgba(127,140,150,.10)}.dfam b{display:block;font-size:15px}.dfam span{display:block;opacity:.75}.dfam em{font-style:normal;font-size:12px;opacity:.7}@media print{.dfam{display:none!important}}</style><div class="dfam-in"><p class="dfam-h">Bahagi ng <a href="https://dunong.org/">Dunong</a></p><ul><li style="--dfc:#ffb733"><a class="dfam-c" href="https://balita.dunong.org/"><b>☀️ Balitang Panalo</b><span>Good news para sa bawat Pilipino, araw-araw</span></a></li><li style="--dfc:#63cccb"><a class="dfam-c" href="https://basa.dunong.org/"><b>📖 Dunong Basa</b><span>Bible-based reading practice para sa mga bata</span></a></li><li style="--dfc:#e3c786"><a class="dfam-c" href="https://agapay.dunong.org/"><b>⭐ Dunong Agapay</b><span>Libreng tools para sa church, school at iba pang organization</span></a></li><li style="--dfc:#8fcf6a"><a class="dfam-c" href="https://laro.dunong.org/"><b>🎮 Dunong Laro</b><span>Libreng Bible games para sa mga bata at kabataan</span></a></li><li style="--dfc:#d9684f"><a class="dfam-c" href="https://bantay.dunong.org/"><b>🛡️ Dunong Bantay</b><span>Libreng gabay laban sa scam para sa bawat Pilipino</span></a></li><li style="--dfc:#48b327"><a class="dfam-c" href="/" aria-current="page"><b>🌱 Dunong Asenso</b><span>Libreng tools para sa negosyo, ipon at pera</span><em>Nandito ka</em></a></li></ul></div></nav><!-- /dunong-family -->
+<!-- dunong-family --><nav class="dfam" aria-label="Dunong sites"><style>.dfam{border-top:1px solid rgba(127,140,150,.28);padding:22px max(5vw,16px) 26px;font:14px/1.45 system-ui,sans-serif;color:inherit}.dfam-in{max-width:980px;margin:0 auto}.dfam-h{margin:0 0 10px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;opacity:.72}.dfam-h a{color:inherit;font-weight:700}.dfam ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.dfam li>*{display:block;height:100%;box-sizing:border-box;padding:10px 12px;border:1px solid rgba(127,140,150,.28);border-left:4px solid var(--dfc);border-radius:10px;color:inherit;text-decoration:none}.dfam a.dfam-c:hover,.dfam a.dfam-c:focus-visible{background:rgba(127,140,150,.10)}.dfam b{display:block;font-size:15px}.dfam span{display:block;opacity:.75}.dfam em{font-style:normal;font-size:12px;opacity:.7}@media print{.dfam{display:none!important}}</style><div class="dfam-in"><p class="dfam-h">Bahagi ng <a href="https://dunong.org/">Dunong</a></p><ul><li style="--dfc:#ffb733"><a class="dfam-c" href="https://balita.dunong.org/"><b>☀️ Balitang Panalo</b><span>Good news para sa bawat Pilipino, araw-araw</span></a></li><li style="--dfc:#63cccb"><a class="dfam-c" href="https://basa.dunong.org/"><b>📖 Dunong Basa</b><span>Bible-based reading practice para sa mga bata</span></a></li><li style="--dfc:#e3c786"><a class="dfam-c" href="https://agapay.dunong.org/"><b>⭐ Dunong Agapay</b><span>Libreng tools para sa church, school at iba pang organization</span></a></li><li style="--dfc:#8fcf6a"><a class="dfam-c" href="https://laro.dunong.org/"><b>🎮 Dunong Laro</b><span>Libreng Bible games para sa mga bata at kabataan</span></a></li><li style="--dfc:#d9684f"><a class="dfam-c" href="https://bantay.dunong.org/"><b>🛡️ Dunong Bantay</b><span>Libreng gabay laban sa scam para sa bawat Pilipino</span></a></li><li style="--dfc:#1b6b3a"><a class="dfam-c" href="/" aria-current="page"><b>🌱 Dunong Asenso</b><span>Libreng tools para sa negosyo, ipon at pera</span><em>Nandito ka</em></a></li></ul></div></nav><!-- /dunong-family -->
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1165dacf41e048e7ae121510588b7a25"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

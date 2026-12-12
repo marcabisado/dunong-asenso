@@ -21,7 +21,7 @@ Each page has Article, BreadcrumbList and FAQPage structured data.
 ## Hosting
 
 GitHub Pages from `main` (root), custom domain in `CNAME` (`asenso.dunong.org`).
-Brand color `#48b327`.
+Brand color `#1b6b3a`.
 
 ## License
 
