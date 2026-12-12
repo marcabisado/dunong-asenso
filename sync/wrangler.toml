@@ -1,0 +1,13 @@
+name = "tinda-sync"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://asenso.dunong.org,http://localhost:8000,http://127.0.0.1:8000"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tinda"
+database_id = "REPLACED_BY_DEPLOY_WORKFLOW"
+migrations_dir = "migrations"

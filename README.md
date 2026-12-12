@@ -7,10 +7,21 @@ Live at **https://asenso.dunong.org** · Part of [Dunong](https://dunong.org).
 
 | Path | App | What it does |
 |---|---|---|
-| `/tinda/` | **Tinda** | Free POS for sari-sari stores, carinderias, online sellers and other small businesses: fast selling with change, cash/GCash/Maya, customer credit (utang) with reminders, tingi and pack prices, stock and low-stock alerts, today's menu and servings for carinderias, expenses, profit report, daily cash count, receipts, CSV export, backup and restore. Tagalog and English. |
+| `/tinda/` | **Tinda** | Free POS for sari-sari stores, carinderias, online sellers and other small businesses: fast selling with change, cash/GCash/Maya, customer credit (utang) with reminders, tingi and pack prices, stock and low-stock alerts, today's menu and servings for carinderias, expenses, profit report, daily cash count, receipts, CSV export, backup and restore. Cashiers with PINs and roles, shifts with blind cash counts, timecards, sales by cashier. Stock counts (full or partial), adjustments with reasons, stock history, stock value, suppliers, purchase orders, recipes with ingredient deduction, EAN-13 barcode labels. Optional multi-phone sync. Tagalog and English. |
 
-Tinda is a single HTML file with no server and no account. All records are kept in the
-browser's IndexedDB on the user's own device. `tinda/sw.js` caches the app so it works offline,
+Tinda is a single HTML file with no account. All records are kept in the browser's IndexedDB
+on the user's own device. Stock is never stored as a bare number: it is the sum of the stock
+history (`invlog`) and the stock moves saved inside each sale, so phones can merge safely.
+
+### Multi-phone sync (optional)
+
+`sync/` is a Cloudflare Worker with a D1 database. An owner puts a store online with a store PIN
+and gets a Store ID (like `alingnena-4821`); other phones join with both. Each phone pushes changed
+records in batches and pulls everything newer than its cursor. Later edits win per record.
+The deploy workflow `.github/workflows/deploy-sync.yml` creates the database, applies
+`sync/migrations`, deploys the Worker and writes its URL into `SYNC_URL` in `tinda/index.html`.
+It needs two repository secrets: `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit, D1: Edit) and
+`CLOUDFLARE_ACCOUNT_ID`. Until `SYNC_URL` is set, the app hides the sync option. `tinda/sw.js` caches the app so it works offline,
 and `tinda/manifest.webmanifest` lets it be installed on the home screen.
 
 ## Guides

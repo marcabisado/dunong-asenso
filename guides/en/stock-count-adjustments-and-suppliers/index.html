@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<!-- Made by Dunong (https://dunong.org). Free to use and share. Keep the visible "Made by Dunong" credit and do not sell it. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#1b6b3a">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock counts, adjustments and suppliers: stop losing money on stock · Dunong Asenso</title>
+<meta name="description" content="How to do a stock count in Tinda, record damaged or expired goods, see your stock value, keep supplier records, send purchase orders, use recipes for carinderia dishes and print barcode labels.">
+<link rel="canonical" href="https://asenso.dunong.org/guides/en/stock-count-adjustments-and-suppliers/"><link rel="alternate" hreflang="fil" href="https://asenso.dunong.org/guides/bilang-ng-stock-at-supplier/"><link rel="alternate" hreflang="en" href="https://asenso.dunong.org/guides/en/stock-count-adjustments-and-suppliers/"><link rel="alternate" hreflang="x-default" href="https://asenso.dunong.org/guides/bilang-ng-stock-at-supplier/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Dunong Asenso">
+<meta property="og:title" content="Stock counts, adjustments and suppliers: stop losing money on stock"><meta property="og:description" content="How to do a stock count in Tinda, record damaged or expired goods, see your stock value, keep supplier records, send purchase orders, use recipes for carinderia dishes and print barcode labels."><meta property="og:url" content="https://asenso.dunong.org/guides/en/stock-count-adjustments-and-suppliers/">
+<meta property="og:image" content="https://asenso.dunong.org/og.png"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "Stock counts, adjustments and suppliers: stop losing money on stock", "description": "How to do a stock count in Tinda, record damaged or expired goods, see your stock value, keep supplier records, send purchase orders, use recipes for carinderia dishes and print barcode labels.", "url": "https://asenso.dunong.org/guides/en/stock-count-adjustments-and-suppliers/", "inLanguage": "en", "author": {"@type": "Organization", "name": "Dunong", "url": "https://dunong.org"}, "publisher": {"@type": "Organization", "name": "Dunong", "url": "https://dunong.org"}, "dateModified": "2026-12-12"}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Dunong Asenso", "item": "https://asenso.dunong.org/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://asenso.dunong.org/guides/en/"}, {"@type": "ListItem", "position": 3, "name": "Stock counts, adjustments and suppliers: stop losing money on stock", "item": "https://asenso.dunong.org/guides/en/stock-count-adjustments-and-suppliers/"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How often should I count stock?", "acceptedAnswer": {"@type": "Answer", "text": "Count your fast or expensive items weekly with a partial count, and do a full count once a month."}}, {"@type": "Question", "name": "Do stock losses reduce my profit in the report?", "acceptedAnswer": {"@type": "Answer", "text": "They are shown separately at cost so you can see them clearly. They are not subtracted from the profit figure."}}, {"@type": "Question", "name": "Can I still change the stock number directly?", "acceptedAnswer": {"@type": "Answer", "text": "For a new item, yes. After that, use Restock, Adjust or Stock count so every change has a reason and a record."}}, {"@type": "Question", "name": "Can I scan the labels with any scanner?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. They are standard EAN-13 barcodes, readable by USB and Bluetooth scanners and by the camera scanner in Tinda."}}]}]</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Lora:ital@0;1&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e140b);--ink:light-dark(#16240f,#e9f2e3);--soft:light-dark(#5b6b52,#a7b89c);--line:light-dark(#dfe8d6,#2b3a23);--card:light-dark(#f6fbf2,#172012);--mat:light-dark(#1b6b3a,#15532d);--acd:light-dark(#1b6b3a,#7fd39b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acd)}
+.hero{background:var(--mat);padding:20px max(5vw,16px) clamp(36px,5vw,64px)}
+.hero .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px;margin-bottom:clamp(20px,4vw,40px)}
+.hero .nav a{color:#f0f8ea;font-weight:600;text-decoration:none}.hero .nav a.made{font-weight:400;font-size:13px;opacity:.8}
+.hero small{font-weight:600;font-size:15px;color:#f0f8ea;opacity:.85}
+h1{font-size:clamp(32px,5.2vw,52px);line-height:1.06;margin:6px 0 12px;font-weight:700;color:#f0f8ea;text-wrap:balance;max-width:20em}
+.hero p{margin:0;max-width:38em;color:#f0f8ea;font-size:18px}
+.hero .lsw{font-size:14px;color:#f0f8ea}.hero .lsw b{font-weight:700}
+@media(prefers-color-scheme:dark){.hero .nav a,.hero small,.hero h1,.hero p,.hero .lsw{color:#f0f8ea}}
+main{padding:clamp(28px,4vw,48px) max(5vw,16px) 56px}
+.art{max-width:740px;margin:0 auto}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;margin:0 0 28px}
+.toc b{width:100%}
+h2{font-size:clamp(24px,3vw,30px);line-height:1.15;margin:40px 0 10px;text-wrap:balance}
+h3{font-size:19px;margin:24px 0 4px}
+ul,ol{padding-left:1.3em}li{margin:4px 0}
+.note{color:var(--soft);font-size:15px}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:34px 0;padding:20px 22px;border-radius:16px;background:var(--mat);color:#f0f8ea}
+.cta p{margin:0;flex:1 1 260px;color:#f0f8ea;font-weight:600}
+@media(prefers-color-scheme:dark){.cta,.cta p{color:#f0f8ea}}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;background:#1b6b3a;color:#ffffff;font-weight:600;text-decoration:none}.cta .btn{background:#f0f8ea;color:#0f3d21}
+.ex{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px 18px;margin:12px 0}
+.ex .lb{display:block;font-size:13px;font-weight:600;color:var(--soft);margin-bottom:4px}
+.ex p{margin:0 0 4px;font-family:Lora,Georgia,serif;font-size:18px;line-height:1.5}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;max-width:1000px;margin:0 auto}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;text-decoration:none;color:inherit}
+.card h2,.card h3{font-size:22px;margin:0 0 6px;line-height:1.2}.card p{margin:0;color:var(--soft);font-size:16px}.card span.go{display:inline-block;margin-top:12px;font-weight:600;color:var(--acd)}
+.card .ic{font-size:30px;display:block;margin-bottom:6px}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.03em;padding:2px 9px;border-radius:999px;background:var(--mat);color:#f0f8ea;margin-bottom:8px}
+.tag.soon{background:var(--line);color:var(--soft)}
+footer.lfoot a{color:var(--acd)}
+@media print{.hero .nav,.cta,.dfam,.lfoot{display:none!important}}
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[hreflang]');if(a){try{localStorage.setItem('asenso-lang',a.getAttribute('hreflang')==='en'?'en':'tl')}catch(x){}}})</script>
+</head>
+<body>
+<header class="hero">
+ <div class="nav"><a href="/guides/en/">‹ Guides</a><span class="lsw"><a href="/guides/bilang-ng-stock-at-supplier/" hreflang="fil" lang="fil">Tagalog</a> · <b>English</b> · <a class="made" href="https://dunong.org" target="_blank" rel="noopener">Made by Dunong</a></span></div>
+ <small>Guide · Tinda</small>
+ <h1>Stock counts, adjustments and suppliers: stop losing money on stock</h1>
+ <p>Stock is where most small stores quietly lose money: expired goods, items taken for the house, and mistakes nobody notices. These free tools in Tinda show you where it goes.</p>
+</header>
+<main>
+<article class="art">
+<nav class="toc" aria-label="Contents"><b>In this guide</b><a href="#count">Stock count</a><a href="#adjust">Adjustments</a><a href="#history">Stock history</a><a href="#value">Stock value</a><a href="#suppliers">Suppliers and orders</a><a href="#recipes">Recipes</a><a href="#labels">Barcode labels</a><a href="#faq">FAQ</a></nav>
+
+<p>These tools work on items that have <b>Count stock</b> turned on. Find them in the <b>Items</b> tab.</p>
+<h2 id="count">1. Do a stock count</h2>
+<p>A stock count compares what is really on the shelf with what Tinda expects. Tap <b>Stock count</b>, then type the number you see for each item.</p>
+<ul><li><b>Full count</b>: count everything, for example at the end of the month.</li>
+<li><b>Partial count</b>: count only some items, like cigarettes, coffee and canned goods every week. Use the category chips or the search box. Items you leave blank are not changed.</li></ul>
+<p>When you save, Tinda corrects the stock and keeps the count. Each past count shows which items were different and how much the difference is worth at cost.</p>
+<div class="ex"><span class="lb">Example</span><p>Tinda expects 48 sachets of coffee, but you count 44. The difference is −4 × ₱8 cost = −₱32. If coffee is short every week, watch the shelf or the tingi sales more closely.</p></div>
+
+<h2 id="adjust">2. Record damaged, expired and used goods</h2>
+<p>Do not just change the stock number. Tap <b>Adjust stock</b>, choose the item, choose <b>Remove</b> or <b>Add</b>, and pick a reason: damaged, expired or spoiled, lost, own use, given away, returned to supplier, found, or correction. The <b>Report</b> then shows your <b>stock losses</b> by reason, at cost, for any period.</p>
+<p>"Own use" matters more than it looks. Rice, coffee and soap taken for the house are real costs. Recording them shows how much the store is really feeding the household.</p>
+
+<div class="cta"><p>Stock counts, suppliers and labels are free in Tinda. No sign-up, works offline.</p><a class="btn" href="/tinda/">Open Tinda ›</a></div>
+
+<h2 id="history">3. See the stock history</h2>
+<p><b>Stock history</b> lists every change: starting stock, sales, voids, restocks, adjustments, counts and cooking, with the date and who did it. Filter by item or by type, or download it as CSV. When a number looks wrong, this is where you find out why.</p>
+
+<h2 id="value">4. Know your stock value</h2>
+<p><b>Stock value</b> shows how much money is sitting on your shelves: each item's stock times its cost, the total at cost, the total at selling price, and the profit you could make if it all sells. If one slow item holds a big share of your money, buy less of it next time.</p>
+
+<h2 id="suppliers">5. Suppliers and purchase orders</h2>
+<ol><li>Add the stores, agents or palengke stalls you buy from in <b>Suppliers</b>, with their mobile number.</li>
+<li>Set the <b>Usual supplier</b> on an item, or pick a supplier when you restock.</li>
+<li>In <b>Purchase orders</b>, tap <b>New order</b>, choose the supplier and tap <b>Add low-stock items</b>. Adjust the quantities and costs.</li>
+<li>Send it by SMS or Messenger with <b>Send to supplier</b>.</li>
+<li>When the goods arrive, change any quantities that are different and tap <b>Received</b>. Stock, costs and the expense update by themselves.</li></ol>
+<p>Each supplier page shows what you bought from them and how much you paid.</p>
+
+<h2 id="recipes">6. Recipes for carinderias and drinks</h2>
+<p>Add ingredients like rice, chicken, oil or sugar as items with <b>Ingredient or supply only</b> checked. They do not appear on the selling screen. Then, in a dish or drink, add a <b>recipe</b>: how much of each ingredient one serving uses. Tinda shows the ingredient cost per serving.</p>
+<ul><li>If you count the dish's servings, tap <b>Cook / make</b> when you cook. Servings go up and the ingredients go down.</li>
+<li>If you do not count servings, for example coffee made to order, each sale deducts the ingredients.</li></ul>
+<p>Read the <a href="/guides/en/carinderia-food-costing-and-profit/">carinderia food costing guide</a> to price your ulam.</p>
+
+<h2 id="labels">7. Print barcode labels</h2>
+<p>In <b>Barcode labels</b>, type how many labels you need for each item and tap <b>Preview and print</b>. Items without a barcode get a store code starting with 20 that Tinda can scan. Labels fit an A4 sticker sheet or a 58 mm receipt printer. Scanning works best in Chrome on Android.</p>
+
+<h2 id="faq">Frequently asked questions</h2><h3>How often should I count stock?</h3><p>Count your fast or expensive items weekly with a partial count, and do a full count once a month.</p><h3>Do stock losses reduce my profit in the report?</h3><p>They are shown separately at cost so you can see them clearly. They are not subtracted from the profit figure.</p><h3>Can I still change the stock number directly?</h3><p>For a new item, yes. After that, use Restock, Adjust or Stock count so every change has a reason and a record.</p><h3>Can I scan the labels with any scanner?</h3><p>Yes. They are standard EAN-13 barcodes, readable by USB and Bluetooth scanners and by the camera scanner in Tinda.</p>
+<h2>More guides</h2><ul><li><a href="/guides/en/cashiers-pins-and-shifts/">How to add cashiers, PINs and shifts in Tinda</a></li><li><a href="/guides/en/how-to-use-dunong-tinda/">How to use Tinda, a free POS for small stores</a></li></ul>
+<p class="note" style="margin-top:32px">A guide from Dunong Asenso, free tools for business, savings and money. Updated 2026-12-12.</p>
+</article>
+</main>
+<footer class="lfoot" style="padding:22px max(4vw,16px);text-align:center;font-size:15px"><a href="/" style="font-weight:600">Dunong Asenso</a> · <a href="/guides/en/" style="font-weight:600">Guides</a> · <a href="/privacy/" style="font-weight:600">Privacy</a></footer>
+<!-- dunong-family --><nav class="dfam" aria-label="Dunong sites"><style>.dfam{border-top:1px solid rgba(127,140,150,.28);padding:22px max(5vw,16px) 26px;font:14px/1.45 system-ui,sans-serif;color:inherit}.dfam-in{max-width:980px;margin:0 auto}.dfam-h{margin:0 0 10px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;opacity:.72}.dfam-h a{color:inherit;font-weight:700}.dfam ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.dfam li>*{display:block;height:100%;box-sizing:border-box;padding:10px 12px;border:1px solid rgba(127,140,150,.28);border-left:4px solid var(--dfc);border-radius:10px;color:inherit;text-decoration:none}.dfam a.dfam-c:hover,.dfam a.dfam-c:focus-visible{background:rgba(127,140,150,.10)}.dfam b{display:block;font-size:15px}.dfam span{display:block;opacity:.75}.dfam em{font-style:normal;font-size:12px;opacity:.7}@media print{.dfam{display:none!important}}</style><div class="dfam-in"><p class="dfam-h">Bahagi ng <a href="https://dunong.org/">Dunong</a></p><ul><li style="--dfc:#ffb733"><a class="dfam-c" href="https://balita.dunong.org/"><b>☀️ Balitang Panalo</b><span>Good news para sa bawat Pilipino, araw-araw</span></a></li><li style="--dfc:#63cccb"><a class="dfam-c" href="https://basa.dunong.org/"><b>📖 Dunong Basa</b><span>Bible-based reading practice para sa mga bata</span></a></li><li style="--dfc:#e3c786"><a class="dfam-c" href="https://agapay.dunong.org/"><b>⭐ Dunong Agapay</b><span>Libreng tools para sa church, school at iba pang organization</span></a></li><li style="--dfc:#8fcf6a"><a class="dfam-c" href="https://laro.dunong.org/"><b>🎮 Dunong Laro</b><span>Libreng Bible games para sa mga bata at kabataan</span></a></li><li style="--dfc:#d9684f"><a class="dfam-c" href="https://bantay.dunong.org/"><b>🛡️ Dunong Bantay</b><span>Libreng gabay laban sa scam para sa bawat Pilipino</span></a></li><li style="--dfc:#1b6b3a"><a class="dfam-c" href="/" aria-current="page"><b>🌱 Dunong Asenso</b><span>Libreng tools para sa negosyo, ipon at pera</span><em>Nandito ka</em></a></li></ul></div></nav><!-- /dunong-family -->
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1165dacf41e048e7ae121510588b7a25"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

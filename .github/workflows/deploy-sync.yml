@@ -1,0 +1,73 @@
+name: Deploy Tinda sync
+
+on:
+  push:
+    branches: [main]
+    paths: ['sync/**', '.github/workflows/deploy-sync.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: deploy-sync
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check secrets
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID under Settings > Secrets and variables > Actions, then run this workflow again."
+            echo "skip=1" >> "$GITHUB_ENV"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: env.skip != '1'
+        with:
+          node-version: 22
+
+      - name: Install wrangler
+        if: env.skip != '1'
+        working-directory: sync
+        run: npm ci
+
+      - name: Create or find the D1 database
+        if: env.skip != '1'
+        working-directory: sync
+        run: |
+          find_id() { npx wrangler d1 list --json | node -e 'const a=JSON.parse(require("fs").readFileSync(0,"utf8"));const d=a.find(x=>x.name==="tinda");process.stdout.write(d?(d.uuid||d.id||""):"")'; }
+          ID=$(find_id)
+          if [ -z "$ID" ]; then npx wrangler d1 create tinda; ID=$(find_id); fi
+          test -n "$ID"
+          sed -i "s/REPLACED_BY_DEPLOY_WORKFLOW/$ID/" wrangler.toml
+
+      - name: Apply database migrations
+        if: env.skip != '1'
+        working-directory: sync
+        run: npx wrangler d1 migrations apply tinda --remote
+
+      - name: Deploy the Worker
+        if: env.skip != '1'
+        working-directory: sync
+        run: |
+          npx wrangler deploy 2>&1 | tee deploy.log
+          URL=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          echo "SYNC=$URL" >> "$GITHUB_ENV"
+          echo "Worker URL: $URL"
+
+      - name: Point Tinda at the Worker
+        if: env.skip != '1' && env.SYNC != ''
+        run: |
+          for i in 1 2 3 4 5 6; do curl -fsS "$SYNC/health" && break; sleep 10; done
+          if grep -qF "const SYNC_URL='$SYNC';" tinda/index.html; then echo "Already set"; exit 0; fi
+          sed -i "s#const SYNC_URL='[^']*';#const SYNC_URL='$SYNC';#" tinda/index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Connect Tinda to the sync Worker"
+          git push
