@@ -2,7 +2,7 @@
    A store has a code (like "alingnena-4821") and a store PIN. A phone that knows both gets a token.
    Records are opaque JSON; the server only orders them so phones can pull what is new. */
 const KINDS = new Set(['settings', 'products', 'customers', 'staff', 'suppliers', 'counts',
-  'sales', 'credit', 'expenses', 'closes', 'invlog', 'shifts', 'timecards', 'orders']);
+  'sales', 'credit', 'expenses', 'closes', 'invlog', 'shifts', 'timecards', 'orders', 'tickets', 'refunds', 'mods']);
 const MAX_PUSH = 200, PAGE = 1000, MAX_REC = 200000, ROWS_PER_STMT = 24;
 
 export default {
