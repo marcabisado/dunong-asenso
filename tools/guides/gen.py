@@ -111,3 +111,8 @@ from hiram_page import build
 (ROOT / "hiram").mkdir(exist_ok=True)
 (ROOT / "hiram/index.html").write_text(build(HEAD0.format(hl="fil"), STYLE, DFAM, ANALYTICS))
 print("hiram ok")
+
+# Dunong bar (lamp + strand name) at the top of every page with the Dunong strip
+sys.path.insert(0, str(Path(__file__).parent.parent))
+import dunong_bar
+dunong_bar.apply_all(str(ROOT), "asenso")
