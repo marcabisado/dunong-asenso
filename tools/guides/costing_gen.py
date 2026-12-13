@@ -44,8 +44,16 @@ R={ # references
  'klikit':('Klikit (2026). Food Delivery Commission Fees in the Philippines — tantiya ng isang third-party na kumpanya, hindi opisyal na rate ng app.','https://klikit.io/en/learn/food-delivery-commission-fees-philippines-guide'),
  'tax8':('Xero Philippines (2026). Income tax: ang 8% income tax option.','https://www.xero.com/ph/glossary/income-tax/'),
  'pwc':('PwC Philippines (2022). Convenience vs tax savings: weighing individual tax rate options.','https://pwc.com/ph/en/tax/tax-publications/taxwise-or-otherwise/2022/convenience-vs-tax-savings-weighing-individual-tax-rate-options.html'),
+ 'dti_cavite':('DTI Cavite, e-SIGAW (2026). "Get your Pricing Right: A Costing Guide for MSMEs" — webinar sa tamang pagkuwenta ng gastos at presyo.','https://esigaw.dti.gov.ph/e-sigaw-services/e-train-to-learn/get-your-pricing-right-a-costing-guide-for-msmes/'),
+ 'wage_dole':('DOLE (Setyembre 2026). Tolentino: P60 NCR wage hike in full effect today — ₱755 kada araw (Wage Order NCR-28).','https://dole.gov.ph/news/tolentino-p60-ncr-wage-hike-in-full-effect-today/'),
+ 'bir_rr8':('BIR. Revenue Regulations No. 8-2018 (digest): ang 8% income tax option para sa self-employed na hanggang ₱3 milyon ang benta.','https://bir-cdn.bir.gov.ph/local/pdf/Digest%20RR%208-2018_copy.pdf'),
+ 'bir_rmc69':('BIR. Revenue Memorandum Circular No. 69-2023: bumalik sa 3% ang percentage tax mula Hulyo 1, 2023.','https://bir-cdn.bir.gov.ph/local/pdf/RMC%20No.%2069-2023%20v2.pdf'),
 }
 EN_REF={ # English wording for references where the TL note is in Tagalog
+ 'dti_cavite':'DTI Cavite, e-SIGAW (2026). "Get your Pricing Right: A Costing Guide for MSMEs": a webinar on computing costs and setting prices.',
+ 'wage_dole':'DOLE (September 2026). Tolentino: P60 NCR wage hike in full effect today: ₱755 a day (Wage Order NCR-28).',
+ 'bir_rr8':'BIR. Revenue Regulations No. 8-2018 (digest): the 8% income tax option for self-employed people with sales up to ₱3 million.',
+ 'bir_rmc69':'BIR. Revenue Memorandum Circular No. 69-2023: percentage tax back to 3% from July 1, 2023.',
  'dti_guimaras':'Daily Guardian (2025). "DTI Guimaras, PEDO hold MSME pricing training": costing fundamentals, costing sheets and cost-plus pricing.',
  'dti_rizal':'DTI Rizal (2022). CHAMPS Season 3: Pricing and Costing Webinar for the Food Industry: food costing tools, the recipe costing sheet, tips to reduce food costs.',
  'dti_cavinti':'DTI Laguna, Negosyo Center Cavinti (2021). "Understanding Business Costing for MSMEs": variable, fixed and mixed costs; break-even point.',
@@ -61,11 +69,17 @@ EN_REF={ # English wording for references where the TL note is in Tagalog
 
 def refs(keys,en):
     head='<h2 id="references">References</h2>' if en else '<h2 id="sanggunian">Mga sanggunian</h2>'
-    items=''
+    gov,other='',''
     for k in keys:
         t,u=R[k]
         if en and k in EN_REF: t=EN_REF[k]
-        items+='<li><a href="'+html.escape(u)+'" target="_blank" rel="noopener">'+html.escape(t)+'</a> <span class="note">· '+urlparse(u).netloc.replace('www.','')+'</span></li>'
+        li='<li><a href="'+html.escape(u)+'" target="_blank" rel="noopener">'+html.escape(t)+'</a> <span class="note">· '+urlparse(u).netloc.replace('www.','')+'</span></li>'
+        if urlparse(u).netloc.endswith('.gov.ph'): gov+=li
+        else: other+=li
+    items=gov
+    if other:
+        lab=('Other references (not from the Philippine government). Used only where no government source covers the point, such as general costing methods, kitchen measurements, and prices set by private companies:' if en else 'Iba pang sanggunian (hindi galing sa gobyerno ng Pilipinas). Ginamit lang kung walang sanggunian ng gobyerno para rito, gaya ng pangkalahatang paraan ng costing, sukat sa kusina, at presyong itinatakda ng pribadong kumpanya:')
+        items=gov+'</ol><p class="note">'+lab+'</p><ol class="refs">'+other if gov else other
     note='<p class="note">'+('Checked on ' if en else 'Sinuri noong ')+DATE+('. Prices and rules change, so check the source before relying on a figure.' if en else '. Nagbabago ang presyo at patakaran, kaya tingnan ang pinagmulan bago umasa sa isang numero.')+'</p>'
     return head+'<ol class="refs">'+items+'</ol>'+note
 
@@ -100,6 +114,13 @@ def page(g,en):
     h+=' <small>'+('Guide · Costing and pricing' if en else 'Gabay · Costing at presyo')+'</small>\n <h1>'+E(d['title'])+'</h1>\n <p>'+d['lede']+'</p>\n</header>\n<main>\n<article class="art">\n'+toc+'\n'+body+'\n'+faqh+'\n'+refs(g['refs'],en)+'\n'+more+'\n'+note+'\n</article>\n</main>\n'+(FOOT_EN if en else FOOT_TL)
     out=os.path.join(ROOT,'guides',('en/' if en else '')+slug,'index.html')
     os.makedirs(os.path.dirname(out),exist_ok=True)
+    # Keep a page's existing <title> and meta description: they are tuned by hand for search results.
+    if os.path.exists(out):
+        import re
+        old=open(out).read()
+        for pat in (r'<title>.*?</title>', r'<meta name="description" content="[^"]*">'):
+            mo,mn=re.search(pat,old),re.search(pat,h)
+            if mo and mn: h=h[:mn.start()]+mo.group(0)+h[mn.end():]
     open(out,'w').write(h)
     return out
 

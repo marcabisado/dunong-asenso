@@ -99,7 +99,14 @@ def guide(g, lang, other):
     out += f'<footer class="lfoot" style="padding:22px max(4vw,16px);text-align:center;font-size:15px">{labels[4]}</footer>\n{DFAM}\n{ANALYTICS}\n</body>\n</html>\n'
     d = ROOT / "guides" / ("" if tl else "en") / g["slug"]
     d.mkdir(parents=True, exist_ok=True)
-    (d / "index.html").write_text(out)
+    # Keep a page's existing <title> and meta description: they are tuned by hand for search results.
+    f = d / "index.html"
+    if f.exists():
+        old = f.read_text()
+        for pat in (r'<title>.*?</title>', r'<meta name="description" content="[^"]*">'):
+            mo, mn = re.search(pat, old), re.search(pat, out)
+            if mo and mn: out = out[:mn.start()] + mo.group(0) + out[mn.end():]
+    f.write_text(out)
 
 sys.path.insert(0, str(Path(__file__).parent))
 from content import GUIDES  # list of (tl, en)

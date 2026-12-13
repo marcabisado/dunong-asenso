@@ -17,7 +17,7 @@ COOKIE_EN='''<div class="tw" tabindex="0"><table class="t"><thead><tr><th>Cost (
 GUIDES=[
 # ---------------------------------------------------------------- 1
 {'tl_slug':'paano-mag-costing-ng-produktong-pagkain','en_slug':'how-to-cost-a-food-product',
- 'refs':['dti_guimaras','dti_rizal','dti_cavinti','dti_r2','dti_quezon','ifas','alberta','osu','wage'],
+ 'refs':['dti_cavite','dti_rizal','dti_cavinti','dti_r2','dti_quezon','ifas','alberta','osu','wage_dole'],
  'tl':{'title':'Paano mag-costing ng produktong pagkain: gabay batay sa DTI',
   'desc':'Step-by-step na costing para sa cookies, kakanin at iba pang lutong paninda: sangkap, packaging, labor at overhead, gastos kada piraso, at patong. Batay sa itinuturo ng DTI at Negosyo Center.',
   'lede':'Maraming nagtitinda ng pagkain ang nagpepresyo batay sa hula o sa presyo ng iba, at nalalaman lang na lugi kapag ubos na ang puhunan. Ganito ang tamang costing, gaya ng itinuturo sa mga seminar ng DTI.',
@@ -138,7 +138,7 @@ GUIDES=[
    ('Where can I learn costing for free?','At DTI and Negosyo Center seminars in your area. Ask at the Negosyo Center in your municipal or city hall.')]}},
 # ---------------------------------------------------------------- 2
 {'tl_slug':'markup-vs-margin-presyo-ng-produkto','en_slug':'markup-vs-margin-pricing-food-products',
- 'refs':['msu','alberta','dti_pakil','dti_guimaras','klikit','tax8','pwc'],
+ 'refs':['msu','alberta','dti_pakil','dti_cavite','klikit','bir_rr8','bir_rmc69'],
  'tl':{'title':'Markup vs margin: paano magpresyo ng produktong pagkain',
   'desc':'Ang pagkakaiba ng markup (patong) at margin (tubo), may table ng conversion, at paano magpresyo para sa direktang benta, reseller at delivery app tulad ng GrabFood at foodpanda.',
   'lede':'"50% ang patong ko, kaya 50% ang tubo ko." Hindi. Ang 50% na markup ay 33% na margin lang. Kapag nagkamali dito, mas maliit ang kita kaysa inaakala, lalo na kapag may reseller o delivery app.',
@@ -643,7 +643,7 @@ GUIDES=[
    ('What if I have many products?','Share the fixed cost across products by number of batches, as Puhunan does, then work out break-even for each.')]}},
 # ---------------------------------------------------------------- 7
 {'tl_slug':'paano-gamitin-ang-puhunan','en_slug':'how-to-use-puhunan',
- 'refs':['dti_guimaras','ka','meralco','wage'],
+ 'refs':['dti_cavite','ka','meralco','wage_dole'],
  'tl':{'title':'Paano gamitin ang Puhunan: costing app para sa food business',
   'desc':'Step-by-step na gabay sa Puhunan, ang libreng costing app ng Dunong Asenso: ilagay ang sangkap at buwanang gastos, gumawa ng produkto, tingnan ang gastos kada piraso at presyo, at i-export sa Tinda.',
   'lede':'Ang Puhunan ay libreng app para malaman ang tunay na gastos ng bawat piraso o pack na ginagawa mo, at ang tamang presyo. Gumagana sa phone, walang sign-up, at nasa phone mo lang ang records.',

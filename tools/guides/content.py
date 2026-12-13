@@ -356,7 +356,7 @@ G4_TL = dict(slug=S4, title=T[S4], small="Gabay · Online loans",
 <p>Puwede mo itong ilagay sa <a href="/hiram/#plano">Plano sa pagbayad ng Hiram</a>. Nasa phone mo lang ito, walang ipinapadala kahit saan.</p>
 
 <h2 id="tigil">2. Itigil ang "utang pambayad sa utang"</h2>
-<p>Ayon sa Bangko Sentral, may mga nangungutang na kumukuha ng bagong loan para lang bayaran ang luma, at tinawag itong delikadong debt trap. Bawat reloan ay may bagong fee at interes, kaya lalong lumalaki ang utang. Hangga't kaya, huwag nang kumuha ng bagong loan, at huwag tanggapin ang alok na "pre-approved" na mas malaking halaga.</p>
+<p>Sa survey ng Bangko Sentral noong 2021, 1 sa bawat 10 adult na may utang ang gumamit nito para bayaran ang ibang utang. Bawat reloan ay may bagong fee at interes, kaya lalong lumalaki ang utang. Hangga't kaya, huwag nang kumuha ng bagong loan, at huwag tanggapin ang alok na "pre-approved" na mas malaking halaga.</p>
 
 <h2 id="unahin">3. Unahin ang pangangailangan</h2>
 <p>Bago ang utang, siguraduhin muna ang <b>pagkain, upa, kuryente, tubig, at pamasahe papunta sa trabaho</b>. Kung mawala ang trabaho o bahay mo, mas lalong hindi mo mababayaran ang utang. Pagkatapos nito, bayaran ang hulog ng bawat utang para iwas multa.</p>
@@ -405,7 +405,7 @@ G4_EN = dict(slug=E4, title=T[E4], small="Guide · Online loans",
 <p>You can put them in <a href="/hiram/#plan">Hiram's payoff planner</a>. It stays on your phone and is not sent anywhere.</p>
 
 <h2 id="stop">2. Stop borrowing to pay debts</h2>
-<p>The Bangko Sentral has found borrowers taking new loans just to pay old ones, and calls it a dangerous debt trap. Every reloan brings new fees and interest, so the debt keeps growing. As much as you can, stop taking new loans, and turn down "pre-approved" offers for bigger amounts.</p>
+<p>In a 2021 Bangko Sentral survey, 1 in 10 adults with a loan used it to pay other debts. Every reloan brings new fees and interest, so the debt keeps growing. As much as you can, stop taking new loans, and turn down "pre-approved" offers for bigger amounts.</p>
 
 <h2 id="needs">3. Cover your needs first</h2>
 <p>Before debts, make sure of <b>food, rent, electricity, water, and fare to work</b>. If you lose your job or home, you will be even less able to pay. After that, pay the minimum on every debt to avoid penalties.</p>
@@ -459,35 +459,64 @@ REF = dict(
   sec_olp=R("SEC: List of Recorded Online Lending Platforms", "https://sec.gov.ph/lending-companies-and-financing-companies-2/list-of-recorded-online-lending-platforms/"),
   sec_imsg=R("SEC iMessage portal (reklamo at tanong / complaints and inquiries)", "https://imessage.sec.gov.ph/"),
   sec_adv_tl=R("SEC FINLEND advisory sa Tagalog (2024): reklamo sa OLA sa SEC iMessage", "https://sec.gov.ph/wp-content/uploads/2024/10/2024Advisory_Tagalog-_FINLEND.pdf"),
-  inq_quacks=R("Inquirer: SEC warns vs 'Supreme Money' quacks", "https://business.inquirer.net/593803/sec-warns-vs-supreme-money-quacks"),
-  mb_imperson=R("Manila Bulletin (Abr. 2026): SEC warns on firms impersonating lenders", "https://mb.com.ph/2026/04/27/sec-warns-on-firms-impersonating-lenders-to-peddle-loans"),
-  inq_crackdown=R("Inquirer: SEC, gov't agencies boost crackdown on abusive lending practices", "https://business.inquirer.net/581238/sec-govt-agencies-boost-crackdown-on-abusive-lending-practices"),
-  ms_cap=R("Manila Standard (Dis. 2025): SEC cuts loan interest rate cap to 12%", "https://manilastandard.net/business/314679282/sec-cuts-loan-interest-rate-cap-to-12.html"),
-  ps_cap=R("Philstar (Dis. 2025): SEC lowers interest rate cap for lending firms", "https://www.philstar.com/business/2025/12/12/2493555/sec-lowers-interest-rate-cap-lending-firms"),
-  ndv_mc14=R("NDV Law: Explainer on SEC MC No. 14, s. 2025 (recalibrated interest ceilings)", "https://ndvlaw.com/ceilings-on-interest-rates-for-unsecured-loans-not-exceeding-p10000-an-explainer-on-the-recalibrated-ceilings-on-interest-rates-and-other-fees-charged-by-financing-companies-and-lending-companies-s/"),
-  sec_mc3=R("SEC MC No. 3, s. 2022: implementing BSP Circular 1133 (dating limit / earlier caps)", "https://lpr.adb.org/sites/default/files/2024-04/philippines-2022-mc-no-03.pdf"),
   sec_mc18=R("SEC MC No. 18, s. 2019: Prohibition on Unfair Debt Collection Practices", "https://sec.gov.ph/reportorial-requirements/corporations-with-secondary-licenses/financing-companies/www.sec.gov.ph/mc-2019/mc-no-18-s-2019-prohibition-on-unfair-debt-collection-practices-of-financing-companiesfc-and-lending-companieslc"),
-  bw_mc18=R("BusinessWorld (2019): SEC cracks down on unfair debt collection practices", "https://www.bworldonline.com/?p=249677"),
-  ra11765=R("RA 11765, Financial Products and Services Consumer Protection Act (Lawphil)", "https://lawphil.net/statutes/repacts/ra2022/ra_11765_2022.html"),
-  consti=R("1987 Constitution, Article III, Section 20 (Lawphil)", "https://lawphil.net/consti/cons1987.html"),
   npc=R("National Privacy Commission", "https://privacy.gov.ph/"),
-  bw_myloan=R("BusinessWorld (Peb. 2026): SEC fines Myloan over unfair collection tactics", "https://www.bworldonline.com/corporate/2026/02/24/732268/sec-fines-myloan-over-unfair-collection-tactics/"),
-  mb_bsp=R("Manila Bulletin (Abr. 2026): More Filipinos are borrowing just to eat — BSP", "https://mb.com.ph/2026/04/16/more-filipinos-are-borrowing-just-to-eatbsp"),
   sss_sl=R("SSS: Salary Loan (Circular No. 2025-004)", "https://www.sss.gov.ph/salary-loan/"),
   pna_sss=R("Philippine News Agency (2025): SSS enhances loan programs for members, pensioners", "https://www.pna.gov.ph/articles/1249230"),
   sss_msc=R("SSS: Understanding the SSS Contribution Table (MSC para sa benepisyo / for benefits)", "https://www.sss.gov.ph/?p=2292"),
-  mn_sss=R("MoneyNow: SSS salary loan 2026 (halimbawa ng advance interest ng SSS)", "https://moneynow.ph/articles/sss-salary-loan"),
-  gma_pi=R("GMA News (Abr. 2025): Pag-IBIG hikes cash loan limit to 90% of savings", "https://www.gmanetwork.com/news/money/personalfinance/944607/pag-ibig-hikes-cash-loan-limit-to-90-of-savings/story/"),
-  trib_pi=R("Daily Tribune (Abr. 2025): Pag-IBIG hikes multi-purpose loans, access", "https://tribune.net.ph/2025/04/30/pag-ibig-hikes-multi-purpose-loans-access"),
-  ps_pi2021=R("Philstar (2021): Pag-IBIG Fund makes cash loans more affordable (halimbawa ng hulog)", "https://www.philstar.com/business/2021/09/10/2126033/pag-ibig-fund-makes-cash-loans-more-affordable"),
-  mn_pi=R("MoneyNow: Pag-IBIG Multi-Purpose Loan 2026 (buod ng loan form HQP-SLF-065)", "https://moneynow.ph/articles/pagibig-multi-purpose-loan"),
-  vpi=R("Virtual Pag-IBIG", "https://www.pagibigfundservices.com/virtualpagibig/"),
+)
+REF.update(
+  sec_mc14=R("SEC Memorandum Circular No. 14, s. 2025: Recalibrated ceilings on interest rates and other fees charged by financing and lending companies", "https://www.sec.gov.ph/mc-2025/sec-mc-no-14-series-of-2025/"),
+  sec_mc14_pdf=R("SEC MC No. 14, s. 2025 (PDF)", "https://www.sec.gov.ph/wp-content/uploads/2026/01/2026MC-No-14-S-of-2025-Recalibrated-Ceilings-on-Interest-Rates-and-Other-Fees-Charged-by-FLCs.pdf"),
+  sec_pr=R("SEC press releases (Dis. 11, 2025: SEC recalibrates interest rate cap for financing, lending firms)", "https://www.sec.gov.ph/media-briefings/press-release/"),
+  sec_mc3_off=R("SEC MC No. 3, s. 2022: implementing BSP Circular 1133 (dating limit)", "https://www.sec.gov.ph/wp-content/uploads/2022/03/2022MC_03.pdf"),
+  bsp_1133=R("BSP Circular No. 1133, s. 2021: Ceilings on interest rates and fees of lending and financing companies", "https://www.bsp.gov.ph/Regulations/Issuances/2021/1133.pdf"),
+  sec_advs=R("SEC: Advisories (babala laban sa mga app at nagpapanggap / warnings on apps and impostors)", "https://www.sec.gov.ph/investors-education-and-information/advisories/"),
+  sec_adv_olp=R("SEC (Ago. 2026): Public advisory on unauthorized online lending platforms, mobile applications and websites", "https://www.sec.gov.ph/advisories-2026/public-advisory-on-unauthorized-online-lending-platforms-olps-mobile-applications-and-websites/"),
+  sec_adv_imp=R("SEC (2026): Advisory on the unauthorized use of the name and credentials of Makati Loan, Inc. by the app Peso Cash", "https://www.sec.gov.ph/advisories-2026/public-advisory-on-the-reported-unauthorized-use-of-the-name-registration-details-and-regulatory-credentials-of-makati-loan-inc-in-connection-with-an-online-lending-platform-peso-cash/"),
+  joint_adv=R("DICT, NPC at SEC (Mar. 2026): Joint advisory on online lending platforms (hotline 1326)", "https://privacy.gov.ph/wp-content/uploads/2026/03/DICT-NPC-SEC-Public-Advisory-on-Online-Lending-Platforms.pdf"),
+  npc_2001=R("National Privacy Commission: Circular 20-01, online lenders barred from harvesting contact lists", "https://privacy.gov.ph/online-lenders-barred-from-harvesting-borrowers-phone-and-social-media-contact-list-says-privacy-commission/"),
+  ra11765_og=R("RA 11765, Financial Products and Services Consumer Protection Act (Official Gazette)", "https://www.officialgazette.gov.ph/2022/05/06/republic-act-no-11765/"),
+  consti_og=R("1987 Constitution, Article III, Section 20 (Official Gazette)", "https://www.officialgazette.gov.ph/constitutions/1987-constitution/"),
+  bsp_dp=R("BSP Discussion Paper DP2025-09: What matters for consumer credit choice? (10% ng may utang ang gumamit nito pambayad sa ibang utang / 10% used loans to pay other loans)", "https://www.bsp.gov.ph/Sites/researchsite/Publications/BSP-Discussion-Papers/DP202509.pdf"),
+  bsp_fis=R("BSP: 2021 Financial Inclusion Survey topline report", "https://www.bsp.gov.ph/Inclusive%20Finance/Financial%20Inclusion%20Reports%20and%20Publications/2021/2021FISToplineReport.pdf"),
+  pna_mpl=R("Philippine News Agency (Mayo 2025): Pag-IBIG members may now avail of higher loans", "https://www.pna.gov.ph/articles/1249469"),
+  pia_mpl=R("Philippine Information Agency (2025): Enhanced Pag-IBIG Multi-Purpose Loan simula Mayo 16 (12 buwan, 90%, 1 taong termino)", "https://pia.gov.ph/enhanced-pag-ibig-multi-purpose-loan-ipatuman-sugod-mayo-16/"),
+  pi_mplform=R("Pag-IBIG Fund: Multi-Purpose Loan Application Form HQP-SLF-065 (1.4583%, 2 buwang grace period, multa)", "https://www.pagibigfund.gov.ph/documents/SLF065_MultiPurposeLoanApplicationForm.pdf"),
+  pi_calform=R("Pag-IBIG Fund: Calamity Loan Application Form HQP-SLF-066 (90 araw, 3 buwang grace period)", "https://www.pagibigfund.gov.ph/documents/SLF066_CalamityLoanApplicationForm.pdf"),
+  vpi_stl=R("Virtual Pag-IBIG: Apply for Short-Term Loan", "https://www.pagibigfundservices.com/virtualpagibig/STLApplication.aspx"),
+  pi_regsav=R("Pag-IBIG Fund: Regular Savings (hindi bababa sa 70% ng kita bilang dibidendo / at least 70% of net income as dividends)", "https://www.pagibigfund.gov.ph/Membership_RegularSavings.html"),
+  pia_2021=R("Philippine Information Agency (2021): Pag-IBIG Fund makes cash loans more affordable (halimbawa ng hulog / sample payments)", "https://mirror.pia.gov.ph/press-releases/2021/10/27/pag-ibig-fund-makes-cash-loans-more-affordable-with-longer-payment-period"),
+  pia_cal=R("Philippine Information Agency (2025): Pag-IBIG La Union prepares calamity loans (5.95%, 3 taon, 3 buwang grace period, 90 araw)", "https://pia.gov.ph/news/pag-ibig-la-union-prepares-calamity-loans-ahead-of-weather-emergencies/"),
+  pna_morat=R("Philippine News Agency (Nob. 2025): Pag-IBIG offers payment moratorium after recent calamities", "https://www.pna.gov.ph/articles/1263534"),
+  pd851_og=R("PD No. 851, s. 1975: 13th-Month Pay Law (Official Gazette)", "https://www.officialgazette.gov.ph/1975/12/16/presidential-decree-no-851-s-1975/"),
+  mo28_og=R("Memorandum Order No. 28, s. 1986: 13th month pay para sa lahat ng rank-and-file (Official Gazette)", "https://www.officialgazette.gov.ph/1986/08/13/memorandum-order-no-28-s-1986/"),
+  dole_la21=R("DOLE Labor Advisory No. 21, s. 2026: Guidelines on the Payment of Thirteenth-Month Pay", "https://dole.gov.ph/news/labor-advisory-no-21-26-guidelines-on-the-payment-of-thirteenth-month-pay/"),
+  dole_la21_pdf=R("DOLE Labor Advisory No. 21, s. 2026 (PDF)", "https://dole.gov.ph/php_assets/uploads/2026/11/LA-21-26-Guidelines-on-the-Payment-of-Thirteenth-Month-Pay-2.pdf"),
+  pia_13=R("Philippine Information Agency (Dis. 2026): DOLE reminds private employers to release 13th month pay by Dec. 24 (compliance report hanggang Ene. 15, 2027)", "https://pia.gov.ph/news/luzon/cv/dole-reminds-private-employers-to-release-13th-month-pay-by-dec-24/"),
+  bwc_hb=R("DOLE Bureau of Working Conditions: Handbook on Workers' Statutory Monetary Benefits, 2024 (ano ang hindi kasama sa basic salary / what basic salary excludes)", "https://bwc.dole.gov.ph/wp-content/uploads/2024/10/Workers-Statutory-Monetary-Benefits-Handbook-2024-Edition.pdf"),
+  dole_car=R("DOLE-CAR: Give 13th-month pay before December 24 (puwedeng hatiin sa dalawang bayad / may be paid in two halves)", "https://car.dole.gov.ph/news/dole-to-private-establishments-give-13th-month-pay-before-december-24/"),
+  ra10963_og=R("RA 10963, TRAIN Law (Official Gazette)", "https://www.officialgazette.gov.ph/2017/12/27/republic-act-no-10963/"),
+  bir_wtc=R("BIR: Withholding Tax Calculator (₱90,000 na ceiling ng 13th month at iba pang benepisyo / ceiling on 13th month and other benefits)", "https://web-services.bir.gov.ph/tax_calculator/wt_calculator.html"),
+  bir_annexe=R("BIR RR 11-2018, Annex E: Revised Withholding Tax Table, effective January 1, 2023", "https://bir-cdn.bir.gov.ph/local/pdf/Annex%20E%20RR%2011-2018.pdf"),
+  bir_rr8=R("BIR RR 8-2018 digest: graduated income tax rates mula 2023 (₱250,000 walang tax / tax-free)", "https://bir-cdn.bir.gov.ph/local/pdf/Digest%20RR%208-2018_copy.pdf"),
+  sss_2025=R("SSS (Ene. 2025): SSS clarifies 1% contribution rate hike (15%, MSC ₱5,000 hanggang ₱35,000)", "https://www.sss.gov.ph/news-and-updates/sss-clarifies-1-contribution-rate-hike-bares-plans-for-2025/"),
+  sss_pay=R("SSS: Pay Contributions (15% ng MSC, 10% employer at 5% empleyado)", "https://www.sss.gov.ph/pay-contribution/"),
+  sss_ec=R("SSS (2026): SSS, DICT partnership for freelancers (₱10 na EC sa pinakamababang hulog / ₱10 EC on the lowest contribution)", "https://www.sss.gov.ph/news-and-updates/sss-dict-sign-partnership-to-expand-social-security-coverage-for-freelancers-2/"),
+  pna_ec=R("Philippine News Agency (2025): Enhancing social security (₱30 na EC sa MSC na ₱15,500 / ₱30 EC at an MSC of ₱15,500)", "https://www.pna.gov.ph/opinion/pieces/1008-enhancing-social-security"),
+  pna_mp2=R("Philippine News Agency (Peb. 2026): Pag-IBIG logs record P64.34-B dividends; raises savings dividend rates (MP2 7.12%)", "https://www.pna.gov.ph/articles/1270003"),
+  pna_mp2_24=R("Philippine News Agency (Peb. 2025): Pag-IBIG Fund dividends hit record P55.65-B in 2024 (MP2 7.10%)", "https://www.pna.gov.ph/articles/1245076"),
+  pia_mp2=R("Philippine Information Agency (2025): Pag-IBIG shares savings benefits (MP2: ₱500, 5 taon, walang tax / ₱500, 5 years, tax-free)", "https://pia.gov.ph/news/pag-ibig-shares-savings-benefits-features-to-state-employees/"),
+  pna_elp=R("Philippine News Agency (Ago. 2026): SSS emergency loan program still available (hanggang Abr. 30, 2027)", "https://www.pna.gov.ph/articles/1281865"),
+  bsp_1165=R("BSP Circular No. 1165, s. 2023: Ceiling on interest or finance charges for credit card receivables (36% kada taon / a year)", "https://www.bsp.gov.ph/Regulations/Issuances/2023/1165.pdf"),
+  ra9474_og=R("RA 9474, Lending Company Regulation Act of 2007 (Official Gazette)", "https://www.officialgazette.gov.ph/2007/05/22/republic-act-no-9474/"),
+  dti_56=R("DTI: P3 loans (ang 5-6 ay naniningil ng 20% / 5-6 charges 20%)", "https://www.dti.gov.ph/archives/news-archives/p3-loans-breaches-110k-micro-entreps-assisted-p5-1b-loans-released/"),
 )
 def refs(*k): return [REF[x] for x in k]
-G1_TL["refs"] = G1_EN["refs"] = refs("sec_olp", "inq_quacks", "mb_imperson", "inq_crackdown", "sec_imsg", "sec_adv_tl", "ms_cap")
-G2_TL["refs"] = G2_EN["refs"] = refs("ms_cap", "ps_cap", "ndv_mc14", "sec_mc3", "sec_imsg", "sss_sl", "gma_pi")
-G3_TL["refs"] = G3_EN["refs"] = refs("sec_mc18", "bw_mc18", "ra11765", "inq_crackdown", "consti", "sec_imsg", "sec_adv_tl", "npc", "bw_myloan")
-G4_TL["refs"] = G4_EN["refs"] = refs("mb_bsp", "ndv_mc14", "sss_sl", "gma_pi", "sec_imsg")
+G1_TL["refs"] = G1_EN["refs"] = refs("sec_olp", "sec_advs", "sec_adv_olp", "sec_adv_imp", "sec_imsg", "sec_adv_tl", "joint_adv", "sec_mc14")
+G2_TL["refs"] = G2_EN["refs"] = refs("sec_mc14", "sec_mc14_pdf", "sec_pr", "sec_mc3_off", "bsp_1133", "sec_imsg", "sss_sl", "pna_mpl")
+G3_TL["refs"] = G3_EN["refs"] = refs("sec_mc18", "ra11765_og", "joint_adv", "npc_2001", "consti_og", "sec_imsg", "sec_adv_tl", "npc")
+G4_TL["refs"] = G4_EN["refs"] = refs("bsp_dp", "bsp_fis", "sec_mc14", "sss_sl", "pna_mpl", "sec_imsg")
 
 # link the cheaper options to the new guides
 for g, sss, pi in ((G2_TL, f"/guides/{S5}/", f"/guides/{S6}/"), (G4_TL, f"/guides/{S5}/", f"/guides/{S6}/"),
@@ -561,7 +590,7 @@ G5_TL = dict(slug=S5, title=T[S5], small="Gabay · SSS at Pag-IBIG",
        ("Magkano ang interes ng SSS Salary Loan?", "8% kada taon sa diminishing balance, o 10% kung renewal na gumamit ng penalty condonation sa nakaraang 5 taon. May 1% service fee at advance na interes na ibinabawas."),
        ("Ano ang mangyayari kung ma-late ako?", "May multang 1% kada buwan. Kapag lampas sa 6 na hulog ang hindi nabayaran, default na ang loan.")],
   related=[("/hiram/#sss", "Hiram: SSS at Pag-IBIG loan calculator"), (f"/guides/{S6}/", T[S6]), (f"/guides/{S2}/", T[S2]), (f"/guides/{S4}/", T[S4])],
-  refs=refs("sss_sl", "pna_sss", "sss_msc", "mn_sss"))
+  refs=refs("sss_sl", "pna_sss", "sss_msc"))
 
 G5_EN = dict(slug=E5, title=T[E5], small="Guide · SSS and Pag-IBIG",
   desc="A guide to the SSS Salary Loan in 2026: who qualifies, how much the one-month and two-month loans are, 8% interest, the 1% service fee, monthly payments, and how to apply on My.SSS.",
@@ -620,7 +649,7 @@ G5_EN = dict(slug=E5, title=T[E5], small="Guide · SSS and Pag-IBIG",
        ("What is the SSS Salary Loan interest rate?", "8% a year on a diminishing balance, or 10% for a renewal that used penalty condonation in the past 5 years. A 1% service fee and advance interest are deducted."),
        ("What happens if I pay late?", "There is a 1% a month penalty. If more than 6 payments are unpaid, the loan is in default.")],
   related=[("/hiram/#sss", "Hiram: SSS and Pag-IBIG loan calculator"), (f"/guides/en/{E6}/", T[E6]), (f"/guides/en/{E2}/", T[E2]), (f"/guides/en/{E4}/", T[E4])],
-  refs=refs("sss_sl", "pna_sss", "sss_msc", "mn_sss"))
+  refs=refs("sss_sl", "pna_sss", "sss_msc"))
 
 G6_TL = dict(slug=S6, title=T[S6], small="Gabay · SSS at Pag-IBIG",
   desc="Gabay sa Pag-IBIG Multi-Purpose Loan (MPL) 2026: hanggang 90% ng ipon mo, 12 buwang hulog para maging kwalipikado, 1.4583% kada buwan, 1 hanggang 3 taon na bayaran, at paano mag-apply sa Virtual Pag-IBIG.",
@@ -644,7 +673,7 @@ G6_TL = dict(slug=S6, title=T[S6], small="Gabay · SSS at Pag-IBIG",
 <li><b>Termino:</b> 1, 2 o 3 taon (12, 24 o 36 na buwan).</li>
 <li><b>Grace period:</b> ayon sa loan form, dalawang buwan bago ang unang hulog, kaya sa ikatlong buwan ka magsisimulang magbayad. Tumatakbo pa rin ang interes sa grace period.</li>
 <li><b>Multa:</b> ayon sa loan form, 1/20 ng 1% ng hindi nabayarang halaga kada araw ng pagkaantala.</li>
-<li>Ayon sa Pag-IBIG, karamihan ng kinikitang interes sa MPL ay ibinabalik sa mga miyembro bilang dibidendo.</li>
+<li>Ayon sa Pag-IBIG, hindi bababa sa 70% ng taunang kita nito ang ibinabalik sa ipon ng mga miyembro bilang dibidendo.</li>
 </ul>
 
 <h2 id="halimbawa">Halimbawa</h2>
@@ -653,10 +682,10 @@ G6_TL = dict(slug=S6, title=T[S6], small="Gabay · SSS at Pag-IBIG",
 
 <h2 id="apply">Paano mag-apply</h2>
 <ol>
-<li>Ihanda ang <b>Multi-Purpose Loan Application Form (HQP-SLF-065)</b> na pirmado mo, ng employer mo kung employed, at ng dalawang saksi.</li>
-<li>Ihanda ang cash card kung saan ipapasok ang pera (Pag-IBIG Loyalty Card Plus o Landbank cash card), valid ID, at selfie na hawak ang ID.</li>
-<li>Pumunta sa <b>Virtual Pag-IBIG</b>, piliin ang short-term loan, Multi-Purpose Loan, at ang termino. Ilagay ang OTP at i-upload ang mga dokumento.</li>
-<li>Itago ang reference number. Kung employed, kailangang i-certify ito ng employer. Puwede ring mag-file sa branch ng Pag-IBIG.</li>
+<li>I-download at sagutan ang <b>Multi-Purpose Loan Application Form (HQP-SLF-065)</b> mula sa pagibigfund.gov.ph. Kung employed, may bahagi rin ito para sa employer mo.</li>
+<li>Ihanda ang valid ID at ang card kung saan ipapasok ang pera, gaya ng Pag-IBIG Loyalty Card Plus.</li>
+<li>Pumunta sa <b>Virtual Pag-IBIG</b>, piliin ang Apply for Short-Term Loan, at i-upload ang form. Puwede ring mag-file sa branch ng Pag-IBIG.</li>
+<li>Itago ang reference number para masubaybayan ang application.</li>
 </ol>
 
 <h2 id="hambing">SSS Salary Loan o Pag-IBIG MPL?</h2>
@@ -671,7 +700,7 @@ G6_TL = dict(slug=S6, title=T[S6], small="Gabay · SSS at Pag-IBIG",
        ("Magkano ang interes ng Pag-IBIG MPL?", "1.4583% kada buwan sa diminishing balance, o mga 17.5% kada taon."),
        ("Kailan ang unang hulog?", "Ayon sa loan form, may dalawang buwang grace period, kaya sa ikatlong buwan ang unang hulog.")],
   related=[("/hiram/#pagibig", "Hiram: SSS at Pag-IBIG loan calculator"), (f"/guides/{S5}/", T[S5]), (f"/guides/{S2}/", T[S2]), (f"/guides/{S4}/", T[S4])],
-  refs=refs("gma_pi", "trib_pi", "ps_pi2021", "mn_pi", "vpi"))
+  refs=refs("pi_mplform", "pna_mpl", "pia_mpl", "pia_2021", "pi_regsav", "vpi_stl"))
 
 G6_EN = dict(slug=E6, title=T[E6], small="Guide · SSS and Pag-IBIG",
   desc="A guide to the Pag-IBIG Multi-Purpose Loan (MPL) in 2026: up to 90% of your savings, 12 monthly savings to qualify, 1.4583% a month, 1 to 3 years to pay, and how to apply on Virtual Pag-IBIG.",
@@ -695,7 +724,7 @@ G6_EN = dict(slug=E6, title=T[E6], small="Guide · SSS and Pag-IBIG",
 <li><b>Term:</b> 1, 2 or 3 years (12, 24 or 36 months).</li>
 <li><b>Grace period:</b> per the loan form, two months before the first payment, so you start paying in the third month. Interest still runs during the grace period.</li>
 <li><b>Penalty:</b> per the loan form, 1/20 of 1% of the unpaid amount for each day of delay.</li>
-<li>Pag-IBIG says most of the interest earned from MPL goes back to members as dividends.</li>
+<li>Pag-IBIG says at least 70% of its yearly net income goes back to members' savings as dividends.</li>
 </ul>
 
 <h2 id="example">Example</h2>
@@ -704,10 +733,10 @@ G6_EN = dict(slug=E6, title=T[E6], small="Guide · SSS and Pag-IBIG",
 
 <h2 id="apply">How to apply</h2>
 <ol>
-<li>Prepare the <b>Multi-Purpose Loan Application Form (HQP-SLF-065)</b>, signed by you, your employer if employed, and two witnesses.</li>
-<li>Prepare the cash card for the money (Pag-IBIG Loyalty Card Plus or a Landbank cash card), a valid ID, and a selfie holding the ID.</li>
-<li>Go to <b>Virtual Pag-IBIG</b>, choose short-term loan, Multi-Purpose Loan, and your term. Enter the OTP and upload the documents.</li>
-<li>Keep the reference number. If employed, your employer must certify it. You can also file at a Pag-IBIG branch.</li>
+<li>Download and fill in the <b>Multi-Purpose Loan Application Form (HQP-SLF-065)</b> from pagibigfund.gov.ph. If you are employed, it also has a part for your employer.</li>
+<li>Prepare a valid ID and the card where the money will go, such as the Pag-IBIG Loyalty Card Plus.</li>
+<li>Go to <b>Virtual Pag-IBIG</b>, choose Apply for Short-Term Loan, and upload the form. You can also file at a Pag-IBIG branch.</li>
+<li>Keep the reference number so you can follow up on your application.</li>
 </ol>
 
 <h2 id="compare">SSS Salary Loan or Pag-IBIG MPL?</h2>
@@ -722,7 +751,7 @@ G6_EN = dict(slug=E6, title=T[E6], small="Guide · SSS and Pag-IBIG",
        ("What is the Pag-IBIG MPL interest rate?", "1.4583% a month on a diminishing balance, or about 17.5% a year."),
        ("When is the first payment?", "Per the loan form, there is a two-month grace period, so the first payment is in the third month.")],
   related=[("/hiram/#pagibig", "Hiram: SSS and Pag-IBIG loan calculator"), (f"/guides/en/{E5}/", T[E5]), (f"/guides/en/{E2}/", T[E2]), (f"/guides/en/{E4}/", T[E4])],
-  refs=refs("gma_pi", "trib_pi", "ps_pi2021", "mn_pi", "vpi"))
+  refs=refs("pi_mplform", "pna_mpl", "pia_mpl", "pia_2021", "pi_regsav", "vpi_stl"))
 
 GUIDES += [(G5_TL, G5_EN), (G6_TL, G6_EN)]
 
@@ -732,11 +761,7 @@ T.update({S7: "Calamity Loan ng SSS at Pag-IBIG: sino ang puwede, magkano at paa
           E7: "SSS and Pag-IBIG Calamity Loans: who qualifies, how much and how to apply"})
 REF.update(
   sss_cal=R("SSS: Calamity Loan Program (Circular No. 2025-006)", "https://www.sss.gov.ph/calamity-loan/"),
-  malaya_pi_cal=R("Malaya (2025): Pag-IBIG Fund mobilizes calamity loan for members hit by typhoon Crising", "https://malaya.com.ph/business/business-news/pag-ibig-fund-mobilizes-calamity-loan-for-members-hit-by-typhoon-crising/"),
   pna_pi_cal=R("Philippine News Agency (2025): Pag-IBIG offers 'Crising' victims calamity loan, insurance claims", "https://www.pna.gov.ph/articles/1254947"),
-  sunstar_pi_cal=R("SunStar (2025): Pag-IBIG offers aid to Typhoon Crising-hit members", "https://www.sunstar.com.ph/cebu/pag-ibig-offers-aid-to-typhoon-crising-hit-members"),
-  bm_pi_2026=R("BusinessMirror (Hun. 2026): Pag-IBIG Fund offers payment moratorium after Mindanao earthquake", "https://businessmirror.com.ph/2026/06/11/pag-ibig-fund-offers-payment-moratorium-housing-loan-insurance-following-mindanao-earthquake/"),
-  mn_pi_loans=R("MoneyNow: Pag-IBIG cash loans in 2026 (halimbawa ng hulog ng Calamity Loan)", "https://moneynow.ph/articles/pag-ibig-loan"),
 )
 CAL_CTA_TL = '<div class="cta"><p>Kuwentahin ang Calamity Loan mo sa SSS o Pag-IBIG gamit ang Hiram. Libre at walang sign-up.</p><a class="btn" href="/hiram/#calamity">Buksan ang Hiram ›</a></div>'
 CAL_CTA_EN = '<div class="cta"><p>Work out your SSS or Pag-IBIG Calamity Loan with Hiram. Free, no sign-up.</p><a class="btn" href="/hiram/#calamity">Open Hiram ›</a></div>'
@@ -791,7 +816,7 @@ G7_TL = dict(slug=S7, title=T[S7], small="Gabay · SSS at Pag-IBIG",
        ("Hanggang kailan puwedeng mag-apply sa Pag-IBIG Calamity Loan?", "Sa loob ng 90 araw mula sa deklarasyon ng state of calamity sa lugar mo."),
        ("Puwede ba akong mag-apply sa SSS at Pag-IBIG nang sabay?", "Oo, kung kwalipikado ka sa dalawa. Magkahiwalay na ahensya at magkahiwalay na loan ang mga ito.")],
   related=[("/hiram/#calamity", "Hiram: SSS at Pag-IBIG loan calculator"), (f"/guides/{S5}/", T[S5]), (f"/guides/{S6}/", T[S6]), (f"/guides/{S1}/", T[S1])],
-  refs=refs("sss_cal", "malaya_pi_cal", "pna_pi_cal", "sunstar_pi_cal", "bm_pi_2026", "ps_pi2021", "mn_pi_loans"))
+  refs=refs("sss_cal", "pna_pi_cal", "pi_calform", "pia_cal", "pia_2021", "pna_morat", "vpi_stl"))
 
 G7_EN = dict(slug=E7, title=T[E7], small="Guide · SSS and Pag-IBIG",
   desc="A guide to the SSS Calamity Loan (7% a year) and Pag-IBIG Calamity Loan (5.95% a year) for areas under a state of calamity: who qualifies, how much, payments, and how to apply online.",
@@ -843,7 +868,7 @@ G7_EN = dict(slug=E7, title=T[E7], small="Guide · SSS and Pag-IBIG",
        ("Until when can I apply for a Pag-IBIG Calamity Loan?", "Within 90 days of the state of calamity declaration in your area."),
        ("Can I apply to SSS and Pag-IBIG at the same time?", "Yes, if you qualify for both. They are separate agencies and separate loans.")],
   related=[("/hiram/#calamity", "Hiram: SSS and Pag-IBIG loan calculator"), (f"/guides/en/{E5}/", T[E5]), (f"/guides/en/{E6}/", T[E6]), (f"/guides/en/{E1}/", T[E1])],
-  refs=refs("sss_cal", "malaya_pi_cal", "pna_pi_cal", "sunstar_pi_cal", "bm_pi_2026", "ps_pi2021", "mn_pi_loans"))
+  refs=refs("sss_cal", "pna_pi_cal", "pi_calform", "pia_cal", "pia_2021", "pna_morat", "vpi_stl"))
 G7_TL["body"] = G7_TL["body"].replace("{{CALCTA}}", CAL_CTA_TL)
 G7_EN["body"] = G7_EN["body"].replace("{{CALCTA}}", CAL_CTA_EN)
 for g in (G5_TL, G6_TL): g["related"] = g["related"] + [(f"/guides/{S7}/", T[S7])]
@@ -864,24 +889,10 @@ T.update({S8: "Paano kuwentahin ang 13th month pay (2026): formula, prorated at 
           S11: "Pag-IBIG MP2: magkano ang kikitain ng ipon mo at paano magsimula",
           E11: "Pag-IBIG MP2: how much your savings can earn and how to start"})
 REF.update(
-  pd851=R("PD No. 851: 13th-Month Pay Law (Lawphil)", "https://lawphil.net/statutes/presdecs/pd1975/pd_851_1975.html"),
-  ra10963=R("RA 10963, TRAIN Law (Lawphil)", "https://lawphil.net/statutes/repacts/ra2017/ra_10963_2017.html"),
-  trib_la21=R("Daily Tribune (Nob. 2026): DOLE issues 13th-month pay rules (Labor Advisory No. 21, s. 2026)", "https://tribune.net.ph/2026/11/10/dole-issues-13th-month-pay-rules"),
-  pm_la21=R("People Matters (2026): Philippines orders 13th-month pay by Dec 24; resigned and terminated employees also eligible", "https://sea.peoplemattersglobal.com/news/economy-policy/philippines-orders-13th-month-pay-by-dec-24-resigned-and-terminated-employees-also-eligible-53253"),
-  gulf_13=R("Gulf News (2026): Dec. 24 deadline — who gets 13th month pay in the Philippines", "https://gulfnews.com/world/asia/philippines/dec-24-deadline-who-gets-13th-month-pay-in-the-philippines-how-much-and-what-to-do-if-your-employer-doesnt-pay-1.500771543"),
-  aureada_13=R("Aureada Law (2026): 13th Month Pay 2026 — deadline, coverage and computation", "https://www.aureadalaw.com/post/13th-month-pay-2026-who-must-be-paid-by-december-24-and-how-to-compute-it"),
-  pml_13=R("PayMetric Labs: 13th Month Pay 2026 (ano ang hindi kasama / what is excluded)", "https://www.paymetriclabs.com/ph/insights/13th-month-pay-philippines-explained-2026"),
   sss_table=R("SSS: Understanding the SSS Contribution Table", "https://www.sss.gov.ph/?p=2292"),
-  sunstar_sss=R("SunStar (2025): SSS implements revised contribution rates for 2025 (Circular 2024-006)", "https://www.sunstar.com.ph/cebu/sss-implements-revised-contribution-rates-for-2025"),
-  xero_sss=R("Xero: SSS contribution table 2026 (EC contribution)", "https://www.xero.com/ph/guides/sss-contribution-table-2026/"),
   pia_ph=R("Philippine Information Agency (May 2026): PhilHealth sets 5% premium contribution rate for 2026", "https://pia.gov.ph/news/philhealth-sets-5-premium-contribution-rate-for-2026/"),
   dbm_pi=R("DBM Circular Letter No. 2024-2: Pag-IBIG maximum fund salary raised to ₱10,000 (Pag-IBIG Circular No. 460)", "https://www.dbm.gov.ph/wp-content/uploads/Issuances/2024/Circular-Letter/CIRCULAR-LETTER-NO-2024-2-DATED-FEBRUARY-01-2024.pdf"),
-  resp_tax=R("Respicio & Co.: What salary is subject to income tax in the Philippines? (2026)", "https://www.respicio.ph/commentaries/what-salary-is-subject-to-income-tax-in-the-philippines-2026-guide"),
-  mb_mp2=R("Manila Bulletin (Peb. 2026): Pag-IBIG Fund declares record P64.34-B dividends for 2025", "https://mb.com.ph/2026/02/27/pag-ibig-fund-declares-record-p6434-b-dividends-for-2025"),
-  gma_mp2=R("GMA News (Peb. 2026): Pag-IBIG announces record ₱64.34B dividend for 2025", "https://www.gmanetwork.com/news/topstories/nation/978147/pag-ibig-announces-record-64-34b-dividend-for-2025-regular-savings-earn-6-62-m-2-yields-7-12/story"),
-  sunstar_mp2=R("SunStar (Peb. 2026): Pag-IBIG logs record P64.34-B dividends; raises savings dividend rates", "https://www.sunstar.com.ph/manila/pag-ibig-logs-record-p6434-b-dividends-raises-savings-dividend-rates"),
   pi_mp2faq=R("Pag-IBIG Fund: MP2 FAQ", "https://www.pagibigfund.gov.ph/FAQ_MP2.html"),
-  globe_mp2=R("Globe: Guide to Pag-IBIG MP2 (₱500 minimum)", "https://www.globe.com.ph/blog/guide-to-pag-ibig-mp2"),
 )
 SAH_TL = lambda h: f'<div class="cta"><p>Kuwentahin ang sa iyo gamit ang Sahod. Libre at walang sign-up.</p><a class="btn" href="/sahod/{h}">Buksan ang Sahod ›</a></div>'
 SAH_EN = lambda h: f'<div class="cta"><p>Work out yours with Sahod. Free, no sign-up.</p><a class="btn" href="/sahod/{h}">Open Sahod ›</a></div>'
@@ -940,7 +951,7 @@ G8_TL = dict(slug=S8, title=T[S8], small="Gabay · Sahod",
        ("May tax ba ang 13th month pay?", "Walang tax hanggang ₱90,000, kasama ang iba pang bonus. Ang sobra lang ang may tax."),
        ("Kailan ang deadline ng 13th month pay sa 2026?", "Hanggang Disyembre 24, 2026. Walang exemption o pagpapaliban.")],
   related=[SAHOD_TL, (f"/guides/{S9}/", T[S9]), (f"/guides/{S10}/", T[S10]), (f"/guides/{S11}/", T[S11])],
-  refs=refs("pd851", "trib_la21", "pm_la21", "gulf_13", "ra10963", "aureada_13", "pml_13"))
+  refs=refs("pd851_og", "mo28_og", "dole_la21", "dole_la21_pdf", "pia_13", "bwc_hb", "dole_car", "ra10963_og", "bir_wtc"))
 
 G8_EN = dict(slug=E8, title=T[E8], small="Guide · Pay",
   desc="How to compute 13th month pay in 2026: who is entitled, the basic salary ÷ 12 formula, prorated pay for new or resigned employees, the ₱90,000 tax exemption, and the December 24 deadline.",
@@ -988,7 +999,7 @@ G8_EN = dict(slug=E8, title=T[E8], small="Guide · Pay",
        ("Is 13th month pay taxed?", "It is tax-free up to ₱90,000, counted together with other bonuses. Only the excess is taxed."),
        ("When is the 13th month pay deadline in 2026?", "By December 24, 2026. No exemption or deferment is allowed.")],
   related=[SAHOD_EN, (f"/guides/en/{E9}/", T[E9]), (f"/guides/en/{E10}/", T[E10]), (f"/guides/en/{E11}/", T[E11])],
-  refs=refs("pd851", "trib_la21", "pm_la21", "gulf_13", "ra10963", "aureada_13", "pml_13"))
+  refs=refs("pd851_og", "mo28_og", "dole_la21", "dole_la21_pdf", "pia_13", "bwc_hb", "dole_car", "ra10963_og", "bir_wtc"))
 
 G9_TL = dict(slug=S9, title=T[S9], small="Gabay · Sahod",
   desc="Bakit mas maliit ang take-home pay mo: ang kaltas sa SSS, PhilHealth, Pag-IBIG at withholding tax sa 2026, may halimbawa sa ₱20,000 at ₱35,000 na sahod, at paano i-check kung naihulog ang kaltas mo.",
@@ -1029,7 +1040,7 @@ G9_TL = dict(slug=S9, title=T[S9], small="Gabay · Sahod",
        ("May tax ba ang minimum wage earner?", "Wala. Exempt sa income tax ang minimum wage earner."),
        ("Bakit iba ang kaltas sa payslip ko?", "Puwedeng dahil sa overtime, absent, allowances, o paghati ng employer ng kaltas sa dalawang kinsenas. Tantiya lang ang calculator.")],
   related=[SAHOD_TL, (f"/guides/{S10}/", T[S10]), (f"/guides/{S8}/", T[S8]), (f"/guides/{S11}/", T[S11])],
-  refs=refs("sss_table", "sunstar_sss", "pia_ph", "dbm_pi", "ra10963", "resp_tax"))
+  refs=refs("sss_table", "sss_2025", "pia_ph", "dbm_pi", "ra10963_og", "bir_annexe", "bir_rr8"))
 
 G9_EN = dict(slug=E9, title=T[E9], small="Guide · Pay",
   desc="Why your take-home pay is smaller: SSS, PhilHealth, Pag-IBIG and withholding tax deductions in 2026, with examples for ₱20,000 and ₱35,000 salaries, and how to check that your contributions are remitted.",
@@ -1070,7 +1081,7 @@ G9_EN = dict(slug=E9, title=T[E9], small="Guide · Pay",
        ("Do minimum wage earners pay income tax?", "No. Minimum wage earners are exempt from income tax."),
        ("Why are the deductions on my payslip different?", "It can be because of overtime, absences, allowances, or how your employer splits deductions across two paydays. The calculator is an estimate.")],
   related=[SAHOD_EN, (f"/guides/en/{E10}/", T[E10]), (f"/guides/en/{E8}/", T[E8]), (f"/guides/en/{E11}/", T[E11])],
-  refs=refs("sss_table", "sunstar_sss", "pia_ph", "dbm_pi", "ra10963", "resp_tax"))
+  refs=refs("sss_table", "sss_2025", "pia_ph", "dbm_pi", "ra10963_og", "bir_annexe", "bir_rr8"))
 
 SSS_ROWS = [["₱5,000", "₱250", "₱500 + ₱10 EC", "₱760"], ["₱10,000", "₱500", "₱1,000 + ₱10 EC", "₱1,510"], ["₱15,000", "₱750", "₱1,500 + ₱30 EC", "₱2,280"], ["₱20,000", "₱1,000", "₱2,000 + ₱30 EC", "₱3,030"], ["₱25,000", "₱1,250", "₱2,500 + ₱30 EC", "₱3,780"], ["₱35,000", "₱1,750", "₱3,500 + ₱30 EC", "₱5,280"]]
 PH_ROWS = [["₱10,000 pababa", "₱250", "₱250", "₱500"], ["₱20,000", "₱500", "₱500", "₱1,000"], ["₱40,000", "₱1,000", "₱1,000", "₱2,000"], ["₱100,000 pataas", "₱2,500", "₱2,500", "₱5,000"]]
@@ -1109,7 +1120,7 @@ G10_TL = dict(slug=S10, title=T[S10], small="Gabay · Sahod",
        ("Magkano ang Pag-IBIG contribution?", "2% ng sahod, hanggang ₱200 kada buwan. May ₱200 ding hulog ang employer."),
        ("Ano ang MPF sa SSS?", "Ang MySSS Pension Booster o Mandatory Provident Fund. Dito napupunta ang hulog sa bahagi ng MSC na lampas sa ₱20,000.")],
   related=[SAHOD_TL, (f"/guides/{S9}/", T[S9]), (f"/guides/{S5}/", T[S5]), (f"/guides/{S11}/", T[S11])],
-  refs=refs("sss_table", "sunstar_sss", "xero_sss", "pia_ph", "dbm_pi"))
+  refs=refs("sss_table", "sss_pay", "sss_2025", "sss_ec", "pna_ec", "pia_ph", "dbm_pi"))
 
 G10_EN = dict(slug=E10, title=T[E10], small="Guide · Pay",
   desc="SSS, PhilHealth and Pag-IBIG contribution table 2026 for employees: how much is deducted and what your employer adds, what MPF and EC are, and how to check that they are remitted.",
@@ -1142,7 +1153,7 @@ G10_EN = dict(slug=E10, title=T[E10], small="Guide · Pay",
        ("How much is the Pag-IBIG contribution?", "2% of pay, up to ₱200 a month. Your employer adds ₱200 too."),
        ("What is MPF in SSS?", "The MySSS Pension Booster or Mandatory Provident Fund. Contributions on the part of the MSC above ₱20,000 go there.")],
   related=[SAHOD_EN, (f"/guides/en/{E9}/", T[E9]), (f"/guides/en/{E5}/", T[E5]), (f"/guides/en/{E11}/", T[E11])],
-  refs=refs("sss_table", "sunstar_sss", "xero_sss", "pia_ph", "dbm_pi"))
+  refs=refs("sss_table", "sss_pay", "sss_2025", "sss_ec", "pna_ec", "pia_ph", "dbm_pi"))
 
 G11_TL = dict(slug=S11, title=T[S11], small="Gabay · Ipon",
   desc="Gabay sa Pag-IBIG MP2: 7.12% na dibidendo para sa 2025, walang tax, ₱500 na pinakamababang hulog, 5 taong termino, compounded o taunang payout, halimbawa ng kikitain, at kailan puwedeng mag-withdraw.",
@@ -1185,7 +1196,7 @@ G11_TL = dict(slug=S11, title=T[S11], small="Gabay · Ipon",
        ("May tax ba ang kita sa MP2?", "Wala. Walang tax ang dibidendo ng MP2."),
        ("Puwede bang kunin ang MP2 bago ang 5 taon?", "Sa ilang dahilan lang na nakalista ng Pag-IBIG, gaya ng total disability, pagkatanggal sa trabaho dahil sa kalusugan, o pagreretiro.")],
   related=[SAHOD_TL, (f"/guides/{S10}/", T[S10]), (f"/guides/{S6}/", T[S6]), (f"/guides/{S8}/", T[S8])],
-  refs=refs("mb_mp2", "gma_mp2", "sunstar_mp2", "pi_mp2faq", "globe_mp2"))
+  refs=refs("pna_mp2", "pna_mp2_24", "pi_mp2faq", "pia_mp2"))
 
 G11_EN = dict(slug=E11, title=T[E11], small="Guide · Savings",
   desc="A guide to Pag-IBIG MP2: 7.12% dividend for 2025, tax-free, ₱500 minimum, 5-year term, compounded or yearly payout, an example of what you can earn, and when you can withdraw.",
@@ -1228,7 +1239,7 @@ G11_EN = dict(slug=E11, title=T[E11], small="Guide · Savings",
        ("Are MP2 earnings taxed?", "No. MP2 dividends are tax-free."),
        ("Can I withdraw MP2 before 5 years?", "Only for certain reasons Pag-IBIG lists, such as total disability, termination from work for health reasons, or retirement.")],
   related=[SAHOD_EN, (f"/guides/en/{E10}/", T[E10]), (f"/guides/en/{E6}/", T[E6]), (f"/guides/en/{E8}/", T[E8])],
-  refs=refs("mb_mp2", "gma_mp2", "sunstar_mp2", "pi_mp2faq", "globe_mp2"))
+  refs=refs("pna_mp2", "pna_mp2_24", "pi_mp2faq", "pia_mp2"))
 
 for g, h in ((G8_TL, "#13th-month"), (G9_TL, ""), (G10_TL, "#kontribusyon"), (G11_TL, "#mp2")): g["body"] = g["body"].replace("{{CTA}}", SAH_TL(h))
 for g, h in ((G8_EN, "#13th-month"), (G9_EN, ""), (G10_EN, "#contributions"), (G11_EN, "#mp2")): g["body"] = g["body"].replace("{{CTA}}", SAH_EN(h))
@@ -1239,10 +1250,6 @@ T.update({S8: "Saan pinakamura mangutang? SSS, Pag-IBIG, coop, credit card o onl
           E8: "Where is it cheapest to borrow? SSS, Pag-IBIG, coops, credit cards or online loans"})
 REF.update(
   sss_elp=R("SSS: Emergency Loan Program (Circular No. 2026-003)", "https://www.sss.gov.ph/sss-emergency-loan-program/"),
-  ps_elp=R("Philstar (Set. 2026): SSS disburses P170 billion in loans (Emergency Loan Program hanggang Abr. 30, 2027)", "https://www.philstar.com/business/2026/09/22/2557894/sss-disburses-p170-billion-loans"),
-  mb_cc=R("Manila Bulletin (Nob. 2026): BSP keeps 3% monthly credit card interest cap (BSP Circular 1242, s. 2026)", "https://mb.com.ph/2026/11/12/bsp-raises-credit-card-installment-interest-cap-to-15-cash-advance-fee-to-300"),
-  ra9474=R("RA 9474, Lending Company Regulation Act of 2007 (Lawphil)", "https://lawphil.net/statutes/repacts/ra2007/ra_9474_2007.html"),
-  inq_56=R("Inquirer (2016): Alternative to '5-6' lending (20% kada buwan / a month)", "https://business.inquirer.net/221209/alternative-5-6-lending"),
   cda=R("Cooperative Development Authority: Basic information on cooperatives", "https://cda.gov.ph/wp-content/uploads/2021/01/Brochure-Basic-information-on-cooperatives-2023.pdf"),
 )
 CMP_CTA_TL = '<div class="cta"><p>Ilagay ang halagang kailangan mo at ang alam mo sa SSS, Pag-IBIG o isang alok. Ihahanay ng Hiram kung alin ang pinakamura para sa iyo. Libre at walang sign-up.</p><a class="btn" href="/hiram/#compare">Ihambing sa Hiram ›</a></div>'
@@ -1279,7 +1286,7 @@ G8_TL = dict(slug=S8, date="2026-12-14", title=T[S8], small="Gabay · Utang at l
 <ul>
 <li><b>Coop:</b> para lang sa miyembro, at bawat coop ang nagtatakda ng sariling rate. Itanong kung diminishing balance o flat ang interes, at ilang porsyento ang fee. Siguraduhing rehistrado ito sa Cooperative Development Authority (CDA).</li>
 <li><b>Bangko o digital bank:</b> kadalasang kailangan ng payslip o credit history. Ilagay ang alok sa Hiram para makita ang tunay na interes.</li>
-<li><b>Credit card:</b> hanggang 3% kada buwan ang interes sa hindi nabayarang balanse (36% kada taon), ayon sa limit ng BSP. Hanggang ₱300 ang processing fee sa cash advance.</li>
+<li><b>Credit card:</b> hanggang 3% kada buwan ang interes sa hindi nabayarang balanse (36% kada taon), ayon sa limit ng BSP.</li>
 </ul>
 
 <h2 id="app">Online lending app at 5-6: pinakamahal</h2>
@@ -1303,7 +1310,7 @@ G8_TL = dict(slug=S8, date="2026-12-14", title=T[S8], small="Gabay · Utang at l
        ("Magkano ang pinakamataas na interes ng online lending app?", "Para sa unsecured na loan na ₱10,000 pababa at hanggang 4 na buwan: 6% kada buwan na interes at 12% kada buwan kasama ang fees, mula Abril 1, 2026."),
        ("Legal ba ang 5-6?", "Bawal ang magpautang bilang negosyo nang walang lisensya mula sa SEC sa ilalim ng RA 9474. Mga 20% kada buwan ang singil ng 5-6, kaya isa ito sa pinakamahal na utang.")],
   related=[("/hiram/#compare", "Hiram: ihambing kung saan pinakamura mangutang"), (f"/guides/{S5}/", T[S5]), (f"/guides/{S6}/", T[S6]), (f"/guides/{S7}/", T[S7]), (f"/guides/{S2}/", T[S2])],
-  refs=refs("sss_sl", "sss_cal", "sss_elp", "ps_elp", "gma_pi", "malaya_pi_cal", "ms_cap", "ndv_mc14", "mb_cc", "cda", "ra9474", "inq_56"))
+  refs=refs("sss_sl", "sss_cal", "sss_elp", "pna_elp", "pna_mpl", "pna_pi_cal", "sec_mc14", "bsp_1165", "cda", "ra9474_og", "dti_56"))
 
 G8_EN = dict(slug=E8, date="2026-12-14", title=T[E8], small="Guide · Loans and debt",
   desc="A comparison of the true interest of the SSS Salary and Calamity Loans, Pag-IBIG MPL and Calamity Loan, coops, credit cards, online lending apps and 5-6, and how to pick the cheapest for you.",
@@ -1336,7 +1343,7 @@ G8_EN = dict(slug=E8, date="2026-12-14", title=T[E8], small="Guide · Loans and 
 <ul>
 <li><b>Cooperative:</b> for members only, and each coop sets its own rate. Ask whether interest is on the diminishing balance or flat, and what the fees are. Make sure it is registered with the Cooperative Development Authority (CDA).</li>
 <li><b>Bank or digital bank:</b> usually needs a payslip or credit history. Put the offer into Hiram to see its true rate.</li>
-<li><b>Credit card:</b> interest on an unpaid balance is capped at 3% a month (36% a year) by the BSP. A cash advance processing fee is capped at ₱300.</li>
+<li><b>Credit card:</b> interest on an unpaid balance is capped at 3% a month (36% a year) by the BSP.</li>
 </ul>
 
 <h2 id="app">Online lending apps and 5-6: the most expensive</h2>
