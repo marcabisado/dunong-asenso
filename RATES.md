@@ -31,4 +31,12 @@ The guide `saan-pinakamura-mangutang` (and its English version) has a table of e
 | 13th month pay | 1/12 of basic salary; deadline Dec 24 (DOLE Labor Advisory each year, No. 21 s.2026); tax-free up to ₱90,000 with other benefits (RA 10963) | dole.gov.ph advisories; Congress bills raising the ₱90,000 cap | `paano-kuwentahin-ang-13th-month-pay`, `how-to-compute-13th-month-pay`; Sahod FAQ; update `deadline` every year after DOLE's advisory (usually November) |
 | Pag-IBIG MP2 dividend | 7.12% for 2025 (announced Feb 27, 2026); next declaration usually Feb–Mar | Pag-IBIG news releases (PNA, GMA, MB) | `pag-ibig-mp2`, `pag-ibig-mp2-savings-guide` (rate and ₱71,842 example); Sahod FAQ; `mp2.rate`, `rateYear`, `history` |
 
+
+## SSS benefits (guides only; no calculator yet)
+
+| Rule | Current value | Official source to check | Written in |
+|---|---|---|---|
+| SSS Maternity Benefit | 105/120/60 days; 3 contributions in 12 months before semester of contingency; 6 highest MSC ÷ 180 × days; MSC counted up to ₱20,000 (RA 11210) | https://www.sss.gov.ph/maternity-benefit/ | guides `sss-maternity-benefit`, `sss-maternity-benefit-guide` (table of examples) |
+| SSS Retirement Pension | ages 60/65; 120 contributions; formula ₱300 + 20% AMSC + 2% AMSC × (CYS − 10), or 40% AMSC, min ₱1,200/₱2,400; +₱1,000; Pension Reform Program +10%/yr 2025–2027 | https://www.sss.gov.ph/retirement-benefit/ and https://www.sss.gov.ph/?p=193071 | guides `sss-retirement-pension`, `sss-retirement-pension-guide` (formula, example, increases) |
+
 Guide paths are `guides/<slug>/index.html` (Tagalog) and `guides/en/<slug>/index.html` (English).

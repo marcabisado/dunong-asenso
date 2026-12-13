@@ -1366,3 +1366,255 @@ G8_EN["body"] = G8_EN["body"].replace("{{CMPCTA}}", CMP_CTA_EN)
 for g in (G2_TL, G4_TL, G5_TL, G6_TL, G7_TL): g["related"] = g["related"] + [(f"/guides/{S8}/", T[S8])]
 for g in (G2_EN, G4_EN, G5_EN, G6_EN, G7_EN): g["related"] = g["related"] + [(f"/guides/en/{E8}/", T[E8])]
 GUIDES += [(G8_TL, G8_EN)]
+
+# ---------------- SSS benefits guides (official sources only) ----------------
+S12, E12 = "sss-maternity-benefit", "sss-maternity-benefit-guide"
+S13, E13 = "sss-retirement-pension", "sss-retirement-pension-guide"
+T.update({S12: "SSS Maternity Benefit: magkano, sino ang puwede at paano mag-file",
+          E12: "SSS Maternity Benefit: how much, who qualifies and how to file",
+          S13: "SSS Retirement Pension: kailan, magkano at paano mag-apply",
+          E13: "SSS Retirement Pension: when, how much and how to apply"})
+REF.update(
+  sss_mat=R("SSS: Maternity Benefit", "https://www.sss.gov.ph/maternity-benefit/"),
+  ra11210_sc=R("RA 11210, 105-Day Expanded Maternity Leave Law (Supreme Court E-Library)", "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/86567"),
+  pcw_eml=R("Philippine Commission on Women: Availment of the 105-Day Expanded Maternity Leave (FAQs)", "https://pcw.gov.ph/?p=22873"),
+  pcw_stmt=R("Philippine Commission on Women: Statement on the signing of the 105-Day Expanded Maternity Leave Law", "https://pcw.gov.ph/?p=1463"),
+  sss_ret=R("SSS: Retirement Benefit", "https://www.sss.gov.ph/retirement-benefit/"),
+  sss_prp=R("SSS: Pension Reform Program of 2025", "https://www.sss.gov.ph/?p=193071"),
+  sss_early=R("SSS (Abr. 2026): Expanded relief programs, early implementation of the 2026 pension increase", "https://www.sss.gov.ph/news-and-updates/sss-responds-to-economic-challenges-with-expanded-relief-programs-%E2%82%B160b-in-support-for-members-and-pensioners/"),
+  dof_june=R("Department of Finance (2026): SSS begins early June rollout of 2026 pension hike", "https://www.dof.gov.ph/sss-begins-early-june-rollout-of-2026-pension-hike-citing-need-for-early-relief-for-pensioners/"),
+)
+
+G12_TL = dict(slug=S12, title=T[S12], small="Gabay · SSS",
+  desc="Gabay sa SSS Maternity Benefit: 105 araw (120 para sa solo parent, 60 sa miscarriage), sino ang kwalipikado, paano kuwentahin ang benepisyo hanggang ₱70,000, at paano mag-file sa My.SSS.",
+  intro="May bayad na maternity leave ang bawat babaeng miyembro ng SSS na nakapaghulog nang sapat, empleyado man, self-employed, voluntary o OFW. Narito kung magkano ito at paano makuha.",
+  toc=[("ilang-araw", "Ilang araw"), ("kwalipikado", "Sino ang kwalipikado"), ("magkano", "Magkano"), ("employer", "Papel ng employer"), ("file", "Paano mag-file"), ("ama", "7 araw para sa ama")],
+  body=f"""
+<h2 id="ilang-araw">Ilang araw ang maternity leave</h2>
+{_tbl(["Sitwasyon", "Araw na may bayad"], [["Panganganak (normal o caesarean)", "105 araw"], ["Panganganak, at solo parent ka", "120 araw (105 + 15)"], ["Miscarriage o emergency termination of pregnancy, kasama ang stillbirth", "60 araw"]])}
+<p>Ayon sa batas, puwede ring humingi ang empleyado ng dagdag na 30 araw na <b>walang bayad</b> pagkatapos ng 105 araw.</p>
+
+<h2 id="kwalipikado">Sino ang kwalipikado</h2>
+<ul>
+<li>Babaeng miyembro ng SSS na may <b>hindi bababa sa 3 buwanang hulog</b> sa loob ng 12 buwan bago ang <b>semester of contingency</b>. Ang hulog lang na nabayaran bago ang semester na iyon ang binibilang.</li>
+<li>Ang semester of contingency ay ang dalawang magkasunod na quarter na nagtatapos sa quarter ng panganganak o miscarriage.</li>
+<li><b>Abisuhan ang SSS tungkol sa pagbubuntis.</b> Kung employed, sabihin sa employer at sila ang mag-aabiso sa SSS. Kung self-employed, voluntary, non-working spouse o OFW, ikaw mismo ang mag-aabiso sa SSS.</li>
+</ul>
+
+<h2 id="magkano">Magkano ang matatanggap</h2>
+<ol>
+<li>Huwag isama ang semester of contingency.</li>
+<li>Bilangin ang 12 buwan bago ang semester na iyon.</li>
+<li>Pagsamahin ang <b>6 na pinakamataas</b> na monthly salary credit (MSC) sa 12 buwang iyon.</li>
+<li>Hatiin sa 180. Iyan ang <b>daily allowance</b> mo.</li>
+<li>I-multiply sa bilang ng araw (105, 120 o 60).</li>
+</ol>
+<p>Hanggang ₱20,000 na MSC lang ang binibilang para sa benepisyo.</p>
+{_tbl(["6 na pinakamataas na MSC", "Daily allowance", "105 araw", "120 araw", "60 araw"], [["₱10,000 bawat buwan", "₱333.33", "₱35,000", "₱40,000", "₱20,000"], ["₱20,000 bawat buwan (pinakamataas)", "₱666.67", "₱70,000", "₱80,000", "₱40,000"]])}
+<p class="note">Halimbawang kuwenta batay sa paraan ng SSS. Nasa My.SSS ang eksaktong halaga para sa iyo.</p>
+
+<h2 id="employer">Papel ng employer</h2>
+<ul>
+<li>Kung employed ka, <b>ibibigay muna ng employer ang buong benepisyo</b> sa loob ng 30 araw mula sa pag-file ng leave, at ire-reimburse ito ng SSS sa employer.</li>
+<li>Babayaran din ng employer ang <b>salary differential</b>: ang diperensya ng benepisyo ng SSS at ng karaniwang sahod mo, para buo ang matanggap mo.</li>
+<li>May ilang employer na exempt sa salary differential, gaya ng distressed establishment, retail o service establishment na may 10 o mas kaunting manggagawa, at micro-business na may assets na ₱3 milyon pababa. Kailangan nilang mag-apply ng exemption sa DOLE.</li>
+<li>Kung self-employed, voluntary, non-working spouse o OFW ka, ang benepisyo ng SSS lang ang matatanggap mo. Kung wala kang trabaho o natanggal ka, direktang sa iyo magbabayad ang SSS.</li>
+</ul>
+{{{{CTA}}}}
+<h2 id="file">Paano mag-file</h2>
+<ul>
+<li>Online sa <b>My.SSS</b>. Ang miyembro ang nagpa-file ng Maternity Benefit Application; ang employer ang nagpa-file ng Maternity Benefit Reimbursement Application.</li>
+<li>Kailangan ng account na naka-enroll sa SSS para sa pagpasok ng pera (Disbursement Account Enrollment Module o DAEM).</li>
+</ul>
+
+<h2 id="ama">7 araw para sa ama</h2>
+<p>Puwede mong ibigay ang hanggang <b>7 araw</b> ng maternity leave mo sa ama ng bata, kasal man kayo o hindi, o sa isang kwalipikadong alternate caregiver. Mababawasan ang araw mo ng ilang araw na ibinigay mo. Hindi ito puwede sa miscarriage o emergency termination of pregnancy. Hiwalay ito sa sariling 7 araw na paternity leave ng ama.</p>
+""",
+  faq=[("Ilang hulog sa SSS ang kailangan para sa maternity benefit?", "Hindi bababa sa 3 buwanang hulog sa loob ng 12 buwan bago ang semester of contingency."),
+       ("Magkano ang pinakamalaking SSS maternity benefit?", "Sa pinakamataas na ₱20,000 na MSC, mga ₱70,000 para sa 105 araw, ₱80,000 para sa 120 araw, at ₱40,000 para sa 60 araw."),
+       ("May maternity benefit ba ang voluntary o self-employed na miyembro?", "Oo, kung kwalipikado. Ang benepisyo ng SSS ang matatanggap nila, walang salary differential."),
+       ("Saan nagpa-file ng maternity benefit?", "Online sa My.SSS. Kailangan ng naka-enroll na disbursement account.")],
+  related=[("/sahod/#kontribusyon", "Sahod: SSS, PhilHealth at Pag-IBIG contribution calculator"), (f"/guides/{S10}/", T[S10]), (f"/guides/{S13}/", T[S13]), (f"/guides/{S5}/", T[S5])],
+  refs=refs("sss_mat", "ra11210_sc", "pcw_eml", "pcw_stmt"))
+
+G12_EN = dict(slug=E12, title=T[E12], small="Guide · SSS",
+  desc="A guide to the SSS Maternity Benefit: 105 days (120 for solo parents, 60 for miscarriage), who qualifies, how the benefit of up to ₱70,000 is computed, and how to file on My.SSS.",
+  intro="Every female SSS member with enough contributions gets paid maternity leave, whether employed, self-employed, voluntary or OFW. Here is how much it is and how to get it.",
+  toc=[("days", "How many days"), ("eligible", "Who qualifies"), ("amount", "How much"), ("employer", "Your employer's part"), ("file", "How to file"), ("father", "7 days for the father")],
+  body=f"""
+<h2 id="days">How many days</h2>
+{_tbl(["Situation", "Paid days"], [["Childbirth (normal or caesarean)", "105 days"], ["Childbirth, and you are a solo parent", "120 days (105 + 15)"], ["Miscarriage or emergency termination of pregnancy, including stillbirth", "60 days"]])}
+<p>Under the law, an employee may also ask for an extra 30 days <b>without pay</b> after the 105 days.</p>
+
+<h2 id="eligible">Who qualifies</h2>
+<ul>
+<li>A female SSS member with <b>at least 3 monthly contributions</b> in the 12 months before the <b>semester of contingency</b>. Only contributions paid before that semester count.</li>
+<li>The semester of contingency is the two consecutive quarters ending in the quarter of the childbirth or miscarriage.</li>
+<li><b>Notify SSS of the pregnancy.</b> If employed, tell your employer, who notifies SSS. If self-employed, voluntary, a non-working spouse or an OFW, notify SSS yourself.</li>
+</ul>
+
+<h2 id="amount">How much you receive</h2>
+<ol>
+<li>Leave out the semester of contingency.</li>
+<li>Count the 12 months before that semester.</li>
+<li>Add up the <b>6 highest</b> monthly salary credits (MSC) in those 12 months.</li>
+<li>Divide by 180. That is your <b>daily allowance</b>.</li>
+<li>Multiply by the number of days (105, 120 or 60).</li>
+</ol>
+<p>Only MSC up to ₱20,000 counts for the benefit.</p>
+{_tbl(["6 highest MSC", "Daily allowance", "105 days", "120 days", "60 days"], [["₱10,000 each month", "₱333.33", "₱35,000", "₱40,000", "₱20,000"], ["₱20,000 each month (highest)", "₱666.67", "₱70,000", "₱80,000", "₱40,000"]])}
+<p class="note">Sample computations using SSS's method. My.SSS shows your exact amount.</p>
+
+<h2 id="employer">Your employer's part</h2>
+<ul>
+<li>If you are employed, <b>your employer advances the full benefit</b> within 30 days of your leave application, and SSS reimburses the employer.</li>
+<li>Your employer also pays a <b>salary differential</b>: the difference between the SSS benefit and your regular pay, so you receive full pay.</li>
+<li>Some employers are exempt from the salary differential, such as distressed establishments, retail or service establishments with 10 or fewer workers, and micro-businesses with assets of ₱3 million or less. They must apply for exemption with DOLE.</li>
+<li>If you are self-employed, voluntary, a non-working spouse or an OFW, you receive the SSS benefit only. If you are unemployed or were separated, SSS pays you directly.</li>
+</ul>
+{{{{CTA}}}}
+<h2 id="file">How to file</h2>
+<ul>
+<li>Online on <b>My.SSS</b>. The member files the Maternity Benefit Application; the employer files the Maternity Benefit Reimbursement Application.</li>
+<li>You need an account enrolled with SSS to receive the money (Disbursement Account Enrollment Module or DAEM).</li>
+</ul>
+
+<h2 id="father">7 days for the father</h2>
+<p>You may give up to <b>7 days</b> of your maternity leave to the child's father, married or not, or to a qualified alternate caregiver. Your days go down by the number you give. This is not available for miscarriage or emergency termination of pregnancy. It is separate from the father's own 7-day paternity leave.</p>
+""",
+  faq=[("How many SSS contributions do I need for the maternity benefit?", "At least 3 monthly contributions in the 12 months before the semester of contingency."),
+       ("What is the largest SSS maternity benefit?", "At the highest MSC of ₱20,000, about ₱70,000 for 105 days, ₱80,000 for 120 days, and ₱40,000 for 60 days."),
+       ("Do voluntary or self-employed members get a maternity benefit?", "Yes, if they qualify. They receive the SSS benefit, without a salary differential."),
+       ("Where do I file for the maternity benefit?", "Online on My.SSS. You need an enrolled disbursement account.")],
+  related=[("/sahod/#contributions", "Sahod: SSS, PhilHealth and Pag-IBIG contribution calculator"), (f"/guides/en/{E10}/", T[E10]), (f"/guides/en/{E13}/", T[E13]), (f"/guides/en/{E5}/", T[E5])],
+  refs=refs("sss_mat", "ra11210_sc", "pcw_eml", "pcw_stmt"))
+
+G13_TL = dict(slug=S13, title=T[S13], small="Gabay · SSS",
+  desc="Gabay sa SSS Retirement Pension: magretiro sa 60 o 65, 120 buwanang hulog para sa buwanang pension, ang formula ng pension, ₱1,000 na dagdag, 13th month pension, pension increase 2025 hanggang 2027, at paano mag-apply.",
+  intro="Kapag umabot ka sa edad ng pagreretiro, ang mga hulog mo sa SSS ay magiging buwanang pension habambuhay, o isang bagsakang halaga kung kulang ang hulog. Narito ang mga patakaran at kung paano kinukuwenta ang pension.",
+  toc=[("kailan", "Kailan puwede"), ("hulog", "120 hulog"), ("magkano", "Magkano ang pension"), ("dagdag", "Dagdag at increase"), ("anak", "Pension para sa anak"), ("apply", "Paano mag-apply")],
+  body=f"""
+<h2 id="kailan">Kailan puwedeng magretiro</h2>
+<ul>
+<li><b>Optional retirement:</b> edad 60, at hindi na nagtatrabaho (o huminto na sa self-employment o trabaho bilang OFW o kasambahay).</li>
+<li><b>Technical retirement:</b> edad 65, nagtatrabaho man o hindi.</li>
+<li>May mas maagang edad para sa ilang trabaho, gaya ng mga minero at hinete. Tingnan ang SSS para sa detalye.</li>
+</ul>
+
+<h2 id="hulog">Ang 120 na hulog</h2>
+<ul>
+<li>Kailangan ng <b>hindi bababa sa 120 buwanang hulog</b> (10 taon) bago ang semester ng pagreretiro para makatanggap ng <b>buwanang pension</b>.</li>
+<li>Kung kulang sa 120, makakatanggap ka ng <b>lump sum</b>: ang kabuuan ng hulog mo, may interes.</li>
+<li>O puwede kang ituloy ang paghulog bilang voluntary member hanggang umabot sa 120, saka makatanggap ng buwanang pension.</li>
+</ul>
+{{{{CTA}}}}
+<h2 id="magkano">Magkano ang buwanang pension</h2>
+<p>Ang pension ay ang <b>pinakamataas</b> sa tatlong ito:</p>
+<ol>
+<li>₱300 + 20% ng AMSC + (2% ng AMSC × bilang ng taon ng hulog na lampas sa 10)</li>
+<li>40% ng AMSC</li>
+<li>Minimum: ₱1,200 kung may 10 taon ng hulog, o ₱2,400 kung may 20 taon</li>
+</ol>
+<p><b>AMSC</b> ang Average Monthly Salary Credit mo, at ang <b>credited years of service</b> ay ang bilang ng taon ng hulog mo.</p>
+<div class="ex"><span class="lb">Halimbawa ng SSS: AMSC na ₱20,000, 25 taon ng hulog</span><p>Formula 1: ₱300 + ₱4,000 + (₱400 × 15) = <b>₱10,300</b>. Formula 2: 40% × ₱20,000 = ₱8,000. Minimum: ₱2,400.</p><p>Ang pension ay ang pinakamataas: ₱10,300, at may dagdag pang ₱1,000 (tingnan sa ibaba).</p></div>
+<p>Mas mataas ang pension kapag mas mataas ang hulog mo at mas maraming taon kang naghulog.</p>
+
+<h2 id="dagdag">Mga dagdag at pension increase</h2>
+<ul>
+<li><b>₱1,000 na dagdag na benepisyo</b> sa buwanang pension, mula Enero 2017.</li>
+<li><b>13th month pension</b> tuwing Disyembre.</li>
+<li><b>Pension Reform Program:</b> dagdag na <b>10% kada taon</b> sa retirement at disability pension (at 5% sa death o survivor pension) mula 2025 hanggang 2027, nang walang dagdag na hulog. Unang dagdag noong Setyembre 2025. Ang dagdag ng 2026 ay ibinigay nang mas maaga, simula Hunyo 1, 2026, sa mga pensioner hanggang Mayo 31, 2026; sa mga nagretiro mula Hunyo 1 hanggang Agosto 31, 2026, simula Setyembre 1, 2026. Ang huling dagdag ay sa Setyembre 2027 para sa mga pensioner hanggang Agosto 31, 2027.</li>
+<li><b>18 buwang advance:</b> puwede mong kunin nang isang bagsakan ang unang 18 buwang pension, may kaunting bawas. Kailangang piliin ito sa unang pag-file ng retirement claim.</li>
+</ul>
+
+<h2 id="anak">Pension para sa anak (dependents)</h2>
+<ul>
+<li>10% ng buwanang pension o ₱250, alinman ang mas mataas, para sa bawat anak.</li>
+<li>Hanggang 5 anak, simula sa bunso. Dapat ipinaglihi o legal na inampon bago o sa araw ng pagreretiro.</li>
+<li>Para sa anak na wala pang 21 taon, walang asawa at walang trabaho, o may permanenteng kapansanan.</li>
+</ul>
+
+<h2 id="apply">Paano mag-apply</h2>
+<ul>
+<li>Online sa <b>My.SSS</b>. Kailangan ng UMID card na naka-enroll bilang ATM o ng account na naka-enroll sa SSS (DAEM).</li>
+<li>Ihanda ang retirement claim application at valid ID. Kung 60 hanggang 64 taon ka, kailangan din ng patunay na hindi ka na nagtatrabaho.</li>
+<li>Sa branch ng SSS naman kung may natitirang utang sa SSS, may dependent na may guardian, o may ibang espesyal na sitwasyon.</li>
+<li>Ibabawas sa pension ang hindi pa nababayarang short-term loan sa SSS.</li>
+</ul>
+""",
+  faq=[("Ilang taon dapat ang hulog para magkaroon ng SSS pension?", "Hindi bababa sa 120 buwanang hulog, o 10 taon. Kung kulang, lump sum ang matatanggap, o puwedeng ituloy ang hulog bilang voluntary member."),
+       ("Sa anong edad puwedeng kunin ang SSS pension?", "Sa 60 kung hindi na nagtatrabaho, o sa 65 nagtatrabaho man o hindi."),
+       ("Paano kinukuwenta ang SSS pension?", "Ang pinakamataas sa: ₱300 + 20% ng AMSC + 2% ng AMSC sa bawat taon na lampas sa 10; 40% ng AMSC; o ang minimum na ₱1,200 o ₱2,400. May dagdag pang ₱1,000."),
+       ("May pension increase ba?", "Oo. Sa ilalim ng Pension Reform Program, dagdag na 10% kada taon sa retirement at disability pension mula 2025 hanggang 2027.")],
+  related=[("/sahod/#kontribusyon", "Sahod: SSS, PhilHealth at Pag-IBIG contribution calculator"), (f"/guides/{S10}/", T[S10]), (f"/guides/{S12}/", T[S12]), (f"/guides/{S11}/", T[S11])],
+  refs=refs("sss_ret", "sss_prp", "sss_early", "dof_june"))
+
+G13_EN = dict(slug=E13, title=T[E13], small="Guide · SSS",
+  desc="A guide to the SSS Retirement Pension: retire at 60 or 65, 120 monthly contributions for a monthly pension, the pension formula, the ₱1,000 additional benefit, 13th month pension, the 2025 to 2027 pension increases, and how to apply.",
+  intro="When you reach retirement age, your SSS contributions become a lifetime monthly pension, or a lump sum if you have not contributed long enough. Here are the rules and how the pension is computed.",
+  toc=[("when", "When you can retire"), ("contributions", "120 contributions"), ("amount", "How much"), ("extras", "Extras and increases"), ("children", "Pension for children"), ("apply", "How to apply")],
+  body=f"""
+<h2 id="when">When you can retire</h2>
+<ul>
+<li><b>Optional retirement:</b> age 60, and no longer working (or no longer self-employed, an OFW or a household worker).</li>
+<li><b>Technical retirement:</b> age 65, working or not.</li>
+<li>Some jobs, such as mineworkers and jockeys, can retire earlier. See SSS for details.</li>
+</ul>
+
+<h2 id="contributions">The 120 contributions</h2>
+<ul>
+<li>You need <b>at least 120 monthly contributions</b> (10 years) before the semester of retirement to receive a <b>monthly pension</b>.</li>
+<li>With fewer than 120, you receive a <b>lump sum</b>: your total contributions, with interest.</li>
+<li>Or you can keep contributing as a voluntary member until you reach 120, then receive a monthly pension.</li>
+</ul>
+{{{{CTA}}}}
+<h2 id="amount">How much the monthly pension is</h2>
+<p>The pension is the <b>highest</b> of these three:</p>
+<ol>
+<li>₱300 + 20% of AMSC + (2% of AMSC × years of contributions beyond 10)</li>
+<li>40% of AMSC</li>
+<li>Minimum: ₱1,200 with 10 years of contributions, or ₱2,400 with 20 years</li>
+</ol>
+<p><b>AMSC</b> is your Average Monthly Salary Credit, and <b>credited years of service</b> is the number of years you contributed.</p>
+<div class="ex"><span class="lb">SSS's example: AMSC of ₱20,000, 25 years of contributions</span><p>Formula 1: ₱300 + ₱4,000 + (₱400 × 15) = <b>₱10,300</b>. Formula 2: 40% × ₱20,000 = ₱8,000. Minimum: ₱2,400.</p><p>The pension is the highest: ₱10,300, plus a ₱1,000 additional benefit (see below).</p></div>
+<p>Your pension is higher when your contributions are higher and you contributed for more years.</p>
+
+<h2 id="extras">Extras and pension increases</h2>
+<ul>
+<li><b>₱1,000 additional benefit</b> on the monthly pension, since January 2017.</li>
+<li><b>13th month pension</b> every December.</li>
+<li><b>Pension Reform Program:</b> an additional <b>10% a year</b> on retirement and disability pensions (and 5% on death or survivor pensions) from 2025 to 2027, with no contribution increase. The first increase came in September 2025. The 2026 increase came early, from June 1, 2026, for pensioners as of May 31, 2026; for those who retired from June 1 to August 31, 2026, from September 1, 2026. The last increase is in September 2027 for pensioners as of August 31, 2027.</li>
+<li><b>18-month advance:</b> you may take your first 18 monthly pensions as one lump sum, slightly discounted. You must choose this when you first file your retirement claim.</li>
+</ul>
+
+<h2 id="children">Pension for children (dependents)</h2>
+<ul>
+<li>10% of the monthly pension or ₱250, whichever is higher, for each child.</li>
+<li>Up to 5 children, youngest first. They must have been conceived or legally adopted on or before the retirement date.</li>
+<li>For children under 21 who are unmarried and not working, or who are permanently incapacitated.</li>
+</ul>
+
+<h2 id="apply">How to apply</h2>
+<ul>
+<li>Online on <b>My.SSS</b>. You need a UMID card enrolled as an ATM, or an account enrolled with SSS (DAEM).</li>
+<li>Prepare the retirement claim application and a valid ID. If you are 60 to 64, you also need proof that you have stopped working.</li>
+<li>File at an SSS branch instead if you have an unpaid SSS loan, a dependent under guardianship, or another special situation.</li>
+<li>Unpaid SSS short-term loans are deducted from the pension.</li>
+</ul>
+""",
+  faq=[("How many years of contributions do I need for an SSS pension?", "At least 120 monthly contributions, or 10 years. With fewer, you get a lump sum, or you can keep contributing as a voluntary member."),
+       ("At what age can I get my SSS pension?", "At 60 if you have stopped working, or at 65 whether working or not."),
+       ("How is the SSS pension computed?", "The highest of: ₱300 + 20% of AMSC + 2% of AMSC for each year beyond 10; 40% of AMSC; or the minimum of ₱1,200 or ₱2,400. Plus a ₱1,000 additional benefit."),
+       ("Is there a pension increase?", "Yes. Under the Pension Reform Program, retirement and disability pensions rise by 10% a year from 2025 to 2027.")],
+  related=[("/sahod/#contributions", "Sahod: SSS, PhilHealth and Pag-IBIG contribution calculator"), (f"/guides/en/{E10}/", T[E10]), (f"/guides/en/{E12}/", T[E12]), (f"/guides/en/{E11}/", T[E11])],
+  refs=refs("sss_ret", "sss_prp", "sss_early", "dof_june"))
+
+SSS_CTA_TL = '<div class="cta"><p>Tingnan kung magkano ang hulog mo sa SSS gamit ang Sahod. Libre at walang sign-up.</p><a class="btn" href="/sahod/#kontribusyon">Buksan ang Sahod ›</a></div>'
+SSS_CTA_EN = '<div class="cta"><p>See how much you contribute to SSS with Sahod. Free, no sign-up.</p><a class="btn" href="/sahod/#contributions">Open Sahod ›</a></div>'
+for g in (G12_TL, G13_TL): g["body"] = g["body"].replace("{{CTA}}", SSS_CTA_TL)
+for g in (G12_EN, G13_EN): g["body"] = g["body"].replace("{{CTA}}", SSS_CTA_EN)
+# link from the contributions guide
+for g, a, b in ((G10_TL, "sickness, maternity at pension", f'sickness, <a href="/guides/{S12}/">maternity</a> at <a href="/guides/{S13}/">pension</a>'),
+                (G10_EN, "sickness, maternity and pension", f'sickness, <a href="/guides/en/{E12}/">maternity</a> and <a href="/guides/en/{E13}/">pension</a>')):
+    assert a in g["body"]; g["body"] = g["body"].replace(a, b, 1)
+GUIDES += [(G12_TL, G12_EN), (G13_TL, G13_EN)]
