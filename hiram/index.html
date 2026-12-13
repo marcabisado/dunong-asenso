@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<!-- Made by Dunong (https://dunong.org). Free to use and share. Keep the visible "Made by Dunong" credit and do not sell it. -->
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com https://*.cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#1b6b3a">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hiram · Online loan calculator: tunay na interes at plano sa pagbayad</title>
+<meta name="description" content="Libreng calculator ng tunay na interes ng online loan, kasama ang fees. Alamin kung pasok sa limit ng SEC, at gumawa ng plano para matapos ang utang sa maraming lending app.">
+<link rel="canonical" href="https://asenso.dunong.org/hiram/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Dunong Asenso"><meta property="og:title" content="Hiram · Magkano ba talaga ang utang mo?"><meta property="og:description" content="Libreng calculator ng tunay na interes ng online loan, kasama ang fees. Alamin kung pasok sa limit ng SEC, at gumawa ng plano para matapos ang utang sa maraming lending app."><meta property="og:url" content="https://asenso.dunong.org/hiram/"><meta property="og:image" content="https://asenso.dunong.org/og.png"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Hiram", "url": "https://asenso.dunong.org/hiram/", "applicationCategory": "FinanceApplication", "operatingSystem": "Any (web browser)", "description": "Free online loan calculator for Filipinos: the true monthly interest with fees, a check against the SEC limits for small loans, and a payoff plan for several loans.", "inLanguage": ["fil", "en"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "PHP"}, "publisher": {"@type": "Organization", "name": "Dunong", "url": "https://dunong.org"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Ano ang ibig sabihin ng tunay na interes?", "acceptedAnswer": {"@type": "Answer", "text": "Ito ang kabuuang gastos ng utang, interes at lahat ng fee, kumpara sa perang talagang natanggap mo, ginawang kada buwan. Dito mo maihahambing nang patas ang iba't ibang alok."}}, {"@type": "Question", "name": "Bakit mas mataas ang lumabas kaysa sa sinabi ng app?", "acceptedAnswer": {"@type": "Answer", "text": "Kadalasan dahil may fee na ibinawas bago ibigay ang pera, dahil maikli ang termino, o dahil ang interes ay kinuwenta sa buong halaga kahit paliit na ang balanse."}}, {"@type": "Question", "name": "Ano ang legal na limit sa interes ng online loan?", "acceptedAnswer": {"@type": "Answer", "text": "Mula Abril 1, 2026, para sa unsecured na loan na ₱10,000 pababa at hanggang 4 na buwan mula sa lending o financing company: 6% kada buwan na interes, 12% kada buwan kasama ang fees, 5% kada buwan na multa sa late, at hindi lalampas sa 100% ng hiniram ang kabuuang singil (SEC MC 14, s. 2025)."}}, {"@type": "Question", "name": "Naka-save ba o ipinapadala ang mga inilagay ko?", "acceptedAnswer": {"@type": "Answer", "text": "Walang ipinapadala. Ang listahan sa Plano sa pagbayad ay naka-save lang sa browser ng phone mo para hindi mawala pagbalik mo."}}]}]</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Lora:ital@0;1&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e140b);--ink:light-dark(#16240f,#e9f2e3);--soft:light-dark(#5b6b52,#a7b89c);--line:light-dark(#dfe8d6,#2b3a23);--card:light-dark(#f6fbf2,#172012);--mat:light-dark(#1b6b3a,#15532d);--acd:light-dark(#1b6b3a,#7fd39b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acd)}
+.hero{background:var(--mat);padding:20px max(5vw,16px) clamp(36px,5vw,64px)}
+.hero .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px;margin-bottom:clamp(20px,4vw,40px)}
+.hero .nav a{color:#f0f8ea;font-weight:600;text-decoration:none}.hero .nav a.made{font-weight:400;font-size:13px;opacity:.8}
+.hero small{font-weight:600;font-size:15px;color:#f0f8ea;opacity:.85}
+h1{font-size:clamp(32px,5.2vw,52px);line-height:1.06;margin:6px 0 12px;font-weight:700;color:#f0f8ea;text-wrap:balance;max-width:20em}
+.hero p{margin:0;max-width:38em;color:#f0f8ea;font-size:18px}
+.hero .lsw{font-size:14px;color:#f0f8ea}.hero .lsw b{font-weight:700}
+@media(prefers-color-scheme:dark){.hero .nav a,.hero small,.hero h1,.hero p,.hero .lsw{color:#f0f8ea}}
+main{padding:clamp(28px,4vw,48px) max(5vw,16px) 56px}
+.art{max-width:740px;margin:0 auto}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;margin:0 0 28px}
+.toc b{width:100%}
+h2{font-size:clamp(24px,3vw,30px);line-height:1.15;margin:40px 0 10px;text-wrap:balance}
+h3{font-size:19px;margin:24px 0 4px}
+ul,ol{padding-left:1.3em}li{margin:4px 0}
+.note{color:var(--soft);font-size:15px}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:34px 0;padding:20px 22px;border-radius:16px;background:var(--mat);color:#f0f8ea}
+.cta p{margin:0;flex:1 1 260px;color:#f0f8ea;font-weight:600}
+@media(prefers-color-scheme:dark){.cta,.cta p{color:#f0f8ea}}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;background:#1b6b3a;color:#ffffff;font-weight:600;text-decoration:none}.cta .btn{background:#f0f8ea;color:#0f3d21}
+.ex{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px 18px;margin:12px 0}
+.ex .lb{display:block;font-size:13px;font-weight:600;color:var(--soft);margin-bottom:4px}
+.ex p{margin:0 0 4px;font-family:Lora,Georgia,serif;font-size:18px;line-height:1.5}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;max-width:1000px;margin:0 auto}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;text-decoration:none;color:inherit}
+.card h2,.card h3{font-size:22px;margin:0 0 6px;line-height:1.2}.card p{margin:0;color:var(--soft);font-size:16px}.card span.go{display:inline-block;margin-top:12px;font-weight:600;color:var(--acd)}
+.card .ic{font-size:30px;display:block;margin-bottom:6px}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.03em;padding:2px 9px;border-radius:999px;background:var(--mat);color:#f0f8ea;margin-bottom:8px}
+.tag.soon{background:var(--line);color:var(--soft)}
+footer.lfoot a{color:var(--acd)}
+@media print{.hero .nav,.cta,.dfam,.lfoot{display:none!important}}
+</style>
+<style>
+.hero .nav a.made{opacity:1}
+.lsw .lgb{border:1px solid rgba(240,248,234,.55);background:transparent;border-radius:999px;padding:4px 12px;font:600 14px Outfit,system-ui,sans-serif;color:#f0f8ea;cursor:pointer}
+.lsw .lgb[aria-pressed=true]{background:#f0f8ea;color:#0f3d21}
+html[data-l=en] [data-ab=tl],html[data-l=tl] [data-ab=en],html:not([data-l]) [data-ab=en]{display:none}
+.tool{max-width:760px;margin:0 auto 40px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,28px)}
+.tabs{display:flex;gap:6px;margin:0 0 18px;flex-wrap:wrap}
+.tabs button{flex:1 1 180px;min-height:48px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;font:600 16px Outfit,system-ui,sans-serif;cursor:pointer;padding:0 14px}
+.tabs button[aria-selected=true]{background:#1b6b3a;border-color:#1b6b3a;color:#fff}
+[hidden]{display:none!important}
+fieldset{border:0;margin:0;padding:0}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.seg label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);cursor:pointer;flex:1 1 220px;font-weight:600;font-size:15px}
+.seg input{accent-color:#1b6b3a;width:18px;height:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px 14px;margin:0 0 12px}
+.f{display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:600}
+.f small{font-weight:400;color:var(--soft);font-size:13px}
+input[type=text],select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:17px Outfit,system-ui,sans-serif;padding:8px 12px}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #2f8f55;outline-offset:2px}
+.duo{display:flex;gap:8px}.duo input{flex:0 0 38%}.duo select{flex:1 1 auto}
+.rcard{margin-top:16px;border-radius:16px;border:1px solid var(--line);background:var(--bg);padding:18px}
+.rcard.badc{border-color:#b3261e}
+.lbl{margin:0;color:var(--soft);font-size:14px;font-weight:600}
+.big1{margin:2px 0 2px;font-size:clamp(26px,5vw,34px);font-weight:700;line-height:1.15;color:var(--acd)}
+.sub1{margin:0 0 12px;color:var(--soft);font-size:15px}
+.lines .row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:16px}
+.lines .row b{white-space:nowrap}.lines .row.big{font-size:17px}.lines .row.big b{color:var(--acd)}
+.bars{margin:14px 0 6px;display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) 1fr auto;gap:10px;align-items:center;font-size:14px}
+.track{height:12px;border-radius:999px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;border-radius:999px}
+.track i.you{background:#2f8f55}.track i.bad{background:#b3261e}.track i.cap{background:#8a7a2a}
+.verdict{margin-top:12px;border-radius:12px;padding:12px 14px;border-left:5px solid}
+.verdict p,.verdict ul{margin:6px 0 0}.verdict.ok{border-color:#2f8f55;background:light-dark(#eaf6ee,#13281a)}
+.verdict.bad{border-color:#b3261e;background:light-dark(#fbeceb,#2d1513)}.verdict.info{border-color:#8a7a2a;background:light-dark(#f7f3e3,#26230f)}
+.verdict a{display:inline-block;margin-top:6px;font-weight:600}
+.hint{color:var(--soft);font-size:14px;margin:10px 0 0}
+.debt{border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;margin:0 0 12px;background:var(--bg);display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px}
+.debt legend{font-weight:700;padding:0 6px;font-size:15px}
+.debt label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.rm,.add{min-height:44px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--acd);font:600 15px Outfit,system-ui,sans-serif;cursor:pointer;padding:0 16px;align-self:end}
+.add{margin:0 0 16px}
+ol.order{margin:6px 0 10px}
+@media(max-width:420px){.bar{grid-template-columns:1fr auto}.bar .track{grid-column:1/-1;grid-row:2}}
+</style>
+<script src="/hiram/lang.js"></script>
+</head>
+<body>
+<header class="hero">
+ <div class="nav"><a href="/">‹ Dunong Asenso</a><span class="lsw"><button class="lgb" type="button" data-l="tl">Tagalog</button> <button class="lgb" type="button" data-l="en">English</button> · <a class="made" href="https://dunong.org" target="_blank" rel="noopener">Made by Dunong</a></span></div>
+ <small>🧮 Hiram</small>
+ <h1 data-ab="tl">Magkano ba talaga ang utang mo?</h1>
+ <h1 data-ab="en">How much does your loan really cost?</h1>
+ <p data-ab="tl">Libreng calculator ng tunay na interes ng online loan, kasama ang mga fee. Alamin kung pasok ito sa limit ng SEC, at gumawa ng plano para matapos ang utang. Walang sign-up, walang ipinapadala.</p>
+ <p data-ab="en">A free calculator for the true interest of an online loan, fees included. See if it is within the SEC limits, and make a plan to finish your debts. No sign-up, nothing is sent.</p>
+</header>
+<main>
+<section class="tool" aria-label="Hiram">
+ <div class="tabs" role="tablist">
+  <button type="button" role="tab" id="tab-cost" aria-controls="calc" aria-selected="true"><span data-ab="tl">Tunay na gastos</span><span data-ab="en">True cost</span></button>
+  <button type="button" role="tab" id="tab-plan" aria-controls="planner" aria-selected="false" tabindex="-1"><span data-ab="tl">Plano sa pagbayad</span><span data-ab="en">Payoff plan</span></button>
+ </div>
+
+ <div id="calc" role="tabpanel" aria-labelledby="tab-cost">
+  <fieldset class="seg"><legend class="lbl" style="width:100%;margin-bottom:6px"><span data-ab="tl">Ano ang alam mo tungkol sa loan?</span><span data-ab="en">What do you know about the loan?</span></legend>
+   <label><input type="radio" name="mode" value="a" checked><span><span data-ab="tl">Natanggap ko at hulog</span><span data-ab="en">What I got and the payments</span></span></label>
+   <label><input type="radio" name="mode" value="b"><span><span data-ab="tl">Interes at fees</span><span data-ab="en">Interest and fees</span></span></label>
+  </fieldset>
+
+  <div id="fa" class="grid">
+   <label class="f"><span><span data-ab="tl">Perang talagang natanggap mo</span><span data-ab="en">Cash you actually received</span></span><input type="text" id="recv" inputmode="decimal" autocomplete="off" placeholder="₱ 4,750"></label>
+   <label class="f"><span><span data-ab="tl">Halaga ng bawat bayad</span><span data-ab="en">Amount of each payment</span></span><input type="text" id="pay" inputmode="decimal" autocomplete="off" placeholder="₱ 5,300"></label>
+   <label class="f"><span><span data-ab="tl">Halaga ng loan sa kontrata</span><span data-ab="en">Loan amount in the contract</span></span><input type="text" id="amtA" inputmode="decimal" autocomplete="off" placeholder="₱ 5,000"><small data-ab="tl">Opsyonal</small><small data-ab="en">Optional</small></label>
+  </div>
+  <div id="fb" class="grid" hidden>
+   <label class="f"><span><span data-ab="tl">Halaga ng loan</span><span data-ab="en">Loan amount</span></span><input type="text" id="amt" inputmode="decimal" autocomplete="off" placeholder="₱ 5,000"></label>
+   <div class="f"><label for="rate"><span data-ab="tl">Interes</span><span data-ab="en">Interest</span></label><div class="duo"><input type="text" id="rate" inputmode="decimal" autocomplete="off" placeholder="6"><select id="unit" aria-label="Unit"><option value="month" data-tl="% kada buwan" data-en="% a month">% kada buwan</option><option value="day" data-tl="% kada araw" data-en="% a day">% kada araw</option><option value="flat" data-tl="% sa buong loan" data-en="% of whole loan">% sa buong loan</option></select></div></div>
+   <label class="f"><span><span data-ab="tl">Fees na ibinawas bago ibigay</span><span data-ab="en">Fees taken out before release</span></span><input type="text" id="ded" inputmode="decimal" autocomplete="off" placeholder="₱ 250"></label>
+   <label class="f"><span><span data-ab="tl">Ibang singil na idinagdag sa bayad</span><span data-ab="en">Other charges added to the payments</span></span><input type="text" id="add" inputmode="decimal" autocomplete="off" placeholder="₱ 0"></label>
+  </div>
+  <div class="grid">
+   <label class="f"><span><span data-ab="tl">Paano ang bayaran</span><span data-ab="en">How you pay</span></span><select id="freq">
+    <option value="once" data-tl="Isang bagsakan" data-en="One payment">Isang bagsakan</option><option value="day" data-tl="Araw-araw" data-en="Daily">Araw-araw</option><option value="week" data-tl="Lingguhan" data-en="Weekly">Lingguhan</option><option value="biweek" data-tl="Kada 2 linggo" data-en="Every 2 weeks">Kada 2 linggo</option><option value="semi" data-tl="Kinsenas (a-15 at a-30)" data-en="Twice a month (15th and 30th)">Kinsenas (a-15 at a-30)</option><option value="month" selected data-tl="Buwanan" data-en="Monthly">Buwanan</option></select></label>
+   <label class="f" id="w-n"><span><span data-ab="tl">Ilang bayad</span><span data-ab="en">Number of payments</span></span><input type="text" id="n" inputmode="numeric" autocomplete="off" value="1"></label>
+   <label class="f" id="w-days" hidden><span><span data-ab="tl">Ilang araw bago bayaran</span><span data-ab="en">Days until payment</span></span><input type="text" id="days" inputmode="numeric" autocomplete="off" value="30"></label>
+  </div>
+  <div id="res" aria-live="polite"></div>
+ </div>
+
+ <div id="planner" role="tabpanel" aria-labelledby="tab-plan" hidden>
+  <p class="note" style="margin-top:0"><span data-ab="tl">Ilista ang bawat utang. Nasa phone mo lang ito.</span><span data-ab="en">List each loan. It stays on your phone.</span></p>
+  <div id="debts"></div>
+  <button type="button" class="add" id="addrow"><span data-ab="tl">+ Magdagdag ng utang</span><span data-ab="en">+ Add a loan</span></button>
+  <div class="grid">
+   <label class="f"><span><span data-ab="tl">Dagdag na kaya mong ibayad kada buwan</span><span data-ab="en">Extra you can pay each month</span></span><input type="text" id="extra" inputmode="decimal" autocomplete="off" placeholder="₱ 0"></label>
+   <label class="f"><span><span data-ab="tl">Alin ang uunahin</span><span data-ab="en">Which to pay first</span></span><select id="strat"><option value="cost" data-tl="Pinakamahal muna" data-en="Most expensive first">Pinakamahal muna</option><option value="small" data-tl="Pinakamaliit muna" data-en="Smallest first">Pinakamaliit muna</option></select></label>
+  </div>
+  <div id="pres" aria-live="polite"></div>
+ </div>
+</section>
+
+<section class="art">
+ <div data-ab="tl">
+  <h2>Paano gamitin</h2>
+  <ul>
+   <li><b>Tunay na gastos:</b> ilagay ang perang talagang dumating sa iyo at ang babayaran mo. Kung ang alam mo lang ay ang interes at fees, piliin ang <b>Interes at fees</b>.</li>
+   <li><b>Plano sa pagbayad:</b> ilista ang bawat utang at ang hulog nito. Ipapakita kung kailan ka matatapos at alin ang uunahin.</li>
+   <li>Ang limit na sinusuri ay para sa loan na ₱10,000 pababa at hanggang 4 na buwan mula sa lending o financing company, mula Abril 1, 2026.</li>
+  </ul>
+  <h2>Mga gabay tungkol sa online loans</h2>
+ </div>
+ <div data-ab="en">
+  <h2>How to use it</h2>
+  <ul>
+   <li><b>True cost:</b> enter the cash that actually reached you and what you will pay back. If you only know the interest and fees, choose <b>Interest and fees</b>.</li>
+   <li><b>Payoff plan:</b> list each loan and its payment. It shows when you will be done and which to pay first.</li>
+   <li>The limit it checks covers loans of ₱10,000 or less, up to 4 months, from a lending or financing company, from April 1, 2026.</li>
+  </ul>
+  <h2>Guides on online loans</h2>
+ </div>
+</section>
+<div class="cards" data-ab="tl"><a class="card" href="/guides/paano-malaman-kung-legit-ang-online-lending-app/"><span class="ic">🔎</span><h3>Paano malaman kung legit ang online lending app</h3></a><a class="card" href="/guides/tunay-na-interes-ng-online-loan/"><span class="ic">🧮</span><h3>Tunay na interes ng online loan at ang legal na limit</h3></a><a class="card" href="/guides/hinaharass-ng-online-lending-app/"><span class="ic">🛑</span><h3>Hinaharass ng online lending app? Ito ang karapatan mo</h3></a><a class="card" href="/guides/paano-makaalis-sa-utang-sa-online-loan/"><span class="ic">🪜</span><h3>Paano makaalis sa utang sa online lending apps</h3></a></div>
+<div class="cards" data-ab="en"><a class="card" href="/guides/en/how-to-check-if-an-online-lending-app-is-legit/"><span class="ic">🔎</span><h3>How to check if an online lending app is legit</h3></a><a class="card" href="/guides/en/true-cost-of-online-loans/"><span class="ic">🧮</span><h3>The true cost of online loans and the legal limits</h3></a><a class="card" href="/guides/en/online-lending-app-harassment-your-rights/"><span class="ic">🛑</span><h3>Harassed by an online lending app? Your rights</h3></a><a class="card" href="/guides/en/how-to-get-out-of-online-loan-debt/"><span class="ic">🪜</span><h3>How to get out of online loan debt</h3></a></div>
+<section class="art">
+ <h2 data-ab="tl">Mga madalas itanong</h2><h2 data-ab="en">Frequently asked questions</h2>
+ <h3 data-ab="tl">Ano ang ibig sabihin ng tunay na interes?</h3><p data-ab="tl">Ito ang kabuuang gastos ng utang, interes at lahat ng fee, kumpara sa perang talagang natanggap mo, ginawang kada buwan. Dito mo maihahambing nang patas ang iba't ibang alok.</p><h3 data-ab="en">What is the true interest rate?</h3><p data-ab="en">It is the total cost of the loan, interest plus every fee, compared with the cash you actually received, turned into a monthly rate. It lets you compare offers fairly.</p><h3 data-ab="tl">Bakit mas mataas ang lumabas kaysa sa sinabi ng app?</h3><p data-ab="tl">Kadalasan dahil may fee na ibinawas bago ibigay ang pera, dahil maikli ang termino, o dahil ang interes ay kinuwenta sa buong halaga kahit paliit na ang balanse.</p><h3 data-ab="en">Why is the result higher than what the app said?</h3><p data-ab="en">Usually because a fee was taken out before you got the money, because the term is short, or because interest is charged on the full amount even as your balance goes down.</p><h3 data-ab="tl">Ano ang legal na limit sa interes ng online loan?</h3><p data-ab="tl">Mula Abril 1, 2026, para sa unsecured na loan na ₱10,000 pababa at hanggang 4 na buwan mula sa lending o financing company: 6% kada buwan na interes, 12% kada buwan kasama ang fees, 5% kada buwan na multa sa late, at hindi lalampas sa 100% ng hiniram ang kabuuang singil (SEC MC 14, s. 2025).</p><h3 data-ab="en">What is the legal limit on online loan interest?</h3><p data-ab="en">From April 1, 2026, for unsecured loans of ₱10,000 or less up to 4 months from a lending or financing company: 6% a month interest, 12% a month with fees, 5% a month late penalty, and total charges no more than 100% of the amount borrowed (SEC MC 14, s. 2025).</p><h3 data-ab="tl">Naka-save ba o ipinapadala ang mga inilagay ko?</h3><p data-ab="tl">Walang ipinapadala. Ang listahan sa Plano sa pagbayad ay naka-save lang sa browser ng phone mo para hindi mawala pagbalik mo.</p><h3 data-ab="en">Is what I enter saved or sent anywhere?</h3><p data-ab="en">Nothing is sent. The list in the payoff planner is saved only in your phone's browser so it is there when you come back.</p>
+ <p class="note" style="margin-top:28px" data-ab="tl">Tantiya lang ang resulta at hindi legal na payo. Para sa pinakabagong patakaran, tingnan ang sec.gov.ph. Updated 2026-12-13.</p>
+ <p class="note" style="margin-top:28px" data-ab="en">Results are estimates, not legal advice. For the latest rules, see sec.gov.ph. Updated 2026-12-13.</p>
+</section>
+</main>
+<footer class="lfoot" style="padding:22px max(4vw,16px);text-align:center;font-size:15px"><a href="/" style="font-weight:600">Dunong Asenso</a> · <a href="/tinda/" style="font-weight:600">Tinda</a> · <a href="/guides/" style="font-weight:600" data-ab="tl">Mga gabay</a><a href="/guides/en/" style="font-weight:600" data-ab="en">Guides</a> · <a href="/privacy/" style="font-weight:600">Privacy</a></footer>
+<!-- dunong-family --><nav class="dfam" aria-label="Dunong sites"><style>.dfam{border-top:1px solid rgba(127,140,150,.28);padding:22px max(5vw,16px) 26px;font:14px/1.45 system-ui,sans-serif;color:inherit}.dfam-in{max-width:980px;margin:0 auto}.dfam-h{margin:0 0 10px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;opacity:.72}.dfam-h a{color:inherit;font-weight:700}.dfam ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.dfam li>*{display:block;height:100%;box-sizing:border-box;padding:10px 12px;border:1px solid rgba(127,140,150,.28);border-left:4px solid var(--dfc);border-radius:10px;color:inherit;text-decoration:none}.dfam a.dfam-c:hover,.dfam a.dfam-c:focus-visible{background:rgba(127,140,150,.10)}.dfam b{display:block;font-size:15px}.dfam span{display:block;opacity:.75}.dfam em{font-style:normal;font-size:12px;opacity:.7}@media print{.dfam{display:none!important}}</style><div class="dfam-in"><p class="dfam-h">Bahagi ng <a href="https://dunong.org/">Dunong</a></p><ul><li style="--dfc:#ffb733"><a class="dfam-c" href="https://balita.dunong.org/"><b>☀️ Balitang Panalo</b><span>Good news para sa bawat Pilipino, araw-araw</span></a></li><li style="--dfc:#63cccb"><a class="dfam-c" href="https://basa.dunong.org/"><b>📖 Dunong Basa</b><span>Bible-based reading practice para sa mga bata</span></a></li><li style="--dfc:#e3c786"><a class="dfam-c" href="https://agapay.dunong.org/"><b>⭐ Dunong Agapay</b><span>Libreng tools para sa church, school at iba pang organization</span></a></li><li style="--dfc:#8fcf6a"><a class="dfam-c" href="https://laro.dunong.org/"><b>🎮 Dunong Laro</b><span>Libreng Bible games para sa mga bata at kabataan</span></a></li><li style="--dfc:#d9684f"><a class="dfam-c" href="https://bantay.dunong.org/"><b>🛡️ Dunong Bantay</b><span>Libreng gabay laban sa scam para sa bawat Pilipino</span></a></li><li style="--dfc:#1b6b3a"><a class="dfam-c" href="/" aria-current="page"><b>🌱 Dunong Asenso</b><span>Libreng tools para sa negosyo, ipon at pera</span><em>Nandito ka</em></a></li></ul></div></nav><!-- /dunong-family -->
+<script src="/hiram/app.js"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1165dacf41e048e7ae121510588b7a25"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
