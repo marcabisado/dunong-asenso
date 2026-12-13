@@ -85,7 +85,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,te
 .big1{margin:2px 0;font-size:clamp(28px,5vw,36px);font-weight:700;line-height:1.15;color:var(--acd)}
 .sub1{margin:0 0 10px;color:var(--soft);font-size:15px}
 .row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:16px}
-.row b{text-align:right;flex:0 1 auto}.row span{flex:1 1 auto;overflow-wrap:anywhere}.row.big b{color:var(--acd);font-size:18px}
+.row b{text-align:right;flex:0 0 auto;max-width:62%}.row span{flex:1 1 auto;overflow-wrap:anywhere}.row.big b{color:var(--acd);font-size:18px}
 .pos{color:var(--acd)}.neg{color:light-dark(#b3261e,#ff8a80)}
 .bars{margin:10px 0 0;display:grid;gap:8px}
 .bar{display:grid;grid-template-columns:minmax(0,11em) 1fr auto;gap:10px;align-items:center;font-size:14px}
@@ -100,6 +100,9 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,te
 table.t{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
 table.t th,table.t td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
 table.t th{background:var(--card)}
+table.t input{min-height:40px;width:6.5em;padding:6px 8px;font-size:16px}
+table.t td.n,table.t th.n{text-align:right;white-space:nowrap}
+.be-big{margin:2px 0;font-size:clamp(24px,4.5vw,32px);font-weight:700;line-height:1.2;color:var(--acd)}
 .stick{position:sticky;bottom:0;z-index:5;display:flex;justify-content:space-around;gap:6px;margin:14px -4px 0;padding:8px 10px;border-radius:14px;background:var(--mat);color:#f0f8ea;font-size:13px}
 .stick span{display:flex;flex-direction:column;align-items:center;line-height:1.25}
 .stick b{font-size:17px;color:#f0f8ea;white-space:nowrap}.stick b.neg{color:#ffd2cc}
@@ -146,6 +149,7 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;color:var(--acd);mi
   <button type="button" role="tab" id="tab-p" aria-controls="pp" aria-selected="true"><span data-ab="tl">Produkto</span><span data-ab="en">Products</span></button>
   <button type="button" role="tab" id="tab-i" aria-controls="pi" aria-selected="false" tabindex="-1"><span data-ab="tl">Sangkap at packaging</span><span data-ab="en">Ingredients and packaging</span></button>
   <button type="button" role="tab" id="tab-o" aria-controls="po" aria-selected="false" tabindex="-1"><span data-ab="tl">Buwanang gastos</span><span data-ab="en">Monthly costs</span></button>
+  <button type="button" role="tab" id="tab-b" aria-controls="pb" aria-selected="false" tabindex="-1">Break-even</button>
  </div>
 
  <div id="pp" role="tabpanel" aria-labelledby="tab-p">
@@ -185,6 +189,31 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;color:var(--acd);mi
    <div class="btns"><button type="button" class="ghost" id="bk"><span data-ab="tl">⬇️ Backup</span><span data-ab="en">⬇️ Backup</span></button><button type="button" class="ghost" id="rs"><span data-ab="tl">⬆️ Ibalik ang backup</span><span data-ab="en">⬆️ Restore a backup</span></button><input type="file" id="rsf" accept=".json,application/json" hidden><button type="button" class="ghost" id="xcsv"><span data-ab="tl">CSV ng lahat ng produkto</span><span data-ab="en">CSV of all products</span></button><button type="button" class="ghost" id="xtinda"><span data-ab="tl">🛒 I-export para sa Tinda</span><span data-ab="en">🛒 Export for Tinda</span></button><button type="button" class="ghost danger" id="wipe"><span data-ab="tl">Burahin lahat</span><span data-ab="en">Delete everything</span></button></div>
   </fieldset>
  </div>
+ <div id="pb" role="tabpanel" aria-labelledby="tab-b" hidden>
+  <h2 style="margin-top:0;font-size:22px" data-ab="tl">Ilan ang kailangang maibenta para hindi malugi?</h2><h2 style="margin-top:0;font-size:22px" data-ab="en">How many must you sell to break even?</h2>
+  <p class="hint"><span data-ab="tl">Ang break-even ay ang benta na sapat lang para mabayaran ang lahat ng gastos: wala pang tubo, wala ring lugi. Kasama na ang bayad sa oras mo bilang labor, kaya lampas sa break-even ay tunay na tubo ng negosyo.</span><span data-ab="en">Break-even is the level of sales that just pays every cost: no profit, no loss. Pay for your time is already counted as labor, so anything past break-even is real business profit.</span></p>
+  <fieldset><legend><span data-ab="tl">Buong negosyo</span><span data-ab="en">Whole business</span></legend>
+   <p class="hint" style="margin-top:0"><span data-ab="tl">Gamit ang mga produkto at buwanang gastos mo. Palitan ang "Plano kada buwan" kung ilan ang balak mong ibenta; ito ang halo ng benta na pagbabatayan.</span><span data-ab="en">Uses your products and monthly costs. Change "Planned a month" to what you expect to sell; that sales mix is used.</span></p>
+   <div class="grid"><label class="f"><span><span data-ab="tl">Araw ng benta kada buwan</span><span data-ab="en">Selling days a month</span></span><input type="text" id="be-days" inputmode="numeric" autocomplete="off" placeholder="26"></label><label class="f"><span><span data-ab="tl">Target na tubo kada buwan (opsyonal)</span><span data-ab="en">Target profit a month (optional)</span></span><input type="text" id="be-target" inputmode="decimal" autocomplete="off" placeholder="₱"></label></div>
+   <div id="bebiz" aria-live="polite"></div>
+  </fieldset>
+  <fieldset id="qbe"><legend><span data-ab="tl">Mabilisang kuwenta</span><span data-ab="en">Quick calculator</span></legend>
+   <p class="hint" style="margin-top:0"><span data-ab="tl">Para sa isang produkto o bagong plano, kahit wala pang ibang nakalagay sa Puhunan.</span><span data-ab="en">For one product or a new idea, even with nothing else entered in Puhunan.</span></p>
+   <label class="f" id="q-fromw"><span><span data-ab="tl">Punan mula sa produkto (opsyonal)</span><span data-ab="en">Fill in from a product (optional)</span></span><select id="q-from"></select></label>
+   <div class="grid">
+    <label class="f"><span><span data-ab="tl">Buwanang gastos (fixed)</span><span data-ab="en">Monthly fixed costs</span></span><input type="text" id="q-fixed" inputmode="decimal" autocomplete="off" placeholder="₱ 2,500"><small data-ab="tl">Renta, internet, permit, pagkasira ng gamit.</small><small data-ab="en">Rent, internet, permits, equipment wear.</small></label>
+    <label class="f"><span><span data-ab="tl">Presyo kada piraso o pack</span><span data-ab="en">Price per piece or pack</span></span><input type="text" id="q-price" inputmode="decimal" autocomplete="off" placeholder="₱ 99"></label>
+    <label class="f"><span><span data-ab="tl">Variable na gastos kada piraso o pack</span><span data-ab="en">Variable cost per piece or pack</span></span><input type="text" id="q-vc" inputmode="decimal" autocomplete="off" placeholder="₱ 56.49"><small data-ab="tl">Sangkap, packaging, gas at labor ng isang piraso. Hindi kasama ang buwanang gastos.</small><small data-ab="en">Ingredients, packaging, gas and labor for one. Monthly costs not included.</small></label>
+    <label class="f"><span><span data-ab="tl">Bawas sa benta (%)</span><span data-ab="en">Taken from sales (%)</span></span><input type="text" id="q-fee" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+    <label class="f"><span><span data-ab="tl">Araw ng benta kada buwan</span><span data-ab="en">Selling days a month</span></span><input type="text" id="q-days" inputmode="numeric" autocomplete="off" placeholder="26"></label>
+    <label class="f"><span><span data-ab="tl">Target na tubo kada buwan</span><span data-ab="en">Target profit a month</span></span><input type="text" id="q-target" inputmode="decimal" autocomplete="off" placeholder="₱ 10,000"></label>
+    <label class="f"><span><span data-ab="tl">Inaasahang benta kada buwan</span><span data-ab="en">Expected sales a month</span></span><input type="text" id="q-exp" inputmode="decimal" autocomplete="off" placeholder="150"></label>
+    <label class="f"><span><span data-ab="tl">Puhunan sa simula (oven, gamit)</span><span data-ab="en">Start-up capital (oven, tools)</span></span><input type="text" id="q-cap" inputmode="decimal" autocomplete="off" placeholder="₱ 6,000"></label>
+   </div>
+   <div id="qres" aria-live="polite"></div>
+  </fieldset>
+  <p class="note"><a href="/guides/break-even-ng-food-business/" data-ab="tl">Basahin ang gabay sa break-even ›</a><a href="/guides/en/break-even-for-small-food-business/" data-ab="en">Read the break-even guide ›</a></p>
+ </div>
 </section>
 
 <section class="art">
@@ -195,6 +224,7 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;color:var(--acd);mi
    <li><b>Buwanang gastos:</b> ilagay ang renta, internet, permit at ang oven o mixer. Ilagay din ang presyo ng LPG o ang rate ng kuryente.</li>
    <li><b>Produkto:</b> ilagay ang recipe ng isang batch, ilang piraso ang nagagawa at ilan ang sira, ang packaging, ang minuto sa oven at ang oras ng paggawa.</li>
    <li>Makikita agad ang gastos kada piraso at kada pack, ang mungkahing presyo, ang tubo, ang presyo para sa reseller at delivery app, at mga paraan para makatipid.</li>
+   <li><b>Break-even:</b> alamin kung ilan ang kailangang maibenta kada buwan at kada araw para hindi malugi, ilan para sa target na tubo, at kailan mababawi ang puhunan sa simula.</li>
   </ol>
   <p class="note">Batay ang paraan sa itinuturo sa costing seminars ng DTI at Negosyo Center: direktang materyales, direktang paggawa at overhead, saka ang patong. <a href="/guides/paano-mag-costing-ng-produktong-pagkain/">Basahin ang gabay</a>.</p>
   <h2>Mga gabay sa costing at presyo</h2>
@@ -206,6 +236,7 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;color:var(--acd);mi
    <li><b>Monthly costs:</b> enter rent, internet, permits and your oven or mixer. Also enter the LPG price or your electricity rate.</li>
    <li><b>Products:</b> enter the recipe for one batch, how many pieces it makes and how many are rejects, the packaging, oven minutes and labor hours.</li>
    <li>You see the cost per piece and per pack, a suggested price, your profit, reseller and delivery-app prices, and ways to save.</li>
+   <li><b>Break-even:</b> see how many you must sell each month and each day to avoid a loss, how many for a target profit, and when your start-up capital comes back.</li>
   </ol>
   <p class="note">The method follows what DTI and Negosyo Center costing seminars teach: direct materials, direct labor and overhead, then the markup. <a href="/guides/en/how-to-cost-a-food-product/">Read the guide</a>.</p>
   <h2>Guides on costing and pricing</h2>

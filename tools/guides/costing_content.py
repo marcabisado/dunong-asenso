@@ -553,7 +553,7 @@ GUIDES=[
   'desc':'Paano kuwentahin ang break-even ng maliit na food business: fixed at variable cost, contribution margin, ilang pack ang kailangang maibenta kada buwan, at ilan para sa target na tubo. May halimbawa.',
   'lede':'Kahit tama ang presyo mo, malulugi ka pa rin kung kulang ang benta para mabayaran ang renta, internet at gamit. Ang break-even ang nagsasabi kung ilan ang kailangan.',
   'toc':[('gastos','Fixed at variable'),('formula','Formula'),('halimbawa','Halimbawa'),('target','Para sa target na tubo'),('gagawin','Kung mataas ang break-even')],
-  'cta':'Kinukuwenta ng Puhunan ang break-even ng bawat produkto mula sa buwanang gastos at sa bilang ng batch mo kada buwan.',
+  'cta':'Sa tab na Break-even ng Puhunan, makikita kung ilan ang kailangang maibenta kada buwan at kada araw, ilan para sa target na tubo, at kailan mababawi ang puhunan sa simula.',
   'body':'''<h2 id="gastos">Fixed at variable na gastos</h2>
 <p>Itinuturo sa mga seminar ng Negosyo Center ang pagkakaiba:</p>
 <ul>
@@ -578,6 +578,10 @@ GUIDES=[
 <h2 id="target">Para sa target na tubo</h2>
 <div class="ex"><span class="lb">Ilang pack para sa target</span><p>(Fixed cost + target na tubo) ÷ contribution margin</p><p>Para sa ₱10,000 na tubo kada buwan: (₱2,500 + ₱10,000) ÷ ₱42.51 = 294.05, kaya <b>295 pack</b>.</p></div>
 <p>Dahil kasama na ang bayad sa oras mo sa variable cost, ang ₱10,000 ay tubo ng negosyo bukod sa sahod mo.</p>
+<h3>Kailan mababawi ang puhunan sa simula</h3>
+<p>Kung ₱6,000 ang ginastos mo sa oven at gamit, at 150 pack ang benta mo kada buwan: tubo = 150 × ₱42.51 − ₱2,500 = ₱3,876.50 kada buwan. Mababawi ang ₱6,000 sa ₱6,000 ÷ ₱3,876.50 = <b>mga 1.6 na buwan</b>.</p>
+<h3>Kung marami kang produkto</h3>
+<p>Iba-iba ang natitira sa bawat benta ng bawat produkto, kaya ang break-even ay nakadepende sa halo ng benta mo. Ilista kung ilan ang balak mong ibenta sa bawat isa. Ang break-even ay ang parehong halo, pinaliit hanggang sa sapat lang ang kabuuang natitira para sa buwanang gastos. Ginagawa ito ng tab na Break-even sa Puhunan.</p>
 
 <h2 id="gagawin">Kung masyadong mataas ang break-even</h2>
 <ul>
@@ -595,7 +599,7 @@ GUIDES=[
   'desc':'How to work out break-even for a small food business: fixed and variable costs, contribution margin, how many packs to sell each month, and how many for a profit target. With an example.',
   'lede':'Even with the right price, you still lose money if sales are too few to pay the rent, internet and equipment. Break-even tells you how many you need.',
   'toc':[('gastos','Fixed and variable'),('formula','Formula'),('halimbawa','Example'),('target','For a profit target'),('gagawin','If break-even is high')],
-  'cta':'Puhunan works out break-even for each product from your monthly costs and the batches you make each month.',
+  'cta':'In Puhunan\'s Break-even tab, see how many you must sell each month and each day, how many for a target profit, and when your start-up capital comes back.',
   'body':'''<h2 id="gastos">Fixed and variable costs</h2>
 <p>Negosyo Center seminars teach the difference:</p>
 <ul>
@@ -620,6 +624,10 @@ GUIDES=[
 <h2 id="target">For a profit target</h2>
 <div class="ex"><span class="lb">Packs needed for a target</span><p>(Fixed cost + target profit) ÷ contribution margin</p><p>For ₱10,000 profit a month: (₱2,500 + ₱10,000) ÷ ₱42.51 = 294.05, so <b>295 packs</b>.</p></div>
 <p>Because pay for your time is already in the variable cost, the ₱10,000 is business profit on top of your wage.</p>
+<h3>When your start-up capital comes back</h3>
+<p>If you spent ₱6,000 on an oven and tools, and you sell 150 packs a month: profit = 150 × ₱42.51 − ₱2,500 = ₱3,876.50 a month. The ₱6,000 comes back in ₱6,000 ÷ ₱3,876.50 = <b>about 1.6 months</b>.</p>
+<h3>If you sell several products</h3>
+<p>Each product leaves a different amount per sale, so break-even depends on your sales mix. List how many of each you plan to sell. Break-even is that same mix, scaled down until the total left from sales just covers monthly costs. Puhunan's Break-even tab does this for you.</p>
 
 <h2 id="gagawin">If break-even is too high</h2>
 <ul>
@@ -673,6 +681,7 @@ GUIDES=[
 <li><b>Mungkahing presyo</b> at tubo, tubo kada batch at kada buwan, at break-even.</li>
 <li><b>Presyo para sa reseller at delivery app.</b></li>
 <li><b>Gabay para sa produktong ito</b>: pinakamalaking gastos, epekto ng 10% na pagtaas ng presyo, mataas na sira, hindi punong oven, at kung tumaas ang gastos mula nang itakda mo ang presyo.</li>
+<li><b>Break-even</b> (sariling tab): ilan ang kailangang maibenta kada buwan at kada araw para sa buong negosyo, ilan para sa target na tubo, at kailan mababawi ang puhunan sa simula. May mabilisang kuwenta rin na hindi kailangan ng ibang nakalagay.</li>
 <li><b>Listahan ng bibilhin</b> para sa ilang batch, at <b>costing sheet</b> na puwedeng i-print, gaya ng format na itinuturo sa mga seminar ng DTI.</li>
 </ul>
 
@@ -723,6 +732,7 @@ GUIDES=[
 <li><b>Suggested price</b> and profit, profit per batch and per month, and break-even.</li>
 <li><b>Reseller and delivery-app prices.</b></li>
 <li><b>Guide for this product</b>: the biggest cost, the effect of a 10% price rise, high rejects, an oven that is not full, and whether your cost rose since you set the price.</li>
+<li><b>Break-even</b> (its own tab): how many you must sell each month and each day for the whole business, how many for a target profit, and when your start-up capital comes back. There is also a quick calculator that needs nothing else entered.</li>
 <li>A <b>shopping list</b> for several batches, and a printable <b>costing sheet</b> in the format taught in DTI seminars.</li>
 </ul>
 

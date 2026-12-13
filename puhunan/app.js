@@ -75,7 +75,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const today=()=>new Date().toISOString().slice(0,10);
 
 // ================= state =================
-function blank(){return{v:1,set:{lpgPrice:'',lpgHours:'',kwh:'15.59',labor:'94.38',round:'1',fee:'0'},ings:[],oh:[],prods:[]}}
+function blank(){return{v:1,set:{lpgPrice:'',lpgHours:'',kwh:'15.59',labor:'94.38',round:'1',fee:'0'},ings:[],oh:[],prods:[],be:{days:'26',target:'',units:{},q:{fixed:'',price:'',vc:'',fee:'',days:'26',target:'',exp:'',cap:''}}}}
 function load(){
   try{const raw=localStorage.getItem(SK);if(raw){const d=JSON.parse(raw);return clean(d)}}catch(e){}
   return blank();
@@ -94,6 +94,10 @@ function clean(d){
     o.pack=arr(p.pack).slice(0,40).map(r=>({iid:str(r.iid,40),amt:str(r.amt,20),unit:USE_UNITS.includes(r.unit)?r.unit:'pc',per:['pc','pack','batch'].includes(r.per)?r.per:'pack'}));
     o.other=arr(p.other).slice(0,40).map(r=>({name:str(r.name,80),amt:str(r.amt,20)}));
     return o});
+  const be=d.be&&typeof d.be==='object'?d.be:{};
+  if(be.days!=null)b.be.days=str(be.days,10);if(be.target!=null)b.be.target=str(be.target,20);
+  const bu=be.units&&typeof be.units==='object'?be.units:{};Object.keys(bu).slice(0,500).forEach(k=>{b.be.units[str(k,40)]=str(bu[k],20)});
+  const q=be.q&&typeof be.q==='object'?be.q:{};for(const k in b.be.q)if(q[k]!=null)b.be.q[k]=str(q[k],20);
   return b;
 }
 let S=load();
@@ -257,11 +261,11 @@ function ingSummary(i){
 
 // ================= tabs and views =================
 const tabs=[...document.querySelectorAll('[role=tab]')];
-function showTab(t){tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;$(x.getAttribute('aria-controls')).hidden=!on});if(cur)closeEditor(true)}
+function showTab(t){tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;$(x.getAttribute('aria-controls')).hidden=!on});if(cur)closeEditor(true);if(t.id==='tab-b')renderBE()}
 tabs.forEach((t,i)=>{t.addEventListener('click',()=>showTab(t));t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];showTab(n);n.focus()}})});
 let cur=null;// id of product open in the editor
 
-function renderAll(){renderProds();renderIngs();renderOH();if(cur&&PROD(cur))renderEditor();}
+function renderAll(){renderProds();renderIngs();renderOH();renderBE();if(cur&&PROD(cur))renderEditor();}
 
 // ---------- product list ----------
 function renderProds(){
@@ -381,7 +385,7 @@ function resultHTML(p,r){
    +row(L('Tubo kada batch','Profit per batch'),peso(r.profit*r.packs))
    +(isFinite(r.units)?row(L('Sa ','At ')+fq(r.bpm)+L(' batch kada buwan',' batches a month'),fq(r.units)+' '+esc(unit)+' · '+L('benta ','sales ')+peso(r.salesM,0)+' · '+L('tubo ','profit ')+'<span class="'+(r.profitM<0?'neg':'pos')+'">'+peso(r.profitM,0)+'</span>'):'')
    +(r.ohShare>0?row(L('Break-even kada buwan','Break-even a month'),isFinite(r.be)?fq(Math.ceil(r.be))+' '+esc(unit):L('hindi maaabot','never')):'')
-   +'</div></div>';
+   +'</div><div class="btns"><button type="button" class="ghost" data-act="gobe">⚖️ '+L('Break-even ng buong negosyo ›','Break-even for the whole business ›')+'</button></div></div>';
   h+='<div class="rcard"><p class="lbl">'+L('Presyo sa iba\'t ibang bentahan','Prices for each sales channel')+'</p><div class="lines2">'
    +row(L('Diretso sa customer','Direct to customer'),peso(r.price)+' · '+L('tubo ','profit ')+'<span class="'+(r.profit<0?'neg':'pos')+'">'+peso(r.profit)+'</span>')
    +(r.disc?row(L('Reseller (−','Reseller (−')+pct(r.disc)+')',peso(r.rprice)+' · '+L('tubo ','profit ')+'<span class="'+(r.rprofit<0?'neg':'pos')+'">'+peso(r.rprofit)+'</span>'):'')
@@ -432,8 +436,9 @@ ed.addEventListener('click',async e=>{
   else if(a==='usesugg'){const r=compute(p);if(isFinite(r.sugg)){p.price=String(r.sugg);p.costAt=String(Math.round(r.cpu*10000)/10000);p.sn=today();save();renderEditor();toast(L('Itinakda ang presyo: ','Price set: ')+peso(r.sugg))}}
   else if(a==='setprice'){const r=compute(p);if(isFinite(r.cpu)){p.costAt=String(Math.round(r.cpu*10000)/10000);p.sn=today();save();update();toast(L('Na-save ang batayang gastos.','Baseline cost saved.'))}}
   else if(a==='dup'){const c=JSON.parse(JSON.stringify(p));c.id=uid('p');c.name=(p.name||'')+' ('+L('kopya','copy')+')';S.prods.push(c);save();cur=c.id;renderEditor();try{history.replaceState({ed:c.id},'')}catch(x){}toast(L('Nakopya.','Duplicated.'))}
-  else if(a==='del'){if(await ask(L('Burahin ang "','Delete "')+(p.name||L('Walang pangalan','Untitled'))+'"?',L('Burahin','Delete'))){S.prods=S.prods.filter(x=>x.id!==p.id);saveNow();closeEditor();toast(L('Nabura.','Deleted.'))}}
+  else if(a==='del'){if(await ask(L('Burahin ang "','Delete "')+(p.name||L('Walang pangalan','Untitled'))+'"?',L('Burahin','Delete'))){S.prods=S.prods.filter(x=>x.id!==p.id);delete S.be.units[p.id];saveNow();closeEditor();toast(L('Nabura.','Deleted.'))}}
   else if(a==='print')printSheet(p);
+  else if(a==='gobe'){showTab($('tab-b'));$('tab-b').focus();window.scrollTo(0,$('pb').getBoundingClientRect().top+window.scrollY-80)}
 });
 
 // ---------- product list events ----------
@@ -526,6 +531,97 @@ $('xtinda').addEventListener('click',()=>{
 });
 $('wipe').addEventListener('click',async()=>{if(await ask(L('Burahin ang LAHAT ng produkto, sangkap at gastos sa phone na ito? Mag-backup muna kung kailangan.','Delete ALL products, ingredients and costs on this phone? Make a backup first if needed.'),L('Burahin lahat','Delete all'))){S=blank();saveNow();if(cur)closeEditor(true);renderAll();toast(L('Nabura lahat.','Everything deleted.'))}});
 
+// ================= break-even =================
+// Contribution per sale = price after deductions − variable cost (ingredients, packaging, cooking, labor, other).
+// Monthly costs are covered by the planned sales mix: break-even = plan × (monthly costs ÷ planned contribution).
+function bizBE(){
+  const be=S.be,F=monthlyOH(),rows=[],bad=[],skip=[];let tcm=0,sales=0;
+  S.prods.forEach(p=>{const r=compute(p);if(!r.ok||r.errs.length||!isFinite(r.cm)||!isFinite(r.price)){skip.push(p.name||'—');return}
+    const v=be.units[p.id];const u=v!=null&&v!==''&&isFinite(num(v))?Math.max(0,num(v)):(isFinite(r.units)?r.units:0);
+    if(r.cm<=0)bad.push(p.name||'—');tcm+=u*r.cm;sales+=u*r.price;rows.push({p,r,u})});
+  const T=Math.max(0,num(be.target)||0),D=pos(num(be.days))?num(be.days):26;
+  const k=F<=0?0:tcm>0?F/tcm:Infinity,kt=tcm>0?(F+T)/tcm:(F+T>0?Infinity:0);
+  return{F,rows,tcm,sales,bad,skip,T,D,k,kt,profit:tcm-F};
+}
+const up1=x=>isFinite(x)?Math.ceil(x*10-1e-9)/10:NaN;
+function renderBE(){
+  const box=$('bebiz');if(!box)return;
+  ['days','target'].forEach(k=>{const e=$('be-'+k);if(e&&document.activeElement!==e)e.value=S.be[k]||''});
+  const b=bizBE();
+  if(!b.rows.length){box.innerHTML='<p class="hint">'+L('Wala pang kumpletong produkto. Gumawa muna sa tab na Produkto, o gamitin ang Mabilisang kuwenta sa ibaba.','No complete products yet. Make one in the Products tab, or use the Quick calculator below.')+'</p>'+(b.skip.length?'<p class="hint">'+L('Kulang pa ang detalye: ','Still incomplete: ')+esc(b.skip.join(', '))+'</p>':'');renderQ();return}
+  box.innerHTML='<div id="besum"></div><div class="tw" tabindex="0" role="region" aria-label="Break-even"><table class="t"><thead><tr><th>'+L('Produkto','Product')+'</th><th>'+L('Plano kada buwan','Planned a month')+'</th><th class="n">'+L('Natitira kada benta','Left per sale')+'</th><th class="n">'+L('Break-even kada buwan','Break-even a month')+'</th><th class="n">'+L('Kada araw','A day')+'</th><th class="n" data-bet>'+L('Para sa target','For the target')+'</th></tr></thead><tbody>'
+   +b.rows.map(x=>{const r=x.r,v=S.be.units[x.p.id];return '<tr><td>'+esc(x.p.name||'—')+' <small class="hint">/ '+esc(r.perPack>1?L('pack','pack'):L('piraso','piece'))+'</small></td><td><input type="text" inputmode="decimal" autocomplete="off" data-beu="'+esc(x.p.id)+'" value="'+esc(v==null?'':v)+'" placeholder="'+esc(isFinite(r.units)?fq(r.units):'0')+'" aria-label="'+esc(L('Plano kada buwan: ','Planned a month: ')+(x.p.name||''))+'"></td><td class="n" data-bc="'+esc(x.p.id)+'"></td><td class="n" data-bb="'+esc(x.p.id)+'"></td><td class="n" data-bd="'+esc(x.p.id)+'"></td><td class="n" data-bt="'+esc(x.p.id)+'"></td></tr>'}).join('')
+   +'</tbody></table></div><div id="benotes"></div>';
+  beRefresh();renderQ();
+}
+function beRefresh(){
+  const b=bizBE(),sum=$('besum');if(!sum)return;
+  const fin=isFinite(b.k),showT=b.T>0;
+  b.rows.forEach(x=>{const id=x.p.id,q=s=>document.querySelector('['+s+'="'+CSS.escape(id)+'"]');
+    const be=x.u*b.k,bt=x.u*b.kt;
+    q('data-bc').innerHTML='<span class="'+(x.r.cm<=0?'neg':'')+'">'+peso(x.r.cm)+'</span>';
+    q('data-bb').textContent=fin?fq(Math.ceil(be-1e-9)):'—';
+    q('data-bd').textContent=fin?fq(up1(be/b.D)):'—';
+    q('data-bt').textContent=showT&&isFinite(b.kt)?fq(Math.ceil(bt-1e-9)):'—';q('data-bt').hidden=!showT});
+  const th=document.querySelector('[data-bet]');if(th)th.hidden=!showT;
+  let h='';const anyPlan=b.rows.some(x=>x.u>0);
+  if(b.F<=0)h+='<div class="verdict info"><p>'+L('Wala pang buwanang gastos, kaya 0 ang break-even: may tubo ka sa bawat benta na mas mataas sa variable na gastos. Ilagay ang renta, internet, permit at gamit sa Buwanang gastos para maging tama ito.','No monthly costs yet, so break-even is 0: every sale above variable cost makes a profit. Enter rent, internet, permits and equipment in Monthly costs to make this accurate.')+'</p></div>';
+  else if(!anyPlan)h+='<p class="hint">'+L('Ilagay ang plano kada buwan ng kahit isang produkto, o ang "Ilang batch kada buwan" sa produkto.','Enter a monthly plan for at least one product, or "Batches a month" on the product.')+'</p>';
+  else if(!fin)h+='<div class="verdict bad"><p>'+L('Hindi mababawi ang buwanang gastos ('+peso(b.F)+') sa mga presyong ito: walang natitira sa benta pagkatapos ng variable na gastos.','Monthly costs ('+peso(b.F)+') can never be covered at these prices: nothing is left from sales after variable costs.')+'</p></div>';
+  if(b.F>0&&anyPlan&&fin){
+    const beS=b.sales*b.k;
+    h+='<div class="rcard"><p class="lbl">'+L('Benta kada buwan para hindi malugi','Sales a month to break even')+'</p><p class="be-big">'+peso(beS,0)+'</p><p class="sub1">'+L('Mga ','About ')+peso(beS/b.D,0)+L(' kada araw sa ',' a day over ')+fq(b.D)+L(' araw',' days')+' · '+L('buwanang gastos ','monthly costs ')+peso(b.F)+'</p><div class="lines2">'
+     +row(L('Sa plano mo: benta','At your plan: sales'),peso(b.sales,0))
+     +row(L('Sa plano mo: tubo','At your plan: profit'),'<span class="'+(b.profit<0?'neg':'pos')+'">'+peso(b.profit,0)+'</span>')
+     +row(b.k<=1?L('Puwedeng bumaba ang benta bago malugi','Sales can drop before a loss'):L('Kulang ang plano para hindi malugi','Your plan is short of break-even'),b.k<=1?pct(1-b.k):'+'+pct(b.k-1)+L(' pang benta',' more sales'))
+     +(b.T>0&&isFinite(b.kt)?row(L('Benta para sa ₱','Sales for ₱')+fq(b.T)+L(' na tubo',' profit'),peso(b.sales*b.kt,0)+L(' kada buwan',' a month')+' · '+peso(b.sales*b.kt/b.D,0)+L(' kada araw',' a day')):'')
+     +'</div></div>';}
+  sum.innerHTML=h;
+  let n='<p class="hint">'+L('Natitira kada benta = presyo (bawas ang fee o buwis) − variable na gastos (sangkap, packaging, gas, labor). Ito ang pambayad sa buwanang gastos at nagiging tubo. Ang break-even ng bawat produkto ay sumusunod sa halo ng plano mo.','Left per sale = price (less fees or tax) − variable cost (ingredients, packaging, gas, labor). It pays the monthly costs and then becomes profit. Each product\'s break-even follows your planned mix.')+'</p>';
+  if(b.bad.length)n+='<div class="verdict bad"><p>'+L('Lugi ang bawat benta ng: ','Every sale loses money for: ')+esc(b.bad.join(', '))+L('. Itaas ang presyo o bawasan ang gastos nito.','. Raise its price or lower its cost.')+'</p></div>';
+  if(b.skip.length)n+='<p class="hint">'+L('Hindi kasama dahil kulang ang detalye: ','Left out because details are missing: ')+esc(b.skip.join(', '))+'</p>';
+  $('benotes').innerHTML=n;
+}
+// quick calculator, works without any saved data
+const QK=['fixed','price','vc','fee','days','target','exp','cap'];
+function quick(q){
+  const F=Math.max(0,num(q.fixed)||0),P=num(q.price),V=num(q.vc),fee=pctIn(q.fee,0)/100,D=pos(num(q.days))?num(q.days):26,T=Math.max(0,num(q.target)||0),E=num(q.exp),C=Math.max(0,num(q.cap)||0);
+  const o={F,P,V,fee,D,T,E,C};if(!pos(P)||!(V>=0))return o;
+  o.cm=P*(1-fee)-V;if(o.cm<=0)return o;
+  o.be=F>0?Math.ceil(F/o.cm-1e-9):0;o.beSales=o.be*P;
+  if(T>0)o.tu=Math.ceil((F+T)/o.cm-1e-9);
+  if(pos(E)){o.profit=E*o.cm-F;if(C>0)o.payback=o.profit>0?C/o.profit:Infinity}
+  return o;
+}
+function renderQ(){
+  const sel=$('q-from');if(!sel)return;
+  const ok=S.prods.filter(p=>{const r=compute(p);return r.ok&&!r.errs.length});
+  sel.innerHTML=opt('',L('— Pumili —','— Choose —'),true)+ok.map(p=>opt(p.id,p.name||'—',false)).join('');$('q-fromw').hidden=!ok.length;
+  QK.forEach(k=>{const e=$('q-'+k);if(document.activeElement!==e)e.value=S.be.q[k]||''});
+  qOut();
+}
+function qOut(){
+  const o=quick(S.be.q),box=$('qres');
+  if(!pos(o.P)||!(o.V>=0)){box.innerHTML='<p class="hint">'+L('Ilagay ang presyo at ang variable na gastos kada piraso o pack.','Enter the price and the variable cost per piece or pack.')+'</p>';return}
+  if(!(o.cm>0)){box.innerHTML='<div class="verdict bad"><p>'+L('Lugi ang bawat benta: ','Every sale loses money: ')+peso(o.P*(1-o.fee))+L(' ang natitira sa presyo pero ',' is left from the price but the variable cost is ')+peso(o.V)+L(' ang variable na gastos. Hindi ito mababawi kahit gaano karami ang benta.','. More sales will not fix it.')+'</p></div>';return}
+  let h='<div class="rcard"><p class="lbl">'+L('Break-even kada buwan','Break-even a month')+'</p><p class="be-big">'+fq(o.be)+' '+L('piraso o pack','pieces or packs')+'</p><p class="sub1">'+L('Benta na ','Sales of ')+peso(o.beSales,0)+' · '+L('mga ','about ')+fq(up1(o.be/o.D))+L(' kada araw sa ',' a day over ')+fq(o.D)+L(' araw',' days')+'</p><div class="lines2">'
+   +row(L('Natitira kada benta','Left per sale'),peso(o.cm))
+   +(o.tu?row(L('Para sa ₱','For ₱')+fq(o.T)+L(' na tubo',' profit'),fq(o.tu)+L(' kada buwan',' a month')+' · '+fq(up1(o.tu/o.D))+L(' kada araw',' a day')):'')
+   +(isFinite(o.profit)?row(L('Tubo sa ','Profit at ')+fq(o.E)+L(' na benta',' sold'),'<span class="'+(o.profit<0?'neg':'pos')+'">'+peso(o.profit,0)+'</span>'):'')
+   +(o.payback!=null?row(L('Mababawi ang puhunan sa simula','Start-up capital paid back in'),isFinite(o.payback)?fq(up1(o.payback))+L(' buwan',' months'):L('hindi, lugi pa','never, still a loss')):'')
+   +'</div></div>';
+  box.innerHTML=h;
+}
+$('pb').addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.beu){S.be.units[t.dataset.beu]=t.value.slice(0,20);save();beRefresh();return}
+  if(t.id==='be-days'||t.id==='be-target'){S.be[t.id.slice(3)]=t.value.slice(0,20);save();beRefresh();return}
+  if(t.id&&t.id.startsWith('q-')&&t.id!=='q-from'){S.be.q[t.id.slice(2)]=t.value.slice(0,20);save();qOut()}
+});
+$('q-from').addEventListener('change',e=>{const p=PROD(e.target.value);if(!p)return;const r=compute(p),q=S.be.q;
+  q.price=String(Math.round(r.price*100)/100);q.vc=String(Math.round(r.vpu*100)/100);q.fee=String(Math.round(r.fee*1000)/10);
+  const F=monthlyOH();if(F>0)q.fixed=String(Math.round(F*100)/100);if(isFinite(r.units))q.exp=String(Math.round(r.units*100)/100);
+  save();e.target.value='';QK.forEach(k=>{$('q-'+k).value=q[k]||''});qOut()});
+
 // ================= costing sheet (print) =================
 function printSheet(p){
   const r=compute(p);if(!r.ok){toast(L('Kumpletuhin muna ang produkto.','Complete the product first.'));return}
@@ -564,7 +660,7 @@ function loadSample(){
 }
 
 // test hook: pure costing functions, read-only
-window.PUHUNAN={amt,convert,lineCost,roundUp,compute:p=>compute(p),state:()=>S};
+window.PUHUNAN={amt,convert,lineCost,roundUp,compute:p=>compute(p),state:()=>S,bizBE:()=>bizBE(),quick:q=>quick(q)};
 
 applyLang();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

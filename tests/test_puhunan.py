@@ -163,11 +163,56 @@ async def t_layout(ctx):
         res = await pg.evaluate("axe.run(document,{runOnly:['wcag2a','wcag2aa']}).then(r=>r.violations.map(v=>v.id+': '+v.nodes.length))")
         check(not res, 'axe WCAG A/AA: %s' % res)
 
+async def t_breakeven(ctx):
+    pg = await fresh(ctx)
+    await pg.click('#sample'); await pg.wait_for_timeout(300)
+    # link from the product result opens the tab
+    await pg.click('[data-act=gobe]')
+    check(await pg.is_visible('#pb'), 'break-even link opens the tab')
+    b = await pg.evaluate("()=>{const b=PUHUNAN.bizBE();return [b.F,b.tcm,b.sales,b.k,b.profit,b.rows[0].u]}")
+    F, tcm, sales, k, profit, u = b
+    check(abs(F - 466.6667) < 0.001 and u == 92, 'business plan defaults to batches x packs %s' % b)
+    check(abs(k - 0.119328) < 1e-5 and abs(profit - 3444.12) < 0.01, 'business break-even factor and profit')
+    txt = await pg.inner_text('#bebiz')
+    check('₱1,087' in txt and '₱42' in txt, 'break-even sales a month shown')
+    check(await pg.inner_text('[data-bb]') == '11' and await pg.inner_text('[data-bd]') == '0.5', 'product break-even units and per day')
+    check('88.1%' in txt, 'safety margin shown')
+    # change the plan: fewer sales than break-even
+    await pg.fill('[data-beu]', '5')
+    txt = await pg.inner_text('#besum')
+    check('Kulang ang plano' in txt, 'plan below break-even is flagged')
+    await pg.fill('#be-target', '10000')
+    check(await pg.is_visible('[data-bt]'), 'target column appears')
+    # quick calculator
+    for k2, v in [('fixed', '2500'), ('price', '99'), ('vc', '56.49'), ('days', '26'), ('target', '10000'), ('exp', '150'), ('cap', '6000')]:
+        await pg.fill('#q-' + k2, v)
+    q = await pg.inner_text('#qres')
+    check('59 piraso' in q and '₱5,841' in q and '2.3' in q, 'quick break-even 59, ₱5,841, 2.3 a day: %s' % q[:80])
+    check('295' in q and '₱3,877' in q and '1.6 buwan' in q, 'quick target, profit and payback')
+    await pg.fill('#q-vc', '120')
+    check('Lugi ang bawat benta' in await pg.inner_text('#qres'), 'loss per sale is flagged')
+    # fill from product
+    await pg.select_option('#q-from', index=1)
+    check(await pg.input_value('#q-price') == '99' and await pg.input_value('#q-vc') == '56.49', 'fill from product')
+    # saved
+    await pg.wait_for_timeout(400); await pg.reload(); await pg.click('#tab-b')
+    check(await pg.input_value('[data-beu]') == '5' and await pg.input_value('#q-cap') == '6000', 'break-even inputs persist')
+    await pg.set_viewport_size({'width': 320, 'height': 700})
+    w = await pg.evaluate("document.documentElement.scrollWidth")
+    check(w <= 320, 'no sideways scroll at 320px on break-even (%s)' % w)
+    if AXE:
+        axe_src = open(AXE).read()
+        await pg.route('**/__axe.js', lambda r: r.fulfill(body=axe_src, content_type='application/javascript'))
+        await pg.add_script_tag(url=BASE + '/__axe.js')
+        res = await pg.evaluate("axe.run(document,{runOnly:['wcag2a','wcag2aa']}).then(r=>r.violations.map(v=>v.id+': '+v.nodes.length))")
+        check(not res, 'axe on break-even: %s' % res)
+    check(not pg.errs, 'no page errors %s' % pg.errs)
+
 async def main():
     async with async_playwright() as p:
         exe = '/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None
         b = await p.chromium.launch(executable_path=exe) if exe else await p.chromium.launch()
-        for name, fn in [('units', t_units), ('sample', t_sample), ('flow', t_flow), ('hostile', t_hostile), ('backup', t_backup), ('layout', t_layout)]:
+        for name, fn in [('units', t_units), ('sample', t_sample), ('flow', t_flow), ('hostile', t_hostile), ('backup', t_backup), ('layout', t_layout), ('breakeven', t_breakeven)]:
             if ONLY and ONLY not in name:
                 continue
             print('-', name)
