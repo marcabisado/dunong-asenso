@@ -1233,3 +1233,136 @@ G11_EN = dict(slug=E11, title=T[E11], small="Guide · Savings",
 for g, h in ((G8_TL, "#13th-month"), (G9_TL, ""), (G10_TL, "#kontribusyon"), (G11_TL, "#mp2")): g["body"] = g["body"].replace("{{CTA}}", SAH_TL(h))
 for g, h in ((G8_EN, "#13th-month"), (G9_EN, ""), (G10_EN, "#contributions"), (G11_EN, "#mp2")): g["body"] = g["body"].replace("{{CTA}}", SAH_EN(h))
 GUIDES += [(G8_TL, G8_EN), (G9_TL, G9_EN), (G10_TL, G10_EN), (G11_TL, G11_EN)]
+# ---------------- Cheapest loan guide (pairs with Hiram's Ihambing tab) ----------------
+S8, E8 = "saan-pinakamura-mangutang", "cheapest-way-to-borrow-money-philippines"
+T.update({S8: "Saan pinakamura mangutang? SSS, Pag-IBIG, coop, credit card o online loan",
+          E8: "Where is it cheapest to borrow? SSS, Pag-IBIG, coops, credit cards or online loans"})
+REF.update(
+  sss_elp=R("SSS: Emergency Loan Program (Circular No. 2026-003)", "https://www.sss.gov.ph/sss-emergency-loan-program/"),
+  ps_elp=R("Philstar (Set. 2026): SSS disburses P170 billion in loans (Emergency Loan Program hanggang Abr. 30, 2027)", "https://www.philstar.com/business/2026/09/22/2557894/sss-disburses-p170-billion-loans"),
+  mb_cc=R("Manila Bulletin (Nob. 2026): BSP keeps 3% monthly credit card interest cap (BSP Circular 1242, s. 2026)", "https://mb.com.ph/2026/11/12/bsp-raises-credit-card-installment-interest-cap-to-15-cash-advance-fee-to-300"),
+  ra9474=R("RA 9474, Lending Company Regulation Act of 2007 (Lawphil)", "https://lawphil.net/statutes/repacts/ra2007/ra_9474_2007.html"),
+  inq_56=R("Inquirer (2016): Alternative to '5-6' lending (20% kada buwan / a month)", "https://business.inquirer.net/221209/alternative-5-6-lending"),
+  cda=R("Cooperative Development Authority: Basic information on cooperatives", "https://cda.gov.ph/wp-content/uploads/2021/01/Brochure-Basic-information-on-cooperatives-2023.pdf"),
+)
+CMP_CTA_TL = '<div class="cta"><p>Ilagay ang halagang kailangan mo at ang alam mo sa SSS, Pag-IBIG o isang alok. Ihahanay ng Hiram kung alin ang pinakamura para sa iyo. Libre at walang sign-up.</p><a class="btn" href="/hiram/#ihambing">Ihambing sa Hiram ›</a></div>'
+CMP_CTA_EN = '<div class="cta"><p>Enter the amount you need and what you know about your SSS, Pag-IBIG or an offer. Hiram ranks which is cheapest for you. Free, no sign-up.</p><a class="btn" href="/hiram/#ihambing">Compare in Hiram ›</a></div>'
+
+G8_TL = dict(slug=S8, date="2026-12-14", title=T[S8], small="Gabay · Utang at loan",
+  desc="Paghahambing ng tunay na interes ng SSS Salary at Calamity Loan, Pag-IBIG MPL at Calamity Loan, coop, credit card, online lending app at 5-6, at paano piliin ang pinakamura para sa iyo.",
+  intro="Kapag kailangan ng pera, ang unang alok ay hindi laging ang pinakamura. Ang pagkakaiba ng SSS loan at ng 5-6 ay puwedeng libo-libong piso. Ito ang pagkakasunod mula pinakamura hanggang pinakamahal, at paano mo malalaman kung alin ang bagay sa iyo.",
+  toc=[("hanay", "Mula pinakamura hanggang pinakamahal"), ("gobyerno", "Loan sa SSS at Pag-IBIG"), ("coop", "Coop, bangko at credit card"), ("app", "Online lending app at 5-6"), ("pili", "Paano pumili")],
+  body=f"""
+<h2 id="hanay">Mula pinakamura hanggang pinakamahal</h2>
+<p>Para patas ang paghahambing, tingnan ang <b>tunay na interes kada buwan</b>: ang interes at lahat ng fee, kumpara sa perang talagang natanggap mo. Ito ang tantiyang tunay na interes ng bawat isa:</p>
+<table class="t"><thead><tr><th>Saan</th><th>Tunay na interes kada buwan (tantiya)</th><th>Interes sa bawat ₱10,000 kada buwan</th></tr></thead><tbody>
+<tr><td>Pag-IBIG Calamity Loan</td><td>mga 0.5%</td><td>mga ₱50</td></tr>
+<tr><td>SSS Calamity o Emergency Loan</td><td>mga 0.6% hanggang 0.7%</td><td>mga ₱60 hanggang ₱70</td></tr>
+<tr><td>SSS Salary Loan</td><td>mga 0.75%</td><td>mga ₱75</td></tr>
+<tr><td>Pag-IBIG Multi-Purpose Loan</td><td>mga 1.5%</td><td>mga ₱150</td></tr>
+<tr><td>Coop</td><td>depende sa coop</td><td>tanungin ang coop</td></tr>
+<tr><td>Credit card (utang na hindi nabayaran nang buo)</td><td>hanggang 3%</td><td>hanggang ₱300</td></tr>
+<tr><td>Legit na online lending app (₱10,000 pababa, hanggang 4 na buwan)</td><td>hanggang 12%</td><td>hanggang ₱1,200</td></tr>
+<tr><td>5-6</td><td>mga 20%</td><td>mga ₱2,000</td></tr></tbody></table>
+<p>Kinuwenta ang mga tantiya sa Hiram gamit ang kasalukuyang rate ng bawat loan, kasama ang fee at advance na interes. Ang limit sa credit card at online lending app ay ang pinakamataas na puwedeng singilin; puwedeng mas mababa ang aktwal.</p>
+{{{{CMPCTA}}}}
+<h2 id="gobyerno">Loan sa SSS at Pag-IBIG: halos laging pinakamura</h2>
+<ul>
+<li><b><a href="/guides/{S7}/">Calamity Loan</a>:</b> kung idineklarang may state of calamity sa lugar mo, ito ang pinakamura. 7% kada taon sa SSS at 5.95% kada taon sa Pag-IBIG.</li>
+<li><b>SSS Emergency Loan Program:</b> kapag may state of national calamity o emergency. 7% kada taon, may 6 na buwang palugit bago ang unang hulog, at puwede na kahit 18 na hulog lang. Tingnan sa SSS kung bukas pa ito.</li>
+<li><b><a href="/guides/{S5}/">SSS Salary Loan</a>:</b> 8% kada taon, babayaran sa 24 na buwan. Kailangan ng 36 na posted na hulog. Hanggang ₱20,000 ang one-month loan at ₱40,000 ang two-month loan.</li>
+<li><b><a href="/guides/{S6}/">Pag-IBIG Multi-Purpose Loan</a>:</b> mga 17.5% kada taon. Mas mahal kaysa SSS pero puwedeng mas malaki: hanggang 90% ng ipon mo sa Pag-IBIG. Kailangan ng 12 buwanang hulog.</li>
+</ul>
+<p>Libre ang pag-apply online sa My.SSS at Virtual Pag-IBIG. Kung kulang ang isa, puwedeng pagsamahin ang SSS at Pag-IBIG.</p>
+
+<h2 id="coop">Coop, bangko at credit card</h2>
+<ul>
+<li><b>Coop:</b> para lang sa miyembro, at bawat coop ang nagtatakda ng sariling rate. Itanong kung diminishing balance o flat ang interes, at ilang porsyento ang fee. Siguraduhing rehistrado ito sa Cooperative Development Authority (CDA).</li>
+<li><b>Bangko o digital bank:</b> kadalasang kailangan ng payslip o credit history. Ilagay ang alok sa Hiram para makita ang tunay na interes.</li>
+<li><b>Credit card:</b> hanggang 3% kada buwan ang interes sa hindi nabayarang balanse (36% kada taon), ayon sa limit ng BSP. Hanggang ₱300 ang processing fee sa cash advance.</li>
+</ul>
+
+<h2 id="app">Online lending app at 5-6: pinakamahal</h2>
+<ul>
+<li><b>Online lending app:</b> para sa loan na ₱10,000 pababa at hanggang 4 na buwan, hanggang 6% kada buwan ang interes at 12% kada buwan kasama ang fees (SEC MC 14, s. 2025). Kahit pasok sa limit, mahal pa rin ito. Basahin ang <a href="/guides/{S2}/">gabay sa tunay na interes</a> at <a href="/guides/{S1}/">paano malaman kung legit ang app</a>.</li>
+<li><b>5-6:</b> ₱6 ang babayaran sa bawat ₱5, o mga 20% sa loob ng isang buwan o mas maikli pa. Bawal magpautang bilang negosyo nang walang lisensya mula sa SEC (RA 9474).</li>
+</ul>
+<div class="warn"><p>Kung may utang ka na sa app na hindi mo mabayaran, huwag umutang sa ibang app para ipambayad dito. Basahin ang <a href="/guides/{S4}/">plano para makaalis sa utang</a>.</p></div>
+
+<h2 id="pili">Paano pumili</h2>
+<ol>
+<li><b>Alamin kung magkano talaga ang kailangan.</b> Mas maliit na utang, mas maliit na interes.</li>
+<li><b>Tingnan muna ang SSS at Pag-IBIG.</b> Nasa My.SSS ang salary credit at bilang ng hulog mo; nasa Virtual Pag-IBIG ang ipon mo.</li>
+<li><b>Ihambing sa tunay na interes, hindi sa "mababang hulog".</b> Mas mahabang hulugan, mas malaki ang kabuuang interes kahit mababa ang rate.</li>
+<li><b>Kaya mo ba ang hulog?</b> Ilagay ito sa budget bago umutang. Ang late na bayad ay may multa.</li>
+<li><b>Kung kailangan ng pera agad,</b> tandaan na ilang araw bago ma-release ang SSS at Pag-IBIG loan. Mag-apply nang maaga.</li>
+</ol>
+""",
+  faq=[("Alin ang pinakamurang loan sa Pilipinas?", "Para sa karaniwang miyembro, ang Calamity Loan ng Pag-IBIG (5.95% kada taon) at SSS (7% kada taon) kapag may state of calamity. Kung wala, ang SSS Salary Loan (8% kada taon) ang kadalasang pinakamura, sunod ang Pag-IBIG Multi-Purpose Loan."),
+       ("Mas mura ba ang SSS kaysa Pag-IBIG?", "Oo, sa salary loan: 8% kada taon ang SSS at mga 17.5% kada taon ang Pag-IBIG MPL. Pero mas malaki minsan ang mahihiram sa Pag-IBIG dahil hanggang 90% ng ipon mo ito."),
+       ("Magkano ang pinakamataas na interes ng online lending app?", "Para sa unsecured na loan na ₱10,000 pababa at hanggang 4 na buwan: 6% kada buwan na interes at 12% kada buwan kasama ang fees, mula Abril 1, 2026."),
+       ("Legal ba ang 5-6?", "Bawal ang magpautang bilang negosyo nang walang lisensya mula sa SEC sa ilalim ng RA 9474. Mga 20% kada buwan ang singil ng 5-6, kaya isa ito sa pinakamahal na utang.")],
+  related=[("/hiram/#ihambing", "Hiram: ihambing kung saan pinakamura mangutang"), (f"/guides/{S5}/", T[S5]), (f"/guides/{S6}/", T[S6]), (f"/guides/{S7}/", T[S7]), (f"/guides/{S2}/", T[S2])],
+  refs=refs("sss_sl", "sss_cal", "sss_elp", "ps_elp", "gma_pi", "malaya_pi_cal", "ms_cap", "ndv_mc14", "mb_cc", "cda", "ra9474", "inq_56"))
+
+G8_EN = dict(slug=E8, date="2026-12-14", title=T[E8], small="Guide · Loans and debt",
+  desc="A comparison of the true interest of the SSS Salary and Calamity Loans, Pag-IBIG MPL and Calamity Loan, coops, credit cards, online lending apps and 5-6, and how to pick the cheapest for you.",
+  intro="When you need money, the first offer is not always the cheapest. The gap between an SSS loan and 5-6 can be thousands of pesos. Here they are from cheapest to most expensive, and how to tell which one fits you.",
+  toc=[("ranking", "From cheapest to most expensive"), ("government", "SSS and Pag-IBIG loans"), ("coop", "Coops, banks and credit cards"), ("app", "Online lending apps and 5-6"), ("choose", "How to choose")],
+  body=f"""
+<h2 id="ranking">From cheapest to most expensive</h2>
+<p>To compare fairly, look at the <b>true monthly interest rate</b>: interest plus every fee, compared with the cash you actually received. Here is the estimated true rate of each:</p>
+<table class="t"><thead><tr><th>Where</th><th>True interest per month (estimate)</th><th>Interest per ₱10,000 per month</th></tr></thead><tbody>
+<tr><td>Pag-IBIG Calamity Loan</td><td>about 0.5%</td><td>about ₱50</td></tr>
+<tr><td>SSS Calamity or Emergency Loan</td><td>about 0.6% to 0.7%</td><td>about ₱60 to ₱70</td></tr>
+<tr><td>SSS Salary Loan</td><td>about 0.75%</td><td>about ₱75</td></tr>
+<tr><td>Pag-IBIG Multi-Purpose Loan</td><td>about 1.5%</td><td>about ₱150</td></tr>
+<tr><td>Cooperative</td><td>depends on the coop</td><td>ask the coop</td></tr>
+<tr><td>Credit card (balance not paid in full)</td><td>up to 3%</td><td>up to ₱300</td></tr>
+<tr><td>Legit online lending app (₱10,000 or less, up to 4 months)</td><td>up to 12%</td><td>up to ₱1,200</td></tr>
+<tr><td>5-6</td><td>about 20%</td><td>about ₱2,000</td></tr></tbody></table>
+<p>The estimates were worked out in Hiram from each loan's current rate, including fees and advance interest. The credit card and online lending app figures are the legal maximums; the actual rate may be lower.</p>
+{{{{CMPCTA}}}}
+<h2 id="government">SSS and Pag-IBIG loans: almost always the cheapest</h2>
+<ul>
+<li><b><a href="/guides/en/{E7}/">Calamity Loans</a>:</b> if a state of calamity has been declared in your area, these are the cheapest. 7% a year at SSS and 5.95% a year at Pag-IBIG.</li>
+<li><b>SSS Emergency Loan Program:</b> during a declared state of national calamity or emergency. 7% a year, a 6-month break before the first payment, and open with as few as 18 contributions. Check with SSS whether it is still open.</li>
+<li><b><a href="/guides/en/{E5}/">SSS Salary Loan</a>:</b> 8% a year, paid over 24 months. Needs 36 posted contributions. A one-month loan is up to ₱20,000 and a two-month loan up to ₱40,000.</li>
+<li><b><a href="/guides/en/{E6}/">Pag-IBIG Multi-Purpose Loan</a>:</b> about 17.5% a year. Dearer than SSS but it can be bigger: up to 90% of your Pag-IBIG savings. Needs 12 monthly savings.</li>
+</ul>
+<p>Applying online through My.SSS and Virtual Pag-IBIG is free. If one is not enough, you can combine SSS and Pag-IBIG.</p>
+
+<h2 id="coop">Coops, banks and credit cards</h2>
+<ul>
+<li><b>Cooperative:</b> for members only, and each coop sets its own rate. Ask whether interest is on the diminishing balance or flat, and what the fees are. Make sure it is registered with the Cooperative Development Authority (CDA).</li>
+<li><b>Bank or digital bank:</b> usually needs a payslip or credit history. Put the offer into Hiram to see its true rate.</li>
+<li><b>Credit card:</b> interest on an unpaid balance is capped at 3% a month (36% a year) by the BSP. A cash advance processing fee is capped at ₱300.</li>
+</ul>
+
+<h2 id="app">Online lending apps and 5-6: the most expensive</h2>
+<ul>
+<li><b>Online lending apps:</b> for loans of ₱10,000 or less up to 4 months, interest is capped at 6% a month and 12% a month with fees (SEC MC 14, s. 2025). Even within the limit, it is expensive. Read the <a href="/guides/en/{E2}/">guide to the true cost</a> and <a href="/guides/en/{E1}/">how to check if an app is legit</a>.</li>
+<li><b>5-6:</b> you pay back ₱6 for every ₱5, about 20% over a month or less. Lending as a business without an SEC license is illegal (RA 9474).</li>
+</ul>
+<div class="warn"><p>If you already owe an app and cannot pay, do not borrow from another app to pay it. Read the <a href="/guides/en/{E4}/">plan to get out of debt</a>.</p></div>
+
+<h2 id="choose">How to choose</h2>
+<ol>
+<li><b>Work out how much you really need.</b> A smaller loan means less interest.</li>
+<li><b>Check SSS and Pag-IBIG first.</b> My.SSS shows your salary credit and contributions; Virtual Pag-IBIG shows your savings.</li>
+<li><b>Compare the true rate, not the "low monthly payment".</b> A longer loan adds up to more interest even at a low rate.</li>
+<li><b>Can you afford the payment?</b> Fit it into your budget before you borrow. Late payments carry penalties.</li>
+<li><b>If you need the money fast,</b> remember SSS and Pag-IBIG loans take some days to release. Apply early.</li>
+</ol>
+""",
+  faq=[("What is the cheapest loan in the Philippines?", "For most members, the Pag-IBIG (5.95% a year) and SSS (7% a year) Calamity Loans when a state of calamity is declared. Otherwise the SSS Salary Loan (8% a year) is usually the cheapest, then the Pag-IBIG Multi-Purpose Loan."),
+       ("Is SSS cheaper than Pag-IBIG?", "Yes, for salary loans: SSS charges 8% a year and the Pag-IBIG MPL about 17.5% a year. But Pag-IBIG can lend more, up to 90% of your savings."),
+       ("What is the most an online lending app may charge?", "For unsecured loans of ₱10,000 or less up to 4 months: 6% a month interest and 12% a month with fees, from April 1, 2026."),
+       ("Is 5-6 legal?", "Lending as a business without an SEC license is illegal under RA 9474. 5-6 charges about 20% a month, making it one of the most expensive kinds of debt.")],
+  related=[("/hiram/#ihambing", "Hiram: compare where it is cheapest to borrow"), (f"/guides/en/{E5}/", T[E5]), (f"/guides/en/{E6}/", T[E6]), (f"/guides/en/{E7}/", T[E7]), (f"/guides/en/{E2}/", T[E2])],
+  refs=G8_TL["refs"])
+G8_TL["body"] = G8_TL["body"].replace("{{CMPCTA}}", CMP_CTA_TL)
+G8_EN["body"] = G8_EN["body"].replace("{{CMPCTA}}", CMP_CTA_EN)
+for g in (G2_TL, G4_TL, G5_TL, G6_TL, G7_TL): g["related"] = g["related"] + [(f"/guides/{S8}/", T[S8])]
+for g in (G2_EN, G4_EN, G5_EN, G6_EN, G7_EN): g["related"] = g["related"] + [(f"/guides/en/{E8}/", T[E8])]
+GUIDES += [(G8_TL, G8_EN)]

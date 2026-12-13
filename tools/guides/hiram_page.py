@@ -9,6 +9,8 @@ FAQ = [
      "What is the legal limit on online loan interest?", "From April 1, 2026, for unsecured loans of ₱10,000 or less up to 4 months from a lending or financing company: 6% a month interest, 12% a month with fees, 5% a month late penalty, and total charges no more than 100% of the amount borrowed (SEC MC 14, s. 2025)."),
     ("Gumagana ba ito para sa SSS at Pag-IBIG loan?", "Oo, pati ang Calamity Loan ng SSS at Pag-IBIG. Sa tab na SSS at Pag-IBIG, ilagay ang salary credit mo sa SSS o ang ipon mo sa Pag-IBIG. Kinukuwenta nito ang puwedeng hiramin, ang fees, ang hulog kada buwan at ang tunay na interes. Para sa bangko at coop, gamitin ang Hulugan sa bangko, coop o iba pa.",
      "Does it work for SSS and Pag-IBIG loans?", "Yes, including the SSS and Pag-IBIG Calamity Loans. In the SSS and Pag-IBIG tab, enter your SSS salary credit or your Pag-IBIG savings. It works out how much you can borrow, the fees, the monthly payment and the true interest. For banks and coops, use Bank, coop or other installment loan."),
+    ("Saan pinakamura mangutang?", "Kadalasan sa SSS at Pag-IBIG: ang Calamity Loan kapag may state of calamity, sunod ang SSS Salary Loan at ang Pag-IBIG Multi-Purpose Loan. Mas mahal ang credit card, at pinakamahal ang online lending app at 5-6. Sa tab na Ihambing, makikita mo kung alin ang pinakamura para sa iyo.",
+     "Where is it cheapest to borrow?", "Usually SSS and Pag-IBIG: the Calamity Loans when a state of calamity is declared, then the SSS Salary Loan and the Pag-IBIG Multi-Purpose Loan. Credit cards cost more, and online lending apps and 5-6 cost the most. The Compare tab shows which is cheapest for you."),
     ("Naka-save ba o ipinapadala ang mga inilagay ko?", "Walang ipinapadala. Ang listahan sa Plano sa pagbayad ay naka-save lang sa browser ng phone mo para hindi mawala pagbalik mo.",
      "Is what I enter saved or sent anywhere?", "Nothing is sent. The list in the payoff planner is saved only in your phone's browser so it is there when you come back."),
 ]
@@ -20,7 +22,7 @@ CSS = """<style>
 html[data-l=en] [data-ab=tl],html[data-l=tl] [data-ab=en],html:not([data-l]) [data-ab=en]{display:none}
 .tool{max-width:760px;margin:0 auto 40px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,28px)}
 .tabs{display:flex;gap:6px;margin:0 0 18px;flex-wrap:wrap}
-.tabs button{flex:1 1 180px;min-height:48px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;font:600 16px Outfit,system-ui,sans-serif;cursor:pointer;padding:0 14px}
+.tabs button{flex:1 1 150px;min-height:48px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;font:600 16px Outfit,system-ui,sans-serif;cursor:pointer;padding:0 14px}
 .tabs button[aria-selected=true]{background:#1b6b3a;border-color:#1b6b3a;color:#fff}
 [hidden]{display:none!important}
 fieldset{border:0;margin:0;padding:0}
@@ -58,6 +60,11 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .chk{flex-direction:row!important;align-items:center;gap:10px!important;align-self:end;min-height:46px}.chk input{width:20px;height:20px;accent-color:#1b6b3a;flex:0 0 auto}
 details.sched{margin-top:12px;max-width:100%}details.sched:not([open]) .tw{display:none}details.sched summary{cursor:pointer;font-weight:600;color:var(--acd);min-height:44px;display:flex;align-items:center}
 .tw{overflow-x:auto}table.t{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}table.t th,table.t td{border:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}table.t th{background:var(--card)}table.t td:first-child,table.t th:first-child{text-align:left}
+.box{border:1px solid var(--line);border-radius:14px;padding:10px 14px 2px;margin:0 0 12px}.box legend{font-weight:700;padding:0 6px;font-size:15px}
+.opt{border-top:1px solid var(--line);padding:12px 0}.opt:first-of-type{border-top:0}.opt h3{margin:0 0 2px;font-size:18px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.tag{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:#1b6b3a;color:#fff}.opt .rate{margin:0;font-size:17px;font-weight:700;color:var(--acd)}
+.opt .lines{margin-top:6px}.opt .warn{margin:6px 0 0;font-size:15px;color:light-dark(#8c1d18,#ffb4ab)}
+ol.rank{list-style:none;margin:8px 0 0;padding:0}
 ol.order{margin:6px 0 10px}
 @media(max-width:420px){.bar{grid-template-columns:1fr auto}.bar .track{grid-column:1/-1;grid-row:2}}
 </style>"""
@@ -68,7 +75,7 @@ def build(head0, style, dfam, analytics):
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a, _, _ in FAQ]}
     app_ld = {"@context": "https://schema.org", "@type": "WebApplication", "name": "Hiram", "url": "https://asenso.dunong.org/hiram/",
               "applicationCategory": "FinanceApplication", "operatingSystem": "Any (web browser)",
-              "description": "Free loan calculator for Filipinos: the true monthly interest of online loans with fees and the SEC limits, SSS Salary Loan and Pag-IBIG Multi-Purpose Loan payments, bank installment loans, and a payoff plan for several loans.",
+              "description": "Free loan calculator for Filipinos: the true monthly interest of online loans with fees and the SEC limits, SSS Salary Loan and Pag-IBIG Multi-Purpose Loan payments, bank installment loans, a comparison of which loan is cheapest for you, and a payoff plan for several loans.",
               "inLanguage": ["fil", "en"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "PHP"},
               "publisher": {"@type": "Organization", "name": "Dunong", "url": "https://dunong.org"}}
     faq_html = "".join(f'<h3 data-ab="tl">{q}</h3><p data-ab="tl">{a}</p><h3 data-ab="en">{qe}</h3><p data-ab="en">{ae}</p>' for q, a, qe, ae in FAQ)
@@ -93,14 +100,15 @@ def build(head0, style, dfam, analytics):
  <small>🧮 Hiram</small>
  <h1 data-ab="tl">Magkano ba talaga ang utang mo?</h1>
  <h1 data-ab="en">How much does your loan really cost?</h1>
- <p data-ab="tl">Libreng loan calculator para sa online loan, SSS Salary Loan, Pag-IBIG Multi-Purpose Loan, at hulugan sa bangko o coop. Alamin ang tunay na interes, ihambing ang mga alok, at gumawa ng plano para matapos ang utang. Walang sign-up, walang ipinapadala.</p>
- <p data-ab="en">A free loan calculator for online loans, the SSS Salary Loan, the Pag-IBIG Multi-Purpose Loan, and bank or coop installment loans. See the true interest, compare offers, and make a plan to finish your debts. No sign-up, nothing is sent.</p>
+ <p data-ab="tl">Libreng loan calculator para sa online loan, SSS Salary Loan, Pag-IBIG Multi-Purpose Loan, at hulugan sa bangko o coop. Alamin ang tunay na interes, ihambing kung saan pinakamura mangutang, at gumawa ng plano para matapos ang utang. Walang sign-up, walang ipinapadala.</p>
+ <p data-ab="en">A free loan calculator for online loans, the SSS Salary Loan, the Pag-IBIG Multi-Purpose Loan, and bank or coop installment loans. See the true interest, compare where it is cheapest to borrow, and make a plan to finish your debts. No sign-up, nothing is sent.</p>
 </header>
 <main>
 <section class="tool" aria-label="Hiram">
  <div class="tabs" role="tablist">
   <button type="button" role="tab" id="tab-cost" aria-controls="calc" aria-selected="true"><span data-ab="tl">Tunay na gastos</span><span data-ab="en">True cost</span></button>
   <button type="button" role="tab" id="tab-gov" aria-controls="govp" aria-selected="false" tabindex="-1"><span data-ab="tl">SSS at Pag-IBIG</span><span data-ab="en">SSS and Pag-IBIG</span></button>
+  <button type="button" role="tab" id="tab-cmp" aria-controls="cmp" aria-selected="false" tabindex="-1"><span data-ab="tl">Ihambing</span><span data-ab="en">Compare</span></button>
   <button type="button" role="tab" id="tab-plan" aria-controls="planner" aria-selected="false" tabindex="-1"><span data-ab="tl">Plano sa pagbayad</span><span data-ab="en">Payoff plan</span></button>
  </div>
 
@@ -160,6 +168,35 @@ def build(head0, style, dfam, analytics):
   <p class="hint"><span data-ab="tl">Huling sinuri ang mga rate:</span><span data-ab="en">Rates last checked:</span> <span id="ratesChecked"></span></p>
  </div>
 
+ <div id="cmp" role="tabpanel" aria-labelledby="tab-cmp" hidden>
+  <p class="note" style="margin-top:0"><span data-ab="tl">Saan pinakamura mangutang? Ilagay ang alam mo. Ang hindi mo alam, iwanang blangko.</span><span data-ab="en">Where is it cheapest to borrow? Fill in what you know. Leave the rest blank.</span></p>
+  <div class="grid">
+   <label class="f"><span><span data-ab="tl">Halagang kailangan mo</span><span data-ab="en">Amount you need</span></span><input type="text" id="xneed" inputmode="decimal" autocomplete="off" placeholder="₱ 10,000"></label>
+   <label class="f chk"><input type="checkbox" id="xcal"><span><span data-ab="tl">Nasa lugar akong may state of calamity</span><span data-ab="en">I live in an area under a state of calamity</span></span></label>
+  </div>
+  <fieldset class="box"><legend>SSS</legend><div class="grid">
+   <label class="f"><span><span data-ab="tl">Average monthly salary credit</span><span data-ab="en">Average monthly salary credit</span></span><input type="text" id="xmsc" inputmode="decimal" autocomplete="off" placeholder="₱ 15,000"><small data-ab="tl">Kung hindi alam, buwanang sahod</small><small data-ab="en">If unsure, your monthly salary</small></label>
+   <label class="f"><span><span data-ab="tl">Ilang posted na hulog</span><span data-ab="en">Posted contributions</span></span><input type="text" id="xcont" inputmode="numeric" autocomplete="off" placeholder="72"></label>
+   <label class="f chk"><input type="checkbox" id="xcond"><span><span data-ab="tl">Gumamit ng penalty condonation sa nakaraang 5 taon</span><span data-ab="en">Used penalty condonation in the past 5 years</span></span></label>
+  </div></fieldset>
+  <fieldset class="box"><legend>Pag-IBIG</legend><div class="grid">
+   <label class="f"><span><span data-ab="tl">Total Accumulated Value (TAV)</span><span data-ab="en">Total Accumulated Value (TAV)</span></span><input type="text" id="xtav" inputmode="decimal" autocomplete="off" placeholder="₱ 30,000"><small data-ab="tl">Ipon mo, nasa Virtual Pag-IBIG</small><small data-ab="en">Your savings, in Virtual Pag-IBIG</small></label>
+   <label class="f"><span><span data-ab="tl">Ilang buwan ka nang naghuhulog</span><span data-ab="en">Months of savings paid</span></span><input type="text" id="xpmo" inputmode="numeric" autocomplete="off" placeholder="24"></label>
+   <label class="f"><span><span data-ab="tl">Balanse ng ibang short-term loan</span><span data-ab="en">Other short-term loan balance</span></span><input type="text" id="xpbal" inputmode="decimal" autocomplete="off" placeholder="₱ 0"></label>
+   <label class="f"><span><span data-ab="tl">Ilang taon babayaran</span><span data-ab="en">Years to pay</span></span><select id="xpterm"><option value="12" data-tl="1 taon (12 buwan)" data-en="1 year (12 months)">1 taon (12 buwan)</option><option value="24" selected data-tl="2 taon (24 buwan)" data-en="2 years (24 months)">2 taon (24 buwan)</option><option value="36" data-tl="3 taon (36 buwan)" data-en="3 years (36 months)">3 taon (36 buwan)</option></select></label>
+  </div></fieldset>
+  <fieldset class="box"><legend><span data-ab="tl">Alok ng lending app, coop o bangko (opsyonal)</span><span data-ab="en">Offer from a lending app, coop or bank (optional)</span></legend><div class="grid">
+   <label class="f"><span><span data-ab="tl">Pangalan</span><span data-ab="en">Name</span></span><input type="text" id="xname" autocomplete="off" maxlength="40" data-ph-tl="Hal. App A o Coop" data-ph-en="e.g. App A or Coop" placeholder="Hal. App A o Coop"></label>
+   <label class="f"><span><span data-ab="tl">Perang matatanggap mo</span><span data-ab="en">Cash you would receive</span></span><input type="text" id="xrecv" inputmode="decimal" autocomplete="off" placeholder="₱ 9,000"></label>
+   <label class="f"><span><span data-ab="tl">Halaga ng bawat bayad</span><span data-ab="en">Amount of each payment</span></span><input type="text" id="xpay" inputmode="decimal" autocomplete="off" placeholder="₱ 3,000"></label>
+   <label class="f"><span><span data-ab="tl">Paano ang bayaran</span><span data-ab="en">How you pay</span></span><select id="xfreq">
+    <option value="once" data-tl="Isang bagsakan" data-en="One payment">Isang bagsakan</option><option value="day" data-tl="Araw-araw" data-en="Daily">Araw-araw</option><option value="week" data-tl="Lingguhan" data-en="Weekly">Lingguhan</option><option value="biweek" data-tl="Kada 2 linggo" data-en="Every 2 weeks">Kada 2 linggo</option><option value="semi" data-tl="Kinsenas (a-15 at a-30)" data-en="Twice a month (15th and 30th)">Kinsenas (a-15 at a-30)</option><option value="month" selected data-tl="Buwanan" data-en="Monthly">Buwanan</option></select></label>
+   <label class="f" id="w-xn"><span><span data-ab="tl">Ilang bayad</span><span data-ab="en">Number of payments</span></span><input type="text" id="xn" inputmode="numeric" autocomplete="off" value="4"></label>
+   <label class="f" id="w-xdays" hidden><span><span data-ab="tl">Ilang araw bago bayaran</span><span data-ab="en">Days until payment</span></span><input type="text" id="xdays" inputmode="numeric" autocomplete="off" value="30"></label>
+  </div></fieldset>
+  <div id="xres" aria-live="polite"></div>
+ </div>
+
  <div id="planner" role="tabpanel" aria-labelledby="tab-plan" hidden>
   <p class="note" style="margin-top:0"><span data-ab="tl">Ilista ang bawat utang. Nasa phone mo lang ito.</span><span data-ab="en">List each loan. It stays on your phone.</span></p>
   <div id="debts"></div>
@@ -179,6 +216,7 @@ def build(head0, style, dfam, analytics):
    <li><b>Tunay na gastos:</b> ilagay ang perang talagang dumating sa iyo at ang babayaran mo. Kung ang alam mo lang ay ang interes at fees, piliin ang <b>Interes at fees</b>.</li>
    <li><b>Hulugan sa bangko, coop o iba pa:</b> para sa loan na ang interes ay sa natitirang balanse kinukuwenta (diminishing balance).</li>
    <li><b>SSS at Pag-IBIG:</b> ilagay ang salary credit mo sa SSS o ang ipon mo sa Pag-IBIG para makita kung magkano ang puwedeng hiramin at ang hulog.</li>
+   <li><b>Ihambing:</b> ilagay ang halagang kailangan mo at ang alam mo sa SSS, Pag-IBIG o isang alok. Ihahanay nito ang mga loan mula pinakamura, ayon sa tunay na interes.</li>
    <li><b>Plano sa pagbayad:</b> ilista ang bawat utang at ang hulog nito. Ipapakita kung kailan ka matatapos at alin ang uunahin.</li>
    <li>Ang limit na sinusuri ay para sa loan na ₱10,000 pababa at hanggang 4 na buwan mula sa lending o financing company, mula Abril 1, 2026.</li>
   </ul>
@@ -190,19 +228,20 @@ def build(head0, style, dfam, analytics):
    <li><b>True cost:</b> enter the cash that actually reached you and what you will pay back. If you only know the interest and fees, choose <b>Interest and fees</b>.</li>
    <li><b>Bank, coop or other installment loan:</b> for loans that charge interest on the remaining balance (diminishing balance).</li>
    <li><b>SSS and Pag-IBIG:</b> enter your SSS salary credit or your Pag-IBIG savings to see how much you can borrow and the payment.</li>
+   <li><b>Compare:</b> enter the amount you need and what you know about your SSS, Pag-IBIG or an offer. It ranks the loans from cheapest by true interest.</li>
    <li><b>Payoff plan:</b> list each loan and its payment. It shows when you will be done and which to pay first.</li>
    <li>The limit it checks covers loans of ₱10,000 or less, up to 4 months, from a lending or financing company, from April 1, 2026.</li>
   </ul>
   <h2>Guides on loans and debt</h2>
  </div>
 </section>
-<div class="cards" data-ab="tl"><a class="card" href="/guides/paano-malaman-kung-legit-ang-online-lending-app/"><span class="ic">🔎</span><h3>Paano malaman kung legit ang online lending app</h3></a><a class="card" href="/guides/tunay-na-interes-ng-online-loan/"><span class="ic">🧮</span><h3>Tunay na interes ng online loan at ang legal na limit</h3></a><a class="card" href="/guides/hinaharass-ng-online-lending-app/"><span class="ic">🛑</span><h3>Hinaharass ng online lending app? Ito ang karapatan mo</h3></a><a class="card" href="/guides/paano-makaalis-sa-utang-sa-online-loan/"><span class="ic">🪜</span><h3>Paano makaalis sa utang sa online lending apps</h3></a><a class="card" href="/guides/sss-salary-loan/"><span class="ic">🏛️</span><h3>SSS Salary Loan: magkano, magkano ang hulog at paano mag-apply</h3></a><a class="card" href="/guides/pag-ibig-multi-purpose-loan/"><span class="ic">🏠</span><h3>Pag-IBIG Multi-Purpose Loan: magkano, hulog at paano mag-apply</h3></a><a class="card" href="/guides/calamity-loan-sss-at-pag-ibig/"><span class="ic">🌀</span><h3>Calamity Loan ng SSS at Pag-IBIG: sino ang puwede at paano mag-apply</h3></a></div>
-<div class="cards" data-ab="en"><a class="card" href="/guides/en/how-to-check-if-an-online-lending-app-is-legit/"><span class="ic">🔎</span><h3>How to check if an online lending app is legit</h3></a><a class="card" href="/guides/en/true-cost-of-online-loans/"><span class="ic">🧮</span><h3>The true cost of online loans and the legal limits</h3></a><a class="card" href="/guides/en/online-lending-app-harassment-your-rights/"><span class="ic">🛑</span><h3>Harassed by an online lending app? Your rights</h3></a><a class="card" href="/guides/en/how-to-get-out-of-online-loan-debt/"><span class="ic">🪜</span><h3>How to get out of online loan debt</h3></a><a class="card" href="/guides/en/sss-salary-loan-guide/"><span class="ic">🏛️</span><h3>SSS Salary Loan: how much, the payments and how to apply</h3></a><a class="card" href="/guides/en/pag-ibig-multi-purpose-loan-guide/"><span class="ic">🏠</span><h3>Pag-IBIG Multi-Purpose Loan: how much, payments and how to apply</h3></a><a class="card" href="/guides/en/sss-and-pag-ibig-calamity-loan-guide/"><span class="ic">🌀</span><h3>SSS and Pag-IBIG Calamity Loans: who qualifies and how to apply</h3></a></div>
+<div class="cards" data-ab="tl"><a class="card" href="/guides/paano-malaman-kung-legit-ang-online-lending-app/"><span class="ic">🔎</span><h3>Paano malaman kung legit ang online lending app</h3></a><a class="card" href="/guides/tunay-na-interes-ng-online-loan/"><span class="ic">🧮</span><h3>Tunay na interes ng online loan at ang legal na limit</h3></a><a class="card" href="/guides/hinaharass-ng-online-lending-app/"><span class="ic">🛑</span><h3>Hinaharass ng online lending app? Ito ang karapatan mo</h3></a><a class="card" href="/guides/paano-makaalis-sa-utang-sa-online-loan/"><span class="ic">🪜</span><h3>Paano makaalis sa utang sa online lending apps</h3></a><a class="card" href="/guides/sss-salary-loan/"><span class="ic">🏛️</span><h3>SSS Salary Loan: magkano, magkano ang hulog at paano mag-apply</h3></a><a class="card" href="/guides/pag-ibig-multi-purpose-loan/"><span class="ic">🏠</span><h3>Pag-IBIG Multi-Purpose Loan: magkano, hulog at paano mag-apply</h3></a><a class="card" href="/guides/calamity-loan-sss-at-pag-ibig/"><span class="ic">🌀</span><h3>Calamity Loan ng SSS at Pag-IBIG: sino ang puwede at paano mag-apply</h3></a><a class="card" href="/guides/saan-pinakamura-mangutang/"><span class="ic">⚖️</span><h3>Saan pinakamura mangutang? SSS, Pag-IBIG, coop o online loan</h3></a></div>
+<div class="cards" data-ab="en"><a class="card" href="/guides/en/how-to-check-if-an-online-lending-app-is-legit/"><span class="ic">🔎</span><h3>How to check if an online lending app is legit</h3></a><a class="card" href="/guides/en/true-cost-of-online-loans/"><span class="ic">🧮</span><h3>The true cost of online loans and the legal limits</h3></a><a class="card" href="/guides/en/online-lending-app-harassment-your-rights/"><span class="ic">🛑</span><h3>Harassed by an online lending app? Your rights</h3></a><a class="card" href="/guides/en/how-to-get-out-of-online-loan-debt/"><span class="ic">🪜</span><h3>How to get out of online loan debt</h3></a><a class="card" href="/guides/en/sss-salary-loan-guide/"><span class="ic">🏛️</span><h3>SSS Salary Loan: how much, the payments and how to apply</h3></a><a class="card" href="/guides/en/pag-ibig-multi-purpose-loan-guide/"><span class="ic">🏠</span><h3>Pag-IBIG Multi-Purpose Loan: how much, payments and how to apply</h3></a><a class="card" href="/guides/en/sss-and-pag-ibig-calamity-loan-guide/"><span class="ic">🌀</span><h3>SSS and Pag-IBIG Calamity Loans: who qualifies and how to apply</h3></a><a class="card" href="/guides/en/cheapest-way-to-borrow-money-philippines/"><span class="ic">⚖️</span><h3>Where is it cheapest to borrow? SSS, Pag-IBIG, coops or online loans</h3></a></div>
 <section class="art">
  <h2 data-ab="tl">Mga madalas itanong</h2><h2 data-ab="en">Frequently asked questions</h2>
  {faq_html}
- <p class="note" style="margin-top:28px" data-ab="tl">Tantiya lang ang resulta at hindi legal na payo. Para sa pinakabagong patakaran, tingnan ang sec.gov.ph, sss.gov.ph at pagibigfund.gov.ph. Updated 2026-12-13.</p>
- <p class="note" style="margin-top:28px" data-ab="en">Results are estimates, not legal advice. For the latest rules, see sec.gov.ph, sss.gov.ph and pagibigfund.gov.ph. Updated 2026-12-13.</p>
+ <p class="note" style="margin-top:28px" data-ab="tl">Tantiya lang ang resulta at hindi legal na payo. Para sa pinakabagong patakaran, tingnan ang sec.gov.ph, sss.gov.ph at pagibigfund.gov.ph. Updated 2026-12-14.</p>
+ <p class="note" style="margin-top:28px" data-ab="en">Results are estimates, not legal advice. For the latest rules, see sec.gov.ph, sss.gov.ph and pagibigfund.gov.ph. Updated 2026-12-14.</p>
 </section>
 </main>
 <footer class="lfoot" style="padding:22px max(4vw,16px);text-align:center;font-size:15px"><a href="/" style="font-weight:600">Dunong Asenso</a> · <a href="/tinda/" style="font-weight:600">Tinda</a> · <a href="/guides/" style="font-weight:600" data-ab="tl">Mga gabay</a><a href="/guides/en/" style="font-weight:600" data-ab="en">Guides</a> · <a href="/privacy/" style="font-weight:600">Privacy</a></footer>

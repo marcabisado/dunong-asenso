@@ -36,11 +36,11 @@ LANGJS = "<script>document.addEventListener('click',function(e){var a=e.target.c
 def esc(s): return html.escape(s, quote=True)
 def strip(s): return re.sub(r"<[^>]+>", "", s)
 
-def refs_html(refs, lang):
+def refs_html(refs, lang, date=DATE):
     if not refs: return ""
     tl = lang == "tl"
     head = '<h2 id="sanggunian">Mga sanggunian</h2>' if tl else '<h2 id="references">References</h2>'
-    note = ('<p class="note">Sinuri noong ' if tl else '<p class="note">Checked on ') + DATE + ('. Puwedeng magbago ang mga patakaran, kaya laging tingnan ang opisyal na website ng ahensya.</p>' if tl else '. Rules can change, so always check the agency\'s official website.</p>')
+    note = ('<p class="note">Sinuri noong ' if tl else '<p class="note">Checked on ') + date + ('. Puwedeng magbago ang mga patakaran, kaya laging tingnan ang opisyal na website ng ahensya.</p>' if tl else '. Rules can change, so always check the agency\'s official website.</p>')
     from urllib.parse import urlparse
     items = "".join(f'<li><a href="{esc(u)}" target="_blank" rel="noopener">{esc(t)}</a> <span class="note">· {urlparse(u).netloc.replace("www.","")}</span></li>' for t, u in refs)
     return f'{head}<ol class="refs">{items}</ol>{note}\n'
@@ -52,6 +52,7 @@ def cta(lang):
 
 def guide(g, lang, other):
     tl = lang == "tl"
+    D = g.get("date", DATE)
     url = f"{SITE}/guides/{'' if tl else 'en/'}{g['slug']}/"
     ourl = f"{SITE}/guides/{'en/' if tl else ''}{other['slug']}/"
     fil_url, en_url = (url, ourl) if tl else (ourl, url)
@@ -59,7 +60,7 @@ def guide(g, lang, other):
     ld = [
         {"@context": "https://schema.org", "@type": "Article", "headline": g["title"], "description": g["desc"], "url": url,
          "inLanguage": "fil" if tl else "en", "author": {"@type": "Organization", "name": "Dunong", "url": "https://dunong.org"},
-         "publisher": {"@type": "Organization", "name": "Dunong", "url": "https://dunong.org"}, "dateModified": DATE},
+         "publisher": {"@type": "Organization", "name": "Dunong", "url": "https://dunong.org"}, "dateModified": D},
         {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Dunong Asenso", "item": SITE + "/"},
             {"@type": "ListItem", "position": 2, "name": "Gabay" if tl else "Guides", "item": SITE + ("/guides/" if tl else "/guides/en/")},
@@ -75,12 +76,12 @@ def guide(g, lang, other):
     if tl:
         nav = f'<div class="nav"><a href="/guides/">‹ Mga gabay</a><span class="lsw"><b>Tagalog</b> · <a href="/guides/en/{other["slug"]}/" hreflang="en" lang="en">English</a> · <a class="made" href="https://dunong.org" target="_blank" rel="noopener">Made by Dunong</a></span></div>'
         labels = ("Laman ng gabay", "Mga madalas itanong", "Iba pang gabay",
-                  f"Gabay mula sa Dunong Asenso, libreng tools para sa negosyo, ipon at pera. Hindi ito legal na payo. Updated {DATE}.",
+                  f"Gabay mula sa Dunong Asenso, libreng tools para sa negosyo, ipon at pera. Hindi ito legal na payo. Updated {D}.",
                   '<a href="/" style="font-weight:600">Dunong Asenso</a> · <a href="/guides/" style="font-weight:600">Mga gabay</a> · <a href="/privacy/" style="font-weight:600">Privacy</a>', "Laman")
     else:
         nav = f'<div class="nav"><a href="/guides/en/">‹ Guides</a><span class="lsw"><a href="/guides/{other["slug"]}/" hreflang="fil" lang="fil">Tagalog</a> · <b>English</b> · <a class="made" href="https://dunong.org" target="_blank" rel="noopener">Made by Dunong</a></span></div>'
         labels = ("In this guide", "Frequently asked questions", "More guides",
-                  f"A guide from Dunong Asenso, free tools for business, savings and money. This is not legal advice. Updated {DATE}.",
+                  f"A guide from Dunong Asenso, free tools for business, savings and money. This is not legal advice. Updated {D}.",
                   '<a href="/" style="font-weight:600">Dunong Asenso</a> · <a href="/guides/en/" style="font-weight:600">Guides</a> · <a href="/privacy/" style="font-weight:600">Privacy</a>', "Contents")
     out = HEAD0.format(hl="fil" if tl else "en")
     out += f'<title>{esc(g["title"])} · Dunong Asenso</title>\n<meta name="description" content="{esc(g["desc"])}">\n'
@@ -92,7 +93,7 @@ def guide(g, lang, other):
     out += f'<nav class="toc" aria-label="{labels[5]}"><b>{labels[0]}</b>{toc}<a href="#faq">FAQ</a><a href="#{"sanggunian" if tl else "references"}">{"Sanggunian" if tl else "References"}</a></nav>\n'
     out += body.strip() + "\n"
     out += f'<h2 id="faq">{labels[1]}</h2>{faqh}\n'
-    out += refs_html(g.get("refs", []), lang)
+    out += refs_html(g.get("refs", []), lang, D)
     out += f'<h2>{labels[2]}</h2><ul>{rel}</ul>\n'
     out += f'<p class="note" style="margin-top:32px">{labels[3]}</p>\n</article>\n</main>\n'
     out += f'<footer class="lfoot" style="padding:22px max(4vw,16px);text-align:center;font-size:15px">{labels[4]}</footer>\n{DFAM}\n{ANALYTICS}\n</body>\n</html>\n'

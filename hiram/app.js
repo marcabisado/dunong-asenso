@@ -16,7 +16,7 @@ function applyLang(){
   document.querySelectorAll('.lgb').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===lang)));
   document.querySelectorAll('option[data-tl]').forEach(o=>{o.textContent=lang==='en'?o.dataset.en:o.dataset.tl});
   document.querySelectorAll('[data-ph-tl]').forEach(e=>{e.placeholder=lang==='en'?e.dataset.phEn:e.dataset.phTl});
-  calc();gov();renderRows();plan();
+  calc();gov();compare();renderRows();plan();
 }
 document.querySelectorAll('.lgb').forEach(b=>b.addEventListener('click',()=>{
   lang=b.dataset.l;try{localStorage.setItem(LK,lang)}catch(e){}applyLang();
@@ -84,6 +84,7 @@ tabs.forEach((t,i)=>{
   });
 });
 if(location.hash==='#plano'||location.hash==='#plan')showTab($('tab-plan'));
+if(location.hash==='#ihambing'||location.hash==='#compare')showTab($('tab-cmp'));
 if(['#sss','#pagibig','#calamity'].includes(location.hash)){showTab($('tab-gov'));const g={'#pagibig':'pi','#calamity':'sssc'}[location.hash];if(g)document.querySelector('input[name=gov][value='+g+']').checked=true}
 
 // ---------- true cost calculator ----------
@@ -207,6 +208,30 @@ function calcC(out){
 }
 
 // ---------- SSS and Pag-IBIG ----------
+// SSS Salary or Calamity Loan. o: {avg, cont, two, cond, cal}. status: 'no' (too few contributions), 'one' (two-month not yet allowed)
+function sssCalc(o){
+  const R=o.cal?RT.sss.calamity:RT.sss.salary;
+  const msc=Math.min(RT.sss.mscMax,Math.max(RT.sss.mscMin,Math.ceil(o.avg/RT.sss.mscStep)*RT.sss.mscStep));
+  let mult=!o.cal&&o.two?2:1,status='';const minC=o.cal?R.minContrib:R.minContrib1;
+  if(isFinite(o.cont)){
+    if(o.cont<minC)status='no';
+    else if(mult===2&&o.cont<R.minContrib2){mult=1;status='one'}
+  }
+  const rate=o.cond?R.rateCondonation:R.rate,r=rate/12,P=msc*mult,n=R.months;
+  const now=new Date(),end=new Date(now.getFullYear(),now.getMonth()+2,0);const days=Math.max(1,Math.round((end-now)/864e5));
+  const adv=P*rate*days/365,fee=P*R.fee,recv=P-fee-adv,pay=amort(P,r,n),total=pay*n;
+  const m=irrT(recv,Array.from({length:n},(_,k)=>[days/MONTH+k+1,pay]));
+  return {R,msc,mult,minC,status,rate,r,P,n,days,adv,fee,recv,pay,total,m};
+}
+// Pag-IBIG MPL or Calamity Loan. o: {tav, bal, want, n, cal}. Grace-period interest is added to the loan.
+function piCalc(o){
+  const R=o.cal?RT.pagibig.calamity:RT.pagibig.mpl;
+  const max=Math.max(0,o.tav*R.maxShare-(o.bal||0)),P=o.want>0?Math.min(o.want,max):max;
+  if(!(P>0))return {R,max,P:0};
+  const r=o.cal?R.rateYearly/12:R.rateMonthly,g=R.graceMonths,grace=P*r*g,pay=amort(P+grace,r,o.n),total=pay*o.n;
+  const m=irrT(P,Array.from({length:o.n},(_,k)=>[k+g+1,pay]));
+  return {R,max,P,r,g,grace,pay,total,n:o.n,recv:P,m};
+}
 function gov(){
   const which=document.querySelector('input[name=gov]:checked').value;
   const isSSS=which==='sss'||which==='sssc',cal=which==='sssc'||which==='pic';
@@ -218,17 +243,11 @@ function gov(){
     const R=cal?RT.sss.calamity:RT.sss.salary;
     const avg=num($('smsc')),cont=num($('scont')),two=!cal&&$('stype').value==='2',cond=$('scond').checked;
     if(!(avg>0)){out.append(el('p',{class:'hint'},L('Ilagay ang average monthly salary credit mo (makikita sa My.SSS). Kung hindi mo alam, ilagay ang buwanang sahod mo.','Enter your average monthly salary credit (see My.SSS). If you do not know it, enter your monthly salary.')));return}
-    const msc=Math.min(RT.sss.mscMax,Math.max(RT.sss.mscMin,Math.ceil(avg/RT.sss.mscStep)*RT.sss.mscStep));
+    const s=sssCalc({avg,cont,two,cond,cal});
+    const {minC,mult,rate,r,P,n,days,adv,fee,recv,pay,total,m}=s;
     const v=el('div',{class:'verdict'});
-    let mult=two?2:1;const minC=cal?R.minContrib:R.minContrib1;
-    if(isFinite(cont)){
-      if(cont<minC){v.classList.add('bad');v.append(el('b',null,L('Hindi pa kwalipikado','Not eligible yet')),el('p',null,L('Kailangan ng '+minC+' na posted na hulog.','You need '+minC+' posted contributions.')));}
-      else if(two&&cont<R.minContrib2){mult=1;v.classList.add('info');v.append(el('b',null,L('One-month loan lang muna','One-month loan only for now')),el('p',null,L('Kailangan ng '+R.minContrib2+' na posted na hulog para sa two-month loan. One-month loan ang kinuwenta.','A two-month loan needs '+R.minContrib2+' posted contributions. The one-month loan is shown.')));}
-    }
-    const rate=cond?R.rateCondonation:R.rate,r=rate/12,P=msc*mult,n=R.months;
-    const now=new Date(),end=new Date(now.getFullYear(),now.getMonth()+2,0);const days=Math.max(1,Math.round((end-now)/864e5));
-    const adv=P*rate*days/365,fee=P*R.fee,recv=P-fee-adv,pay=amort(P,r,n),total=pay*n;
-    const a=days/MONTH,m=irrT(recv,Array.from({length:n},(_,k)=>[a+k+1,pay]));
+    if(s.status==='no'){v.classList.add('bad');v.append(el('b',null,L('Hindi pa kwalipikado','Not eligible yet')),el('p',null,L('Kailangan ng '+minC+' na posted na hulog.','You need '+minC+' posted contributions.')));}
+    else if(s.status==='one'){v.classList.add('info');v.append(el('b',null,L('One-month loan lang muna','One-month loan only for now')),el('p',null,L('Kailangan ng '+R.minContrib2+' na posted na hulog para sa two-month loan. One-month loan ang kinuwenta.','A two-month loan needs '+R.minContrib2+' posted contributions. The one-month loan is shown.')));}
     card.append(el('p',{class:'lbl'},L('Hulog kada buwan ('+n+' na buwan)','Monthly payment ('+n+' months)')),el('p',{class:'big1'},peso(pay)));
     card.append(el('p',{class:'sub1'},(cal?'SSS Calamity Loan ':(mult===2?L('Two-month loan na ','Two-month loan of '):L('One-month loan na ','One-month loan of ')))+peso(P)+L(' sa ',' at ')+Math.round(rate*1000)/10+L('% kada taon','% a year')));
     const tb=el('div',{class:'lines'});
@@ -242,10 +261,10 @@ function gov(){
     const R=cal?RT.pagibig.calamity:RT.pagibig.mpl;
     const tav=num($('ptav')),bal=num($('pbal'))||0,want=num($('pwant')),n=parseInt($('pterm').value,10);
     if(!(tav>0)){out.append(el('p',{class:'hint'},L('Ilagay ang Total Accumulated Value (TAV) mo. Makikita ito sa Virtual Pag-IBIG.','Enter your Total Accumulated Value (TAV). You can see it in Virtual Pag-IBIG.')));return}
-    const max=Math.max(0,tav*R.maxShare-bal),P=want>0?Math.min(want,max):max;
+    const q=piCalc({tav,bal,want,n,cal});
+    const {max,P}=q;
     if(!(P>0)){card.append(el('p',{class:'big1'},'₱0.00'),el('p',null,L('Wala pang mahihiram dahil sa natitirang balanse ng ibang short-term loan.','Nothing to borrow yet because of the balance on your other short-term loan.')));out.append(card);return}
-    const r=cal?R.rateYearly/12:R.rateMonthly,g=R.graceMonths,grace=P*r*g,pay=amort(P+grace,r,n),total=pay*n;
-    const m=irrT(P,Array.from({length:n},(_,k)=>[k+g+1,pay]));
+    const {r,g,grace,pay,total,m}=q;
     const rateTxt=cal?(R.rateYearly*100).toFixed(2)+L('% kada taon','% a year'):(R.rateMonthly*100).toFixed(4)+L('% kada buwan','% a month');
     card.append(el('p',{class:'lbl'},L('Hulog kada buwan (tantiya)','Monthly payment (estimate)')),el('p',{class:'big1'},peso(pay)));
     card.append(el('p',{class:'sub1'},(cal?'Pag-IBIG Calamity Loan · ':'')+n+L(' buwan, ',' months at ')+rateTxt+'. '+L('Unang bayad sa ika-'+(g+1)+' na buwan.','First payment in month '+(g+1)+'.')));
@@ -262,6 +281,93 @@ function gov(){
 }
 document.querySelectorAll('#govp input,#govp select').forEach(e=>e.addEventListener('input',gov));
 const ck=$('ratesChecked');if(ck)ck.textContent=RT.checked;
+
+// ---------- compare: which loan is cheapest ----------
+function compare(){
+  const once=$('xfreq').value==='once';$('w-xdays').hidden=!once;$('w-xn').hidden=once;
+  const out=$('xres');out.textContent='';
+  const need=num($('xneed'));
+  if(!(need>0)){out.append(el('p',{class:'hint'},L('Ilagay ang halagang kailangan mo, saka ang alam mo tungkol sa SSS, Pag-IBIG o isang alok.','Enter the amount you need, then what you know about your SSS, Pag-IBIG or an offer.')));return}
+  const cal=$('xcal').checked,ok=[],no=[],miss=[];
+  // one loan option: name, cash received, payment, count, months covered, true monthly rate
+  const add=(o)=>{o.cost=o.total-o.recv;ok.push(o)};
+  const avg=num($('xmsc')),cont=num($('xcont')),cond=$('xcond').checked;
+  if(avg>0){
+    const one=sssCalc({avg,cont,two:false,cond,cal:false}),two=sssCalc({avg,cont,two:true,cond,cal:false});
+    if(one.status==='no')no.push(['SSS Salary Loan',L('Kailangan ng '+one.minC+' na posted na hulog.','Needs '+one.minC+' posted contributions.')]);
+    else{
+      const s=(one.P>=need||two.mult===1)?one:two;
+      add({name:'SSS Salary Loan',sub:s.mult===2?'Two-month loan':'One-month loan',P:s.P,recv:s.recv,pay:s.pay,n:s.n,total:s.total,m:s.m,unit:L('buwan','months'),
+        note:s.status==='one'?L('Two-month loan kapag may '+s.R.minContrib2+' na hulog na.','Two-month loan once you have '+s.R.minContrib2+' contributions.'):''});
+    }
+    if(cal){
+      const c=sssCalc({avg,cont,two:false,cond,cal:true});
+      if(c.status==='no')no.push(['SSS Calamity Loan',L('Kailangan ng '+c.minC+' na posted na hulog.','Needs '+c.minC+' posted contributions.')]);
+      else add({name:'SSS Calamity Loan',P:c.P,recv:c.recv,pay:c.pay,n:c.n,total:c.total,m:c.m,unit:L('buwan','months')});
+    }
+  }else miss.push('SSS');
+  const tav=num($('xtav')),pmo=num($('xpmo')),pbal=num($('xpbal'))||0,pn=parseInt($('xpterm').value,10);
+  if(tav>0){
+    const minS=RT.pagibig.mpl.minSavings;
+    const kinds=[['Pag-IBIG Multi-Purpose Loan',false]];if(cal)kinds.push(['Pag-IBIG Calamity Loan',true]);
+    for(const [nm,c] of kinds){
+      if(isFinite(pmo)&&pmo<minS){no.push([nm,L('Kailangan ng '+minS+' buwang hulog sa Pag-IBIG.','Needs '+minS+' monthly Pag-IBIG savings.')]);continue}
+      const q=piCalc({tav,bal:pbal,want:need,n:pn,cal:c});
+      if(!(q.P>0)){no.push([nm,L('Wala pang mahihiram dahil sa balanse ng ibang short-term loan.','Nothing to borrow yet because of your other short-term loan balance.')]);continue}
+      add({name:nm,P:q.P,recv:q.P,pay:q.pay,n:q.n,total:q.total,m:q.m,unit:L('buwan','months'),
+        note:L('Unang bayad sa ika-'+(q.g+1)+' na buwan.','First payment in month '+(q.g+1)+'.')});
+    }
+  }else miss.push('Pag-IBIG');
+  const xr=num($('xrecv')),xp=num($('xpay')),xn=once?1:Math.round(num($('xn'))),per=once?num($('xdays')):FREQ[$('xfreq').value];
+  if(xr>0&&xp>0&&xn>=1&&xn<=500&&per>0){
+    const total=xp*xn,nm=($('xname').value||'').trim().slice(0,40)||L('Ang alok mo','Your offer');
+    const m=total>xr?irr(xr,xp,xn)*MONTH/per:0;
+    add({name:nm,P:xr,recv:xr,pay:xp,n:xn,total,m,offer:true,days:xn*per});
+  }
+  if(!ok.length&&!no.length){out.append(el('p',{class:'hint'},L('Ilagay ang salary credit mo sa SSS, ang ipon mo sa Pag-IBIG, o ang detalye ng isang alok para maihambing.','Enter your SSS salary credit, your Pag-IBIG savings, or the details of an offer to compare.')));return}
+  ok.sort((a,b)=>a.m-b.m||a.cost-b.cost);
+  const card=el('div',{class:'rcard'});
+  if(ok.length){
+    const best=ok[0];
+    const many=ok.length>1;
+    card.append(el('p',{class:'lbl'},many?L('Pinakamura para sa iyo','Cheapest for you'):L('Ang puwede mong hiraman','Where you can borrow')),el('p',{class:'big1'},best.name),
+      el('p',{class:'sub1'},L('Tunay na interes, kasama ang fees: mga ','True interest with fees: about ')+pct(best.m)+L(' kada buwan',' a month')));
+    // bars: each option's true monthly rate against the SEC cap
+    const scale=Math.max(CAP_EIR,...ok.map(o=>o.m))*1.08,bars=el('div',{class:'bars','aria-hidden':'true'});
+    ok.concat([{name:L('Limit ng SEC sa maliit na online loan','SEC limit, small online loans'),m:CAP_EIR,cap:true}]).forEach(o=>{
+      const b=el('div',{class:'bar'});b.append(el('span',null,o.name));
+      const t=el('i',{class:o.cap?'cap':o.m>CAP_EIR?'bad':'you'});t.style.width=Math.max(2,o.m/scale*100)+'%';
+      const w=el('div',{class:'track'});w.append(t);b.append(w,el('b',null,pct(o.m)));bars.append(b);
+    });
+    card.append(bars);
+    const ol=el('ol',{class:'rank'});
+    ok.forEach((o,i)=>{
+      const li=el('li',{class:'opt'}),h=el('h3');
+      h.append(document.createTextNode((i+1)+'. '+o.name));if(i===0&&many)h.append(el('span',{class:'tag'},L('Pinakamura','Cheapest')));
+      li.append(h,el('p',{class:'rate'},L('mga ','about ')+pct(o.m)+L(' kada buwan',' a month')+' · '+pct(o.m*12)+L(' kada taon',' a year')));
+      const tb=el('div',{class:'lines'});
+      if(o.sub)tb.append(line(L('Uri','Type'),o.sub));
+      tb.append(line(L('Perang matatanggap','Cash you receive'),peso(o.recv)),
+        line(L('Hulog','Each payment'),peso(o.pay)+' × '+o.n+(o.offer?'':' '+o.unit)),
+        line(L('Gastos ng utang (interes at fees)','Cost of the loan (interest and fees)'),peso(Math.max(0,o.cost)),true));
+      li.append(tb);
+      if(o.recv<need-0.5)li.append(el('p',{class:'warn'},L('Kulang ng ','Short by ')+peso(need-o.recv)+L(' sa kailangan mo.',' of what you need.')));
+      if(o.offer&&o.P<=CAP_AMT&&o.days<=CAP_DAYS&&o.m>CAP_EIR+1e-9)li.append(el('p',{class:'warn'},L('⚠️ Mukhang lampas sa limit ng SEC na 12% kada buwan (kasama fees) kung lending o financing company ito.','⚠️ This looks above the SEC limit of 12% a month with fees, if it is a lending or financing company.')));
+      if(o.note)li.append(el('p',{class:'hint'},o.note));
+      ol.append(li);
+    });
+    card.append(ol);
+  }
+  if(no.length){
+    const v=el('div',{class:'verdict info'});v.append(el('b',null,L('Hindi pa puwede','Not available yet')));
+    const ul=el('ul');no.forEach(([k,t])=>{const li=el('li');li.append(el('b',null,k+': '),document.createTextNode(t));ul.append(li)});v.append(ul);card.append(v);
+  }
+  if(miss.length)card.append(el('p',{class:'hint'},L('Para maisama ang ','To include ')+miss.join(L(' at ',' and '))+L(', ilagay ang detalye sa itaas.',', fill in its details above.')));
+  if(need<=CAP_AMT)card.append(el('p',{class:'hint'},L('Sa online lending app, ang pinakamataas na legal na singil para sa ₱10,000 pababa at hanggang 4 na buwan ay 12% kada buwan kasama ang fees, o ₱120 sa bawat ₱1,000 kada buwan.','From an online lending app, the most a loan of ₱10,000 or less, up to 4 months, may legally cost is 12% a month with fees, or ₱120 for every ₱1,000 a month.')));
+  card.append(el('p',{class:'hint'},L('Inihahambing ang tunay na interes kada buwan dahil magkakaiba ang haba ng bawat loan. Mas mahaba ang hulugan, mas malaki ang kabuuang interes kahit mababa ang rate. Tantiya lang ito; ang SSS, Pag-IBIG o lender ang may eksaktong halaga.','The true monthly rate is compared because each loan runs for a different length of time. A longer loan adds up to more interest even at a low rate. These are estimates; SSS, Pag-IBIG or the lender has the exact figures.')));
+  out.append(card);
+}
+document.querySelectorAll('#cmp input,#cmp select').forEach(e=>e.addEventListener('input',compare));
 
 // ---------- payoff planner ----------
 let rows=[];
