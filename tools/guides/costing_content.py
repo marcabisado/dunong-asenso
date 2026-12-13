@@ -48,7 +48,7 @@ GUIDES=[
 <li><b>Bilangin ang nagawa at ang sira.</b> Kung 48 ang nagawa at 2 ang nasunog o natikman, 46 lang ang hahatian ng gastos.</li>
 <li><b>Idagdag ang packaging</b> kada piraso o kada pack.</li>
 <li><b>Idagdag ang labor</b>: oras × bayad kada oras. Kahit ikaw ang gumagawa, isama ito.</li>
-<li><b>Idagdag ang overhead</b>: gas o kuryente ng batch, at ang buwanang gastos na hinati sa bilang ng batch kada buwan.</li>
+<li><b>Idagdag ang overhead</b>: gas o kuryente ng batch, at ang buwanang gastos na hinati sa bilang ng batch kada buwan. Kung mas matagal sa oven o mas mahirap gawin ang isang produkto, mas tamang hatiin ayon sa minuto sa oven o sa oras ng paggawa.</li>
 <li><b>Hatiin ang kabuuang gastos</b> sa bilang ng maibebentang piraso o pack.</li>
 <li><b>Idagdag ang patong</b> at i-round up sa presyong madaling bayaran.</li>
 </ol>
@@ -107,7 +107,7 @@ GUIDES=[
 <li><b>Count what you made and the rejects.</b> If you made 48 and 2 burned or were tasted, only 46 share the cost.</li>
 <li><b>Add packaging</b> per piece or per pack.</li>
 <li><b>Add labor</b>: hours × pay per hour. Count it even if you make it yourself.</li>
-<li><b>Add overhead</b>: the batch's gas or electricity, and monthly costs divided by the batches you make each month.</li>
+<li><b>Add overhead</b>: the batch's gas or electricity, and monthly costs divided by the batches you make each month. If one product takes longer in the oven or more work, sharing by oven minutes or labor hours is fairer.</li>
 <li><b>Divide the total cost</b> by the pieces or packs you can sell.</li>
 <li><b>Add your markup</b> and round up to an easy price.</li>
 </ol>
@@ -291,7 +291,7 @@ GUIDES=[
 <li>Ilagay ang tasa sa timbangan at i-zero (tare).</li>
 <li>Punuin ang tasa gaya ng karaniwan mong ginagawa, at pantayin.</li>
 <li>Isulat ang gramo. Ulitin nang tatlong beses at kunin ang average.</li>
-<li>Ilagay ang numerong ito sa "Timbang ng 1 tasa" ng sangkap sa Puhunan.</li>
+<li>Ilagay ang numerong ito sa "Timbang ng 1 tasa" ng sangkap sa Puhunan at lagyan ng check ang "Tinimbang ko mismo ang 1 tasa". Hindi ka na babalaan ng Puhunan na tantiya ang sukat nito.</li>
 </ol>
 <p>Mas mabuti pa: isulat na ang recipe mo sa gramo. Mas mabilis gumawa, mas pareho ang lasa, at mas tama ang gastos.</p>
 ''',
@@ -344,7 +344,7 @@ GUIDES=[
 <li>Put the cup on the scale and zero it (tare).</li>
 <li>Fill the cup the way you normally do, and level it.</li>
 <li>Write down the grams. Repeat three times and take the average.</li>
-<li>Enter that number as "Weight of 1 cup" for the ingredient in Puhunan.</li>
+<li>Enter that number as "Weight of 1 cup" for the ingredient in Puhunan and tick "I weighed 1 cup myself". Puhunan then stops warning that its measure is an estimate.</li>
 </ol>
 <p>Better still: write your recipe in grams. It is faster to make, tastes the same every time, and costs right.</p>
 ''',
@@ -656,6 +656,7 @@ GUIDES=[
 <li>Ilagay ang laman ng pack na binili mo (hal. 390 g, 1 tray) at ang presyo.</li>
 <li>Para sa packaging (pouch, kahon, sticker), pindutin ang <b>+ Packaging</b> at ilagay kung ilang piraso sa isang bili.</li>
 <li>Kapag nagbago ang presyo, dito lang palitan. Naitatala ang dating presyo at nagbabago ang lahat ng produkto.</li>
+<li>Kung tinimbang mo mismo ang 1 tasa ng sangkap, ilagay ito at i-check ang "Tinimbang ko mismo ang 1 tasa".</li>
 </ul>
 
 <h2 id="buwanan">2. Ilagay ang buwanang gastos at mga rate</h2>
@@ -663,6 +664,7 @@ GUIDES=[
 <li>Sa tab na <b>Buwanang gastos</b>, ilagay ang renta o bahagi nito, internet at load, permit (kada taon), at mga gamit gaya ng oven (presyo at ilang buwan magagamit).</li>
 <li>Sa <b>Mga rate</b>, ilagay ang presyo ng tangke ng LPG at ilang oras ito tumatagal, ang rate ng kuryente (₱15.59 ang Meralco ngayong Disyembre 2026), at ang bayad sa paggawa kada oras.</li>
 <li>Kung may buwis o fee na bawas sa bawat benta, ilagay ang porsiyento.</li>
+<li>Piliin kung paano hahatiin ang buwanang gastos: pantay kada batch, ayon sa minuto sa oven o kalan, o ayon sa oras ng paggawa. Makikita ang bahagi ng bawat produkto.</li>
 </ul>
 {CTA}
 <h2 id="produkto">3. Gumawa ng produkto</h2>
@@ -674,12 +676,14 @@ GUIDES=[
 <li>Oras ng paggawa.</li>
 <li>Paraan ng pagpresyo: patong (markup) o tubo (margin), at ang porsiyento.</li>
 </ol>
+<p><b>Sub-recipe:</b> kung may dough, frosting, palaman o sauce na ginagamit sa ilang produkto, gawin itong produkto na ang Uri ay "Sub-recipe" at ilagay kung gaano karami ang nagagawa ng isang batch (hal. 800 g). Lalabas ito sa listahan ng sangkap ng ibang produkto, at isasama ang mga sangkap nito sa listahan ng bibilhin.</p>
 
 <h2 id="resulta">4. Basahin ang resulta</h2>
 <ul>
 <li><b>Gastos kada pack at kada piraso</b>, at kung saan napupunta ang pera (sangkap, packaging, gas, labor, overhead).</li>
 <li><b>Mungkahing presyo</b> at tubo, tubo kada batch at kada buwan, at break-even.</li>
 <li><b>Presyo para sa reseller at delivery app.</b></li>
+<li><b>Suriin</b>: babala kapag mukhang mali ang isang numero (hal. 1 g sa halip na 1 kg, sobrang dami, o napakalaking patong), at kapag tasa o kutsara ang sukat ng sangkap na hindi mo pa tinimbang, pati kung gaano kalaki ang puwedeng mali sa gastos.</li>
 <li><b>Gabay para sa produktong ito</b>: pinakamalaking gastos, epekto ng 10% na pagtaas ng presyo, mataas na sira, hindi punong oven, at kung tumaas ang gastos mula nang itakda mo ang presyo.</li>
 <li><b>Break-even</b> (sariling tab): ilan ang kailangang maibenta kada buwan at kada araw para sa buong negosyo, ilan para sa target na tubo, at kailan mababawi ang puhunan sa simula. May mabilisang kuwenta rin na hindi kailangan ng ibang nakalagay.</li>
 <li><b>Listahan ng bibilhin</b> para sa ilang batch, at <b>costing sheet</b> na puwedeng i-print, gaya ng format na itinuturo sa mga seminar ng DTI.</li>
@@ -687,7 +691,9 @@ GUIDES=[
 
 <h2 id="data">5. Backup at Tinda</h2>
 <ul>
-<li>Nasa phone mo lang ang records. Pindutin ang <b>Backup</b> paminsan-minsan at itago ang file sa Google Drive o Messenger. Gamitin ang <b>Ibalik ang backup</b> sa bagong phone.</li>
+<li>Nasa phone mo lang ang records. Pindutin ang <b>Backup</b> paminsan-minsan at itago ang file sa Google Drive o Messenger. Sa phone, puwede itong ipadala nang diretso. Gamitin ang <b>Ibalik ang backup</b> sa bagong phone.</li>
+<li>Kapag 7 araw nang walang backup at may mga binago ka, magpapaalala ang Puhunan.</li>
+<li>I-install ito sa home screen. Sa iPhone, puwedeng burahin ng Safari ang records ng website kung mga 7 araw na hindi nabubuksan, maliban kung naka-add sa Home Screen.</li>
 <li>Ang <b>I-export para sa Tinda</b> ay gumagawa ng CSV na may presyo at puhunan ng bawat produkto, na puwedeng i-import sa <a href="/tinda/">Tinda</a>, ang libreng POS ng Dunong Asenso.</li>
 </ul>
 ''',
@@ -707,6 +713,7 @@ GUIDES=[
 <li>Enter the size of the pack you bought (e.g. 390 g, 1 tray) and the price.</li>
 <li>For packaging (pouches, boxes, stickers), tap <b>+ Packaging</b> and enter how many pieces come in one purchase.</li>
 <li>When a price changes, update it here. The old price is recorded and every product updates.</li>
+<li>If you weighed 1 cup of an ingredient yourself, enter it and tick "I weighed 1 cup myself".</li>
 </ul>
 
 <h2 id="buwanan">2. Enter monthly costs and rates</h2>
@@ -714,6 +721,7 @@ GUIDES=[
 <li>In the <b>Monthly costs</b> tab, enter rent or a share of it, internet and load, permits (yearly), and equipment like the oven (price and months of use).</li>
 <li>Under <b>Rates</b>, enter the LPG tank price and how many hours it lasts, your electricity rate (Meralco is ₱15.59 in December 2026), and labor pay per hour.</li>
 <li>If a tax or fee is taken from every sale, enter the percentage.</li>
+<li>Choose how monthly costs are shared: equally per batch, by oven or stove minutes, or by labor hours. Each product's share is shown.</li>
 </ul>
 {CTA}
 <h2 id="produkto">3. Build a product</h2>
@@ -725,12 +733,14 @@ GUIDES=[
 <li>Labor hours.</li>
 <li>Pricing method: markup or margin, and the percentage.</li>
 </ol>
+<p><b>Sub-recipes:</b> if a dough, frosting, filling or sauce goes into several products, make it a product with Type "Sub-recipe" and enter how much one batch makes (e.g. 800 g). It appears in other products' ingredient lists, and its ingredients are added to the shopping list.</p>
 
 <h2 id="resulta">4. Reading the results</h2>
 <ul>
 <li><b>Cost per pack and per piece</b>, and where the money goes (ingredients, packaging, gas, labor, overhead).</li>
 <li><b>Suggested price</b> and profit, profit per batch and per month, and break-even.</li>
 <li><b>Reseller and delivery-app prices.</b></li>
+<li><b>Check this</b>: warnings when a number looks wrong (e.g. 1 g instead of 1 kg, a huge amount, or a very large markup), and when an ingredient you have not weighed is measured in cups or spoons, with how far off its cost could be.</li>
 <li><b>Guide for this product</b>: the biggest cost, the effect of a 10% price rise, high rejects, an oven that is not full, and whether your cost rose since you set the price.</li>
 <li><b>Break-even</b> (its own tab): how many you must sell each month and each day for the whole business, how many for a target profit, and when your start-up capital comes back. There is also a quick calculator that needs nothing else entered.</li>
 <li>A <b>shopping list</b> for several batches, and a printable <b>costing sheet</b> in the format taught in DTI seminars.</li>
@@ -738,7 +748,9 @@ GUIDES=[
 
 <h2 id="data">5. Backup and Tinda</h2>
 <ul>
-<li>Records stay on your phone. Tap <b>Backup</b> now and then and keep the file in Google Drive or Messenger. Use <b>Restore a backup</b> on a new phone.</li>
+<li>Records stay on your phone. Tap <b>Backup</b> now and then and keep the file in Google Drive or Messenger. On a phone you can send it straight there. Use <b>Restore a backup</b> on a new phone.</li>
+<li>After 7 days without a backup, if you have made changes, Puhunan reminds you.</li>
+<li>Install it on your home screen. On iPhone, Safari may clear a website's records after about 7 days without opening it, unless it is added to the Home Screen.</li>
 <li><b>Export for Tinda</b> makes a CSV with the price and cost of each product that you can import into <a href="/tinda/">Tinda</a>, the free POS from Dunong Asenso.</li>
 </ul>
 ''',

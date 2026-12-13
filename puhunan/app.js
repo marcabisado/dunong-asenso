@@ -75,7 +75,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const today=()=>new Date().toISOString().slice(0,10);
 
 // ================= state =================
-function blank(){return{v:1,set:{lpgPrice:'',lpgHours:'',kwh:'15.59',labor:'94.38',round:'1',fee:'0'},ings:[],oh:[],prods:[],be:{days:'26',target:'',units:{},q:{fixed:'',price:'',vc:'',fee:'',days:'26',target:'',exp:'',cap:''}}}}
+function blank(){return{v:1,set:{lpgPrice:'',lpgHours:'',kwh:'15.59',labor:'94.38',round:'1',fee:'0',ohMode:'batch'},meta:{lastBk:'',changes:'0',snooze:''},ings:[],oh:[],prods:[],be:{days:'26',target:'',units:{},q:{fixed:'',price:'',vc:'',fee:'',days:'26',target:'',exp:'',cap:''}}}}
 function load(){
   try{const raw=localStorage.getItem(SK);if(raw){const d=JSON.parse(raw);return clean(d)}}catch(e){}
   return blank();
@@ -86,10 +86,13 @@ const arr=v=>Array.isArray(v)?v:[];
 function clean(d){
   const b=blank();if(!d||typeof d!=='object')return b;
   const s=d.set||{};for(const k in b.set)if(s[k]!=null)b.set[k]=str(s[k],20);
-  b.ings=arr(d.ings).slice(0,2000).map(i=>({id:str(i.id,40)||uid('i'),name:str(i.name,80),type:i.type==='pack'?'pack':'ing',qty:str(i.qty,20),unit:BUY_UNITS.includes(i.unit)?i.unit:'g',price:str(i.price,20),gc:str(i.gc,20),gp:str(i.gp,20),note:str(i.note,120),at:str(i.at,10),hist:arr(i.hist).slice(-12).map(h=>({p:str(h.p,20),d:str(h.d,10)}))}));
+  if(!['batch','time','labor'].includes(b.set.ohMode))b.set.ohMode='batch';
+  const mt=d.meta||{};for(const k in b.meta)if(mt[k]!=null)b.meta[k]=str(mt[k],20);
+  b.ings=arr(d.ings).slice(0,2000).map(i=>({id:str(i.id,40)||uid('i'),name:str(i.name,80),type:i.type==='pack'?'pack':'ing',qty:str(i.qty,20),unit:BUY_UNITS.includes(i.unit)?i.unit:'g',price:str(i.price,20),gc:str(i.gc,20),gp:str(i.gp,20),note:str(i.note,120),gcm:i.gcm?'1':'',at:str(i.at,10),hist:arr(i.hist).slice(-12).map(h=>({p:str(h.p,20),d:str(h.d,10)}))}));
   b.oh=arr(d.oh).slice(0,200).map(o=>({id:str(o.id,40)||uid('o'),name:str(o.name,80),amt:str(o.amt,20),per:['m','y','eq'].includes(o.per)?o.per:'m',life:str(o.life,20)}));
-  const P=['name','made','rej','perPack','bpm','waste','emode','pre','mpl','cap','watts','duty','eman','hrs','rate','method','pct','fee','round','disc','comm','comp','price','costAt','sn','note'];
+  const P=['kind','yq','yu','ygc','name','made','rej','perPack','bpm','waste','emode','pre','mpl','cap','watts','duty','eman','hrs','rate','method','pct','fee','round','disc','comm','comp','price','costAt','sn','note'];
   b.prods=arr(d.prods).slice(0,500).map(p=>{const o={id:str(p.id,40)||uid('p')};P.forEach(k=>o[k]=str(p[k],k==='note'?400:80));
+    if(o.kind!=='sub')o.kind='sell';if(!['g','kg','ml','L','pc'].includes(o.yu))o.yu='g';
     o.items=arr(p.items).slice(0,80).map(r=>({iid:str(r.iid,40),amt:str(r.amt,20),unit:USE_UNITS.includes(r.unit)?r.unit:'g'}));
     o.pack=arr(p.pack).slice(0,40).map(r=>({iid:str(r.iid,40),amt:str(r.amt,20),unit:USE_UNITS.includes(r.unit)?r.unit:'pc',per:['pc','pack','batch'].includes(r.per)?r.per:'pack'}));
     o.other=arr(p.other).slice(0,40).map(r=>({name:str(r.name,80),amt:str(r.amt,20)}));
@@ -103,13 +106,13 @@ function clean(d){
 let S=load();
 let saveT=0,dirty=false;
 function save(){dirty=true;clearTimeout(saveT);saveT=setTimeout(saveNow,250)}
-function saveNow(){clearTimeout(saveT);dirty=false;try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){toast(L('Hindi na-save: puno na ang storage ng browser. Mag-backup at magbura ng luma.','Not saved: the browser storage is full. Make a backup and delete old items.'))}}
+function saveNow(quiet){clearTimeout(saveT);dirty=false;if(!quiet)S.meta.changes=String((+S.meta.changes||0)+1);try{localStorage.setItem(SK,JSON.stringify(S));if(!quiet&&typeof bkBar==='function'){bkBar();protect()}}catch(e){toast(L('Hindi na-save: puno na ang storage ng browser. Mag-backup at magbura ng luma.','Not saved: the browser storage is full. Make a backup and delete old items.'))}}
 window.addEventListener('pagehide',()=>{if(dirty)saveNow()});
 // another tab changed the records: reload them so this tab never writes over newer data
 window.addEventListener('storage',e=>{if(e.key!==SK)return;S=load();if(cur&&!PROD(cur))closeEditor(true);renderAll()});
 const ING=id=>S.ings.find(i=>i.id===id);
 const PROD=id=>S.prods.find(p=>p.id===id);
-function newProd(){return{id:uid('p'),name:'',made:'',rej:'0',perPack:'1',bpm:'',waste:'3',emode:'lpg',pre:'10',mpl:'',cap:'',watts:'',duty:'100',eman:'',hrs:'',rate:'',method:'markup',pct:'50',fee:'',round:'',disc:'20',comm:'25',comp:'',price:'',costAt:'',sn:'',note:'',items:[],pack:[],other:[]}}
+function newProd(){return{id:uid('p'),kind:'sell',yq:'',yu:'g',ygc:'',name:'',made:'',rej:'0',perPack:'1',bpm:'',waste:'3',emode:'lpg',pre:'10',mpl:'',cap:'',watts:'',duty:'100',eman:'',hrs:'',rate:'',method:'markup',pct:'50',fee:'',round:'',disc:'20',comm:'25',comp:'',price:'',costAt:'',sn:'',note:'',items:[],pack:[],other:[]}}
 
 // ================= costing core =================
 function baseQty(i){const u=U[i.unit];return u?num(i.qty)*u.f:NaN}
@@ -133,21 +136,51 @@ function lineCost(i,a,unit){
   const p=num(i.price);if(!(p>=0))return{err:'price'};
   return{q:r.q,c:p*r.q/baseQty(i)};
 }
-const ERRS={amt:['Walang dami','No amount'],pack:['Walang laki ng pack','No pack size'],price:['Walang presyo','No price'],gc:['Kailangan ang timbang ng 1 tasa','Needs the weight of 1 cup'],gp:['Kailangan ang timbang ng 1 piraso','Needs the weight of 1 piece'],unit:['Maling sukat','Wrong unit'],gone:['Wala na sa listahan','No longer in the list']};
+const ERRS={amt:['Walang dami','No amount'],pack:['Walang laki ng pack','No pack size'],price:['Walang presyo','No price'],gc:['Kailangan ang timbang ng 1 tasa','Needs the weight of 1 cup'],gp:['Kailangan ang timbang ng 1 piraso','Needs the weight of 1 piece'],unit:['Maling sukat','Wrong unit'],gone:['Wala na sa listahan','No longer in the list'],cycle:['Ginagamit ang sarili nito','Uses itself'],suberr:['Kulang ang sub-recipe','Sub-recipe is incomplete']};
 const errText=e=>ERRS[e]?L(ERRS[e][0],ERRS[e][1]):e;
 function ohMonthly(o){const a=num(o.amt)||0;if(o.per==='y')return a/12;if(o.per==='eq')return pos(num(o.life))?a/num(o.life):0;return a}
 function monthlyOH(){return S.oh.reduce((s,o)=>s+ohMonthly(o),0)}
-function totalBPM(){return S.prods.reduce((s,p)=>s+(pos(num(p.bpm))?num(p.bpm):0),0)}
+const sells=()=>S.prods.filter(p=>p.kind!=='sub');
+function totalBPM(){return sells().reduce((s,p)=>s+(pos(num(p.bpm))?num(p.bpm):0),0)}
+// oven or stove minutes of one batch (preheat + loads × minutes per load)
+function prodMins(p){if(p.emode==='none')return 0;const cap=num(p.cap),made=num(p.made);const loads=pos(cap)&&pos(made)?Math.ceil(made/cap-1e-9):1;return (Math.max(0,num(p.pre))||0)+loads*(Math.max(0,num(p.mpl))||0)}
+// weight of one batch when sharing monthly costs: equal per batch, by oven/stove minutes, or by labor hours
+function ohMode(){const m=S.set.ohMode;if(m==='batch')return 'batch';const tw=sells().reduce((s,p)=>s+(pos(num(p.bpm))?num(p.bpm)*ohUnit(p,m):0),0);return tw>0?m:'batch'}
+function ohUnit(p,m){return m==='time'?prodMins(p):m==='labor'?Math.max(0,num(p.hrs))||0:1}
+function ohPerBatch(p){const F=monthlyOH(),m=ohMode();if(!(F>0)||p.kind==='sub'||!pos(num(p.bpm)))return 0;const tw=sells().reduce((s,x)=>s+(pos(num(x.bpm))?num(x.bpm)*ohUnit(x,m):0),0);return tw>0?F*ohUnit(p,m)/tw:0}
 function pctIn(v,def){const x=num(v);return isFinite(x)?Math.min(Math.max(x,0),99.9):def}
 
-function compute(p){
-  const st=S.set,r={errs:[],lines:[],plines:[]};
+// a sub-recipe (dough, frosting, filling) used inside another product behaves like an ingredient:
+// its "pack" is one batch of it (yield), and its "price" is that batch's cost
+function subYield(p){return U[p.yu]?num(p.yq)*U[p.yu].f:NaN}
+function src(iid,seen){
+  if(!iid)return null;
+  if(iid.slice(0,2)!=='s:')return ING(iid)||null;
+  const sp=PROD(iid.slice(2));if(!sp||sp.kind!=='sub')return null;
+  if(seen&&seen.has(sp.id))return{id:iid,name:sp.name||'—',sub:1,cycle:1};
+  const rs=compute(sp,new Set(seen||[]));
+  return{id:iid,name:sp.name||'—',sub:1,qty:sp.yq,unit:sp.yu,price:String(rs.total),gc:sp.ygc,gp:'',gcm:'1',bad:!rs.ok||rs.errs.length>0};
+}
+function compute(p,seen){
+  seen=seen||new Set();seen.add(p.id);
+  const st=S.set,r={errs:[],lines:[],plines:[],sub:p.kind==='sub'};
   let ing=0;
-  p.items.forEach((it,ix)=>{const g=ING(it.iid);if(!g){if(it.iid)r.errs.push({ix,name:'?',err:'gone'});r.lines.push({ix,c:0,err:it.iid?'gone':'pick'});return}
+  p.items.forEach((it,ix)=>{const g=src(it.iid,seen);if(!g){if(it.iid)r.errs.push({ix,name:'?',err:'gone'});r.lines.push({ix,c:0,err:it.iid?'gone':'pick'});return}
+    if(g.cycle||g.bad){const e=g.cycle?'cycle':'suberr';r.errs.push({ix,name:g.name,err:e});r.lines.push({ix,name:g.name,c:0,err:e});return}
     const lc=lineCost(g,amt(it.amt),it.unit);
     if(lc.err){r.errs.push({ix,name:g.name,err:lc.err});r.lines.push({ix,name:g.name,c:0,err:lc.err});return}
-    ing+=lc.c;r.lines.push({ix,iid:g.id,name:g.name,c:lc.c,q:lc.q})});
+    ing+=lc.c;r.lines.push({ix,iid:g.id,name:g.name,c:lc.c,q:lc.q,unit:it.unit,sub:!!g.sub})});
   r.ing=ing;r.waste=pctIn(p.waste,0);r.ingW=ing*(1+r.waste/100);
+  if(r.sub){
+    r.cap=num(p.cap);r.loads=1;r.mins=prodMins(p);r.en=0;r.enNote='';
+    if(p.emode==='lpg'){const tp=num(st.lpgPrice),th=num(st.lpgHours);if(pos(tp)&&pos(th))r.en=tp/(th*60)*r.mins;else if(r.mins>0)r.enNote='lpgset'}
+    else if(p.emode==='elec'){const w=num(p.watts),k=num(st.kwh);const d=pctIn(p.duty,100)/100;if(pos(w)&&pos(k)){r.kwh=w/1000*r.mins/60*d;r.en=r.kwh*k}else if(r.mins>0)r.enNote='elecset'}
+    else if(p.emode==='manual')r.en=Math.max(0,num(p.eman))||0;
+    r.rate=pos(num(p.rate))?num(p.rate):Math.max(0,num(st.labor))||0;r.hrs=Math.max(0,num(p.hrs))||0;r.lab=r.hrs*r.rate;
+    r.oth=p.other.reduce((s,o)=>s+(Math.max(0,num(o.amt))||0),0);r.pk=0;r.oh=0;
+    r.var=r.ingW+r.en+r.lab+r.oth;r.total=r.var;r.yb=subYield(p);r.ok=pos(r.yb)&&p.items.length>0;r.perBase=r.ok?r.total/r.yb:NaN;
+    return r;
+  }
   r.made=num(p.made);r.rej=Math.max(0,num(p.rej)||0);r.good=r.made-r.rej;
   r.perPack=Math.max(1,Math.round(num(p.perPack))||1);r.packs=r.good/r.perPack;
   r.ok=pos(r.made)&&pos(r.good);
@@ -171,7 +204,7 @@ function compute(p){
   r.oth=p.other.reduce((s,o)=>s+(Math.max(0,num(o.amt))||0),0);
   // overhead shared by batches made in a month
   r.ohM=monthlyOH();r.tb=totalBPM();r.bpm=num(p.bpm);
-  r.oh=r.ohM>0&&r.tb>0&&pos(r.bpm)?r.ohM/r.tb:0;
+  r.oh=ohPerBatch(p);r.ohMode=ohMode();
   r.var=r.ingW+r.pk+r.en+r.lab+r.oth;r.total=r.var+r.oh;
   r.cpc=r.ok?r.total/r.good:NaN;r.cpu=r.ok?r.total/r.packs:NaN;r.vpu=r.ok?r.var/r.packs:NaN;
   // price
@@ -191,6 +224,39 @@ function compute(p){
   r.comp=num(p.comp);
   r.costAt=num(p.costAt);
   return r;
+}
+
+// ================= checks: likely typos and rough estimates =================
+function gramsOf(g,q){const k=kindOf(g);if(k==='w')return q;if(k==='v')return pos(num(g.gc))?q/CUP*num(g.gc):q;if(k==='c')return pos(num(g.gp))?q*num(g.gp):NaN;return NaN}
+function checks(p,r){
+  const out=[],add=(tl,en)=>out.push(L(tl,en));
+  const items=r.lines.filter(l=>l.iid&&!l.err).map(l=>({l,g:src(l.iid)})).filter(x=>x.g);
+  const unit=r.sub?'':r.perPack>1?L('pack','pack'):L('piraso','piece');
+  items.forEach(({l,g})=>{if(g.sub)return;const bq=baseQty(g);
+    if(bq>0&&l.q>40*bq)add('Napakarami ng '+g.name+': '+fq(l.q/bq)+' pack sa isang batch. Tama ba ang dami at sukat (gramo o kilo, kutsara o tasa)?','A lot of '+g.name+': '+fq(l.q/bq)+' packs in one batch. Are the amount and unit right (grams or kilos, spoon or cup)?');
+    const k=kindOf(g),pb=perBase(g);
+    if(k!=='c'&&isFinite(pb)){const perK=pb*1000,u=k==='v'?L('litro','liter'):L('kilo','kilo');
+      if(perK>10000)add('Mukhang mahal ang '+g.name+': '+peso(perK,0)+' kada '+u+'. Tama ba ang laman ng pack (hal. 1 kilo at hindi 1 gramo)?',g.name+' looks expensive: '+peso(perK,0)+' per '+u+'. Is the pack size right (e.g. 1 kilo, not 1 gram)?');
+      else if(perK>0&&perK<2)add('Mukhang mura ang '+g.name+': '+peso(perK,2)+' kada '+u+'. Tama ba ang presyo at laman ng pack?',g.name+' looks cheap: '+peso(perK,2)+' per '+u+'. Are the price and pack size right?')}
+  });
+  if(items.length>=3&&r.ing>0){const top=items.reduce((a,b)=>b.l.c>a.l.c?b:a);if(top.l.c/r.ing>.85)add('Ang '+top.g.name+' ay '+pct(top.l.c/r.ing)+' ng gastos sa sangkap. Kung hindi ito inaasahan, suriin ang dami o presyo nito.',top.g.name+' is '+pct(top.l.c/r.ing)+' of the ingredient cost. If that is unexpected, check its amount or price.')}
+  let grams=0,known=0;items.forEach(({l,g})=>{const x=gramsOf(g,l.q);if(isFinite(x)){grams+=x;known+=l.c}});
+  const enough=r.ing>0&&known/r.ing>.6;
+  if(!r.sub&&pos(r.made)&&enough){const per=grams/r.made;
+    if(per>3000)add('Mga '+fq(Math.round(per))+' g ng sangkap kada piraso. Tama ba ang bilang ng nagagawa o ang dami ng sangkap?','About '+fq(Math.round(per))+' g of ingredients per piece. Are the pieces made or the amounts right?');
+    else if(per<1)add('Wala pang 1 g ng sangkap kada piraso. Tama ba ang bilang ng nagagawa o ang sukat (gramo o kilo)?','Less than 1 g of ingredients per piece. Are the pieces made or the units (grams or kilos) right?')}
+  if(r.sub&&enough&&U[p.yu]&&U[p.yu].k==='w'&&pos(r.yb)){const ratio=r.yb/grams;
+    if(ratio>2||ratio<.3)add('Ang dami ng nagagawa ('+fq(r.yb)+' g) ay malayo sa timbang ng mga sangkap (mga '+fq(Math.round(grams))+' g). Tama ba?','The yield ('+fq(r.yb)+' g) is far from the weight of the ingredients (about '+fq(Math.round(grams))+' g). Is it right?')}
+  if(r.hrs>16)add('Higit 16 na oras ang paggawa ng isang batch. Tama ba ang oras?','Over 16 labor hours for one batch. Are the hours right?');
+  if(num(p.mpl)>240)add('Higit 4 na oras kada salang. Tama ba ang minuto?','Over 4 hours per load. Are the minutes right?');
+  if(!r.sub&&isFinite(r.markup)&&r.markup>4&&!r.errs.length)add('Napakalaki ng patong ('+pct(r.markup)+'). Baka may kulang na sangkap, packaging o gastos.','A very large markup ('+pct(r.markup)+'). An ingredient, packaging or cost may be missing.');
+  // cup and spoon weights are estimates unless the seller weighed their own cup
+  const cups=items.filter(({l,g})=>!g.sub&&kindOf(g)!=='v'&&!g.gcm&&(l.unit==='tasa'||l.unit==='kutsara'||l.unit==='kutsarita'));
+  if(cups.length){const c=cups.reduce((a,x)=>a+x.l.c,0)*(1+r.waste/100),names=[...new Set(cups.map(x=>x.g.name))].join(', ');
+    const per=!r.sub&&r.packs>0?c*.15/r.packs:NaN;
+    add('Tasa o kutsara ang sukat ng '+names+'. Tantiya lang ang timbang ng 1 tasa, kaya puwedeng ±15% ang gastos nila'+(isFinite(per)?' (mga ±'+small(per)+' kada '+unit+')':' (mga ±'+peso(c*.15)+' kada batch)')+'. Timbangin ang isang tasa sa sarili mong kusina at ilagay sa sangkap, o isulat ang recipe sa gramo.',
+        names+' '+(cups.length>1?'are':'is')+' measured in cups or spoons. The weight of 1 cup is an estimate, so their cost can be off by ±15%'+(isFinite(per)?' (about ±'+small(per)+' per '+unit+')':' (about ±'+peso(c*.15)+' per batch)')+'. Weigh a cup in your own kitchen and enter it on the ingredient, or write the recipe in grams.')}
+  return out;
 }
 
 // ================= insights (optimization guide for this product) =================
@@ -265,7 +331,7 @@ function showTab(t){tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selecte
 tabs.forEach((t,i)=>{t.addEventListener('click',()=>showTab(t));t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];showTab(n);n.focus()}})});
 let cur=null;// id of product open in the editor
 
-function renderAll(){renderProds();renderIngs();renderOH();renderBE();if(cur&&PROD(cur))renderEditor();}
+function renderAll(){renderProds();renderIngs();renderOH();renderBE();bkBar();bkInfo();protect();if(cur&&PROD(cur))renderEditor();}
 
 // ---------- product list ----------
 function renderProds(){
@@ -273,10 +339,14 @@ function renderProds(){
   if(!S.prods.length){
     box.innerHTML='<div class="empty"><p><b>'+L('Wala pang produkto.','No products yet.')+'</b> '+L('Magdagdag ng produkto at ilagay ang recipe ng isang batch. Kukuwentahin ang gastos kada piraso at ang tamang presyo.','Add a product and enter the recipe for one batch. It works out the cost per piece and the right price.')+'</p><button type="button" class="ghost" id="sample">🍪 '+L('Subukan ang halimbawa: chocolate chip cookies','Try the example: chocolate chip cookies')+'</button></div>';
     return}
-  box.innerHTML=S.prods.map(p=>{const r=compute(p);const u=r.perPack>1?L('pack ng ','pack of ')+r.perPack:L('piraso','piece');
+  const sell=S.prods.filter(p=>p.kind!=='sub'),subs=S.prods.filter(p=>p.kind==='sub');
+  box.innerHTML=sell.map(p=>{const r=compute(p);const u=r.perPack>1?L('pack ng ','pack of ')+r.perPack:L('piraso','piece');
     const flag=!r.ok||r.errs.length?'<span class="pill warn">'+L('Kulang','Incomplete')+'</span>':r.price<=r.cpu?'<span class="pill bad">'+L('Lugi','Loss')+'</span>':r.margin<.2?'<span class="pill warn">'+L('Maliit ang tubo','Thin profit')+'</span>':'<span class="pill ok">'+pct(r.margin)+' '+L('tubo','margin')+'</span>';
-    return '<button type="button" class="pcard" data-open="'+esc(p.id)+'"><span class="pn">'+esc(p.name||L('Walang pangalan','Untitled'))+'</span><span class="pm">'+L('Gastos','Cost')+' '+peso(r.cpu)+' · '+L('Presyo','Price')+' '+peso(r.price)+' <small>/ '+esc(u)+'</small></span>'+flag+'</button>'}).join('');
+    return '<button type="button" class="pcard" data-open="'+esc(p.id)+'"><span class="pn">'+esc(p.name||L('Walang pangalan','Untitled'))+'</span><span class="pm">'+L('Gastos','Cost')+' '+peso(r.cpu)+' · '+L('Presyo','Price')+' '+peso(r.price)+' <small>/ '+esc(u)+'</small></span>'+flag+'</button>'}).join('')
+   +(subs.length?'<h3>'+L('Sub-recipe (pang-sangkap sa ibang produkto)','Sub-recipes (used inside other products)')+'</h3>'+subs.map(p=>{const r=compute(p);
+     return '<button type="button" class="pcard" data-open="'+esc(p.id)+'"><span class="pn">'+esc(p.name||L('Walang pangalan','Untitled'))+'</span><span class="pm">'+L('Isang batch: ','One batch: ')+peso(r.total)+' · '+subPer(p,r)+'</span><span class="pill '+(r.ok&&!r.errs.length?'ok':'warn')+'">Sub-recipe</span></button>'}).join(''):'');
 }
+function subPer(p,r){if(!r.ok)return '—';const k=U[p.yu].k;return k==='c'?small(r.perBase)+' / '+L('piraso','piece'):peso(r.perBase*100)+' / 100 '+(k==='v'?'ml':'g')}
 // ---------- ingredient library ----------
 function renderIngs(){
   const box=$('ilist');const g=t=>S.ings.filter(i=>i.type===t).sort((a,b)=>a.name.localeCompare(b.name));
@@ -294,7 +364,17 @@ function renderOH(){
   const st=S.set;['lpgPrice','lpgHours','kwh','labor','round','fee'].forEach(k=>{const e=$('s-'+k);if(e&&document.activeElement!==e)e.value=st[k]||''});
   rateHints();
 }
-function ohTotal(){const m=monthlyOH(),tb=totalBPM();$('ohsum').innerHTML='<div class="row big"><span>'+L('Kabuuang buwanang gastos','Total monthly costs')+'</span><b>'+peso(m)+'</b></div><div class="row"><span>'+L('Batch kada buwan (lahat ng produkto)','Batches a month (all products)')+'</span><b>'+fq(tb)+'</b></div><div class="row"><span>'+L('Bahagi kada batch','Share per batch')+'</span><b>'+(tb>0?peso(m/tb):'—')+'</b></div>'+(m>0&&!tb?'<p class="hint">'+L('Ilagay ang "Batch kada buwan" sa bawat produkto para maihati ito.','Enter "Batches a month" on each product so this can be shared.')+'</p>':'')}
+function ohTotal(){
+  const m=monthlyOH(),tb=totalBPM(),mode=ohMode(),want=S.set.ohMode;
+  const rows=sells().filter(p=>pos(num(p.bpm)));
+  let h='<div class="row big"><span>'+L('Kabuuang buwanang gastos','Total monthly costs')+'</span><b>'+peso(m)+'</b></div>'
+   +'<label class="f" style="margin:10px 0"><span>'+L('Paano hahatiin sa mga produkto','How to share it across products')+'</span><select id="s-ohMode">'+opt('batch',L('Pantay kada batch','Equally per batch'),want==='batch')+opt('time',L('Ayon sa minuto sa oven o kalan','By oven or stove minutes'),want==='time')+opt('labor',L('Ayon sa oras ng paggawa','By labor hours'),want==='labor')+'</select><small>'+L('Kung matagal sa oven o mahirap gawin ang isang produkto, mas malaki ang dapat nitong pasanin.','A product that takes longer in the oven or more work should carry more.')+'</small></label>';
+  if(want!=='batch'&&mode==='batch'&&rows.length)h+='<p class="hint">'+L('Wala pang minuto o oras sa mga produkto, kaya pantay kada batch muna.','Products have no minutes or hours yet, so it is shared equally per batch for now.')+'</p>';
+  if(m>0&&rows.length)h+='<div class="tw" tabindex="0" role="region" aria-label="'+esc(L('Bahagi ng bawat produkto','Each product\'s share'))+'"><table class="t"><thead><tr><th>'+L('Produkto','Product')+'</th><th class="n">'+L('Batch/buwan','Batches/month')+'</th><th class="n">'+L('Kada batch','Per batch')+'</th><th class="n">'+L('Kada buwan','Per month')+'</th></tr></thead><tbody>'
+   +rows.map(p=>{const b=ohPerBatch(p);return '<tr><td>'+esc(p.name||'—')+'</td><td class="n">'+fq(num(p.bpm))+'</td><td class="n">'+peso(b)+'</td><td class="n">'+peso(b*num(p.bpm))+'</td></tr>'}).join('')+'</tbody></table></div>';
+  if(m>0&&!tb)h+='<p class="hint">'+L('Ilagay ang "Batch kada buwan" sa bawat produkto para maihati ito.','Enter "Batches a month" on each product so this can be shared.')+'</p>';
+  $('ohsum').innerHTML=h;
+}
 function rateHints(){const tp=num(S.set.lpgPrice),th=num(S.set.lpgHours);$('lpgHint').textContent=pos(tp)&&pos(th)?L('Gastos sa gas: ','Gas cost: ')+small(tp/(th*60))+L(' kada minuto, ',' a minute, ')+peso(tp/th)+L(' kada oras',' an hour'):L('Halimbawa: kung ₱1,300 ang tangke at 20 oras ng pagbe-bake ang natatapos mo bago maubos, ilagay ang 1300 at 20.','Example: if a tank costs ₱1,300 and lasts 20 hours of baking, enter 1300 and 20.')}
 
 // ================= product editor =================
@@ -302,47 +382,54 @@ function openEditor(id,push){cur=id;$('plist').hidden=true;$('pbar').hidden=true
 function closeEditor(silent){cur=null;$('ed').hidden=true;$('ed').innerHTML='';$('plist').hidden=false;$('pbar').hidden=false;$('stick').hidden=true;renderProds();if(!silent&&history.state&&history.state.ed)history.back()}
 window.addEventListener('popstate',()=>{if(cur){cur=null;$('ed').hidden=true;$('ed').innerHTML='';$('plist').hidden=false;$('pbar').hidden=false;$('stick').hidden=true;renderProds()}});
 
-function ingOptions(sel,type){
+function ingOptions(sel,type,self){
   const list=S.ings.filter(i=>i.type===type).sort((a,b)=>a.name.localeCompare(b.name));
-  return opt('',L('— Pumili —','— Choose —'),!sel)+list.map(i=>opt(i.id,i.name+' ('+fq(num(i.qty))+' '+ul(i.unit)+')',i.id===sel)).join('')+opt('__new',L('+ Bagong '+(type==='pack'?'packaging':'sangkap')+'…','+ New '+(type==='pack'?'packaging':'ingredient')+'…'),false);
+  const subs=type==='ing'?S.prods.filter(x=>x.kind==='sub'&&x.id!==self).sort((a,b)=>(a.name||'').localeCompare(b.name||'')):[];
+  return opt('',L('— Pumili —','— Choose —'),!sel)+list.map(i=>opt(i.id,i.name+' ('+fq(num(i.qty))+' '+ul(i.unit)+')',i.id===sel)).join('')
+   +(subs.length?'<optgroup label="Sub-recipe">'+subs.map(x=>opt('s:'+x.id,(x.name||'—')+' ('+fq(num(x.yq))+' '+ul(x.yu)+')','s:'+x.id===sel)).join('')+'</optgroup>':'')
+   +opt('__new',L('+ Bagong '+(type==='pack'?'packaging':'sangkap')+'…','+ New '+(type==='pack'?'packaging':'ingredient')+'…'),false);
 }
 function unitOptions(sel){return USE_UNITS.map(u=>opt(u,ul(u),u===sel)).join('')}
 function fld(key,label,val,o){o=o||{};return '<label class="f'+(o.cls?' '+o.cls:'')+'"'+(o.hide?' hidden':'')+(o.id?' id="'+o.id+'"':'')+'><span>'+label+'</span><input type="text" data-f="'+key+'" value="'+esc(val)+'"'+(o.num!==false?' inputmode="'+(o.int?'numeric':'decimal')+'"':'')+' autocomplete="off"'+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+(o.max?' maxlength="'+o.max+'"':'')+'>'+(o.hint?'<small>'+o.hint+'</small>':'')+'</label>'}
 
 function renderEditor(){
   const p=PROD(cur);if(!p){closeEditor(true);return}
-  const st=S.set,ed=$('ed');
-  const lr=(it,i)=>'<div class="line" data-row="items" data-i="'+i+'"><label class="f c-name"><span>'+L('Sangkap','Ingredient')+'</span><select data-k="iid">'+ingOptions(it.iid,'ing')+'</select></label><label class="f c-amt"><span>'+L('Dami','Amount')+'</span><input type="text" data-k="amt" value="'+esc(it.amt)+'" inputmode="decimal" autocomplete="off" placeholder="1 1/2"></label><label class="f c-unit"><span>'+L('Sukat','Unit')+'</span><select data-k="unit">'+unitOptions(it.unit)+'</select></label><output class="c-cost" data-lc="'+i+'"></output><button type="button" class="rm" data-rm="items" data-i="'+i+'" aria-label="'+esc(L('Alisin','Remove'))+'">✕</button></div>';
+  const st=S.set,ed=$('ed'),sub=p.kind==='sub';
+  const lr=(it,i)=>'<div class="line" data-row="items" data-i="'+i+'"><label class="f c-name"><span>'+L('Sangkap','Ingredient')+'</span><select data-k="iid">'+ingOptions(it.iid,'ing',p.id)+'</select></label><label class="f c-amt"><span>'+L('Dami','Amount')+'</span><input type="text" data-k="amt" value="'+esc(it.amt)+'" inputmode="decimal" autocomplete="off" placeholder="1 1/2"></label><label class="f c-unit"><span>'+L('Sukat','Unit')+'</span><select data-k="unit">'+unitOptions(it.unit)+'</select></label><output class="c-cost" data-lc="'+i+'"></output><button type="button" class="rm" data-rm="items" data-i="'+i+'" aria-label="'+esc(L('Alisin','Remove'))+'">✕</button></div>';
   const pr=(it,i)=>'<div class="line" data-row="pack" data-i="'+i+'"><label class="f c-name"><span>Packaging</span><select data-k="iid">'+ingOptions(it.iid,'pack')+'</select></label><label class="f c-amt"><span>'+L('Dami','Qty')+'</span><input type="text" data-k="amt" value="'+esc(it.amt)+'" inputmode="decimal" autocomplete="off" placeholder="1"></label><label class="f c-unit"><span>'+L('Kada','Per')+'</span><select data-k="per">'+opt('pc',L('piraso','piece'),it.per==='pc')+opt('pack','pack',it.per==='pack')+opt('batch','batch',it.per==='batch')+'</select></label><output class="c-cost" data-plc="'+i+'"></output><button type="button" class="rm" data-rm="pack" data-i="'+i+'" aria-label="'+esc(L('Alisin','Remove'))+'">✕</button></div>';
   const or=(it,i)=>'<div class="line two" data-row="other" data-i="'+i+'"><label class="f c-name"><span>'+L('Gastos','Cost')+'</span><input type="text" data-k="name" value="'+esc(it.name)+'" maxlength="80" placeholder="'+esc(L('hal. Pamasahe sa pamimili','e.g. Fare to buy supplies'))+'"></label><label class="f c-amt"><span>'+L('₱ kada batch','₱ per batch')+'</span><input type="text" data-k="amt" value="'+esc(it.amt)+'" inputmode="decimal" autocomplete="off"></label><button type="button" class="rm" data-rm="other" data-i="'+i+'" aria-label="'+esc(L('Alisin','Remove'))+'">✕</button></div>';
-  const em=p.emode;
-  ed.innerHTML='<div class="edh"><button type="button" class="ghost" data-act="back">‹ '+L('Lahat ng produkto','All products')+'</button></div>'
-  +'<fieldset class="sec1"><legend>1. '+L('Produkto at dami ng nagagawa','Product and yield')+'</legend><div class="grid">'
-   +fld('name',L('Pangalan ng produkto','Product name'),p.name,{num:false,max:80,ph:L('hal. Chocolate chip cookies','e.g. Chocolate chip cookies'),cls:'wide'})
-   +fld('made',L('Ilang piraso ang nagagawa sa isang batch','Pieces made per batch'),p.made,{int:1,ph:'48'})
+  const em=p.emode;let n=1;const sec=t=>'<fieldset><legend>'+(n++)+'. '+t+'</legend>';
+  let h='<div class="edh"><button type="button" class="ghost" data-act="back">‹ '+L('Lahat ng produkto','All products')+'</button></div>'
+  +'<fieldset class="sec1"><legend>'+(n++)+'. '+(sub?L('Sub-recipe at dami ng nagagawa','Sub-recipe and yield'):L('Produkto at dami ng nagagawa','Product and yield'))+'</legend><div class="grid">'
+   +'<label class="f wide"><span>'+L('Uri','Type')+'</span><select data-f="kind">'+opt('sell',L('Produktong ibinebenta','A product I sell'),!sub)+opt('sub',L('Sub-recipe (dough, frosting, palaman, sauce)','Sub-recipe (dough, frosting, filling, sauce)'),sub)+'</select></label>'
+   +fld('name',L('Pangalan','Name'),p.name,{num:false,max:80,ph:sub?L('hal. Buttercream frosting','e.g. Buttercream frosting'):L('hal. Chocolate chip cookies','e.g. Chocolate chip cookies'),cls:'wide'});
+  if(sub)h+=fld('yq',L('Dami ng nagagawa sa isang batch','Amount one batch makes'),p.yq,{ph:'800',hint:L('Timbangin ang buong batch kung kaya.','Weigh the whole batch if you can.')})
+     +'<label class="f"><span>'+L('Sukat','Unit')+'</span><select data-f="yu">'+['g','kg','ml','L','pc'].map(u=>opt(u,ul(u),u===p.yu)).join('')+'</select></label>'
+     +fld('ygc',L('Timbang ng 1 tasa nito (gramo, opsyonal)','Weight of 1 cup of it (grams, optional)'),p.ygc,{hint:L('Para magamit ang tasa o kutsara nito sa ibang recipe.','Lets other recipes use cups or spoons of it.')});
+  else h+=fld('made',L('Ilang piraso ang nagagawa sa isang batch','Pieces made per batch'),p.made,{int:1,ph:'48'})
    +fld('rej',L('Ilan ang karaniwang sira, tikim o bigay','Usual rejects, tastes or freebies'),p.rej,{int:1,ph:'0',hint:L('Hindi ito maibebenta, kaya ang gastos nila ay pasan ng iba.','These are not sold, so the others carry their cost.')})
    +fld('perPack',L('Ilang piraso kada pack na ibinebenta','Pieces in each pack you sell'),p.perPack,{int:1,ph:'1',hint:L('1 kung tingi-tingi.','1 if sold by the piece.')})
-   +fld('bpm',L('Ilang batch kada buwan','Batches a month'),p.bpm,{ph:'8',hint:L('Para maihati ang buwanang gastos.','To share monthly costs.')})
-  +'</div></fieldset>'
-  +'<fieldset><legend>2. '+L('Sangkap para sa isang batch','Ingredients for one batch')+'</legend><p class="hint">'+L('Mas tama kung gramo ang gamit (timbangin). Kung tasa o kutsara, ginagamit ang karaniwang timbang ng 1 tasa ng sangkap na iyon. "Buong pack o lata" = ilang buong pack, hal. ½ lata ng condensada.','Grams are most accurate (weigh it). For cups or spoons, the usual weight of 1 cup of that ingredient is used. "Whole pack or can" = how many whole packs, e.g. ½ can of condensed milk.')+'</p>'
+   +fld('bpm',L('Ilang batch kada buwan','Batches a month'),p.bpm,{ph:'8',hint:L('Para maihati ang buwanang gastos.','To share monthly costs.')});
+  h+='</div>'+(sub?'<p class="hint">'+L('Lalabas ito sa listahan ng sangkap ng ibang produkto. Kapag nagbago ang presyo ng mga sangkap nito, magbabago rin ang lahat ng produktong gumagamit nito.','It will appear in the ingredient list of other products. When its ingredient prices change, every product using it updates.')+'</p>':'')+'</fieldset>'
+  +sec(L('Sangkap para sa isang batch','Ingredients for one batch'))+'<p class="hint">'+L('Mas tama kung gramo ang gamit (timbangin). Kung tasa o kutsara, ginagamit ang karaniwang timbang ng 1 tasa ng sangkap na iyon. "Buong pack o lata" = ilang buong pack, hal. ½ lata ng condensada.','Grams are most accurate (weigh it). For cups or spoons, the usual weight of 1 cup of that ingredient is used. "Whole pack or can" = how many whole packs, e.g. ½ can of condensed milk.')+'</p>'
    +'<div class="lines">'+p.items.map(lr).join('')+'</div><button type="button" class="add" data-add="items">+ '+L('Sangkap','Ingredient')+'</button>'
-   +'<div class="grid">'+fld('waste',L('Palugit sa sayang na sangkap (%)','Allowance for wasted ingredients (%)'),p.waste,{ph:'3',hint:L('Naiiwan sa bowl, natapon, natikman. Karaniwan 2–5%.','Left in the bowl, spilled, tasted. Usually 2–5%.')})+'</div></fieldset>'
-  +'<fieldset><legend>3. Packaging</legend><p class="hint">'+L('Kada piraso (hal. wax paper), kada pack (pouch, sticker, kahon) o kada batch (hal. tape).','Per piece (e.g. wax paper), per pack (pouch, sticker, box) or per batch (e.g. tape).')+'</p><div class="lines">'+p.pack.map(pr).join('')+'</div><button type="button" class="add" data-add="pack">+ Packaging</button></fieldset>'
-  +'<fieldset><legend>4. '+L('Pagluluto o pagbe-bake','Cooking or baking')+'</legend><div class="grid">'
+   +'<div class="grid">'+fld('waste',L('Palugit sa sayang na sangkap (%)','Allowance for wasted ingredients (%)'),p.waste,{ph:'3',hint:L('Naiiwan sa bowl, natapon, natikman. Karaniwan 2–5%.','Left in the bowl, spilled, tasted. Usually 2–5%.')})+'</div></fieldset>';
+  if(!sub)h+=sec('Packaging')+'<p class="hint">'+L('Kada piraso (hal. wax paper), kada pack (pouch, sticker, kahon) o kada batch (hal. tape).','Per piece (e.g. wax paper), per pack (pouch, sticker, box) or per batch (e.g. tape).')+'</p><div class="lines">'+p.pack.map(pr).join('')+'</div><button type="button" class="add" data-add="pack">+ Packaging</button></fieldset>';
+  h+=sec(L('Pagluluto o pagbe-bake','Cooking or baking'))+'<div class="grid">'
    +'<label class="f"><span>'+L('Gamit','Uses')+'</span><select data-f="emode">'+opt('lpg','LPG (gas)',em==='lpg')+opt('elec',L('Kuryente (electric oven)','Electricity (electric oven)'),em==='elec')+opt('manual',L('Uling, kahoy o iba (₱ kada batch)','Charcoal, wood or other (₱ per batch)'),em==='manual')+opt('none',L('Wala (hindi niluluto)','None (not cooked)'),em==='none')+'</select></label>'
    +fld('pre',L('Minuto ng preheat','Preheat minutes'),p.pre,{int:1,ph:'10',hide:em==='manual'||em==='none'})
-   +fld('mpl',L('Minuto kada salang','Minutes per load'),p.mpl,{int:1,ph:'12',hide:em==='manual'||em==='none'})
-   +fld('cap',L('Ilang piraso ang kasya kada salang','Pieces that fit per load'),p.cap,{int:1,ph:'12',hint:L('Para malaman kung ilang salang, at kung puno ang oven.','To know how many loads, and if the oven is full.'),hide:em==='none'})
+   +fld('mpl',sub?L('Minuto ng pagluluto','Cooking minutes'):L('Minuto kada salang','Minutes per load'),p.mpl,{int:1,ph:'12',hide:em==='manual'||em==='none'})
+   +(sub?'':fld('cap',L('Ilang piraso ang kasya kada salang','Pieces that fit per load'),p.cap,{int:1,ph:'12',hint:L('Para malaman kung ilang salang, at kung puno ang oven.','To know how many loads, and if the oven is full.'),hide:em==='none'}))
    +fld('watts',L('Watts ng oven (nasa label)','Oven watts (on its label)'),p.watts,{int:1,ph:'1500',hide:em!=='elec'})
    +fld('duty',L('Bahagi ng oras na umiinit (%)','Share of time heating (%)'),p.duty,{ph:'100',hide:em!=='elec',hint:L('100% ang pinakaligtas. Kung sinukat mo sa metro, ilagay ang totoo.','100% is the safest. If you measured with the meter, enter the real figure.')})
    +fld('eman',L('₱ kada batch','₱ per batch'),p.eman,{hide:em!=='manual'})
   +'</div><p class="hint" id="enHint"></p></fieldset>'
-  +'<fieldset><legend>5. '+L('Oras ng paggawa (labor)','Labor')+'</legend><div class="grid">'
+  +sec(L('Oras ng paggawa (labor)','Labor'))+'<div class="grid">'
    +fld('hrs',L('Ilang oras ang isang batch (lahat ng gumagawa)','Hours per batch (all workers)'),p.hrs,{ph:'2',hint:L('Mula paghahanda hanggang pag-pack at paglinis.','From prep to packing and clean-up.')})
    +fld('rate',L('Bayad kada oras','Pay per hour'),p.rate,{ph:'₱ '+(st.labor||''),hint:L('Blangko = rate sa Buwanang gastos › Mga rate.','Blank = rate in Monthly costs › Rates.')})
   +'</div></fieldset>'
-  +'<fieldset><legend>6. '+L('Iba pang gastos kada batch','Other costs per batch')+'</legend><div class="lines">'+p.other.map(or).join('')+'</div><button type="button" class="add" data-add="other">+ '+L('Gastos','Cost')+'</button></fieldset>'
-  +'<fieldset><legend>7. '+L('Presyo','Price')+'</legend><div class="grid">'
+  +sec(L('Iba pang gastos kada batch','Other costs per batch'))+'<div class="lines">'+p.other.map(or).join('')+'</div><button type="button" class="add" data-add="other">+ '+L('Gastos','Cost')+'</button></fieldset>';
+  if(!sub)h+=sec(L('Presyo','Price'))+'<div class="grid">'
    +'<label class="f"><span>'+L('Paraan','Method')+'</span><select data-f="method">'+opt('markup',L('Patong (markup) sa gastos','Markup on cost'),p.method!=='margin')+opt('margin',L('Tubo (margin) sa presyo','Margin on price'),p.method==='margin')+'</select></label>'
    +fld('pct',p.method==='margin'?L('Gustong tubo (%)','Target margin (%)'):L('Gustong patong (%)','Target markup (%)'),p.pct,{ph:'50'})
    +fld('fee',L('Bawas sa benta (%)','Taken from each sale (%)'),p.fee,{ph:st.fee||'0',hint:L('Hal. buwis na 3% o 8%, o fee ng GCash/card. Blangko = nasa Mga rate.','E.g. 3% or 8% tax, or GCash/card fees. Blank = from Rates.')})
@@ -351,11 +438,12 @@ function renderEditor(){
    +fld('price',L('Presyong gagamitin mo','Price you will use'),p.price,{ph:L('Blangko = mungkahi','Blank = suggested'),id:'priceF'})
    +fld('disc',L('Diskwento sa reseller (%)','Reseller discount (%)'),p.disc,{ph:'20'})
    +fld('comm',L('Komisyon ng delivery app (%)','Delivery app commission (%)'),p.comm,{ph:'25'})
-  +'</div><div class="btns"><button type="button" class="ghost" data-act="usesugg">'+L('Gamitin ang mungkahing presyo','Use the suggested price')+'</button></div></fieldset>'
-  +'<label class="f wide"><span>'+L('Tala (paraan, oven temp, supplier)','Notes (method, oven temp, supplier)')+'</span><textarea data-f="note" rows="3" maxlength="400">'+esc(p.note)+'</textarea></label>'
+  +'</div><div class="btns"><button type="button" class="ghost" data-act="usesugg">'+L('Gamitin ang mungkahing presyo','Use the suggested price')+'</button></div></fieldset>';
+  h+='<label class="f wide"><span>'+L('Tala (paraan, oven temp, supplier)','Notes (method, oven temp, supplier)')+'</span><textarea data-f="note" rows="3" maxlength="400">'+esc(p.note)+'</textarea></label>'
   +'<section class="res" aria-live="polite" id="res"></section>'
   +'<section class="shop"><h3>🛒 '+L('Listahan ng bibilhin','Shopping list')+'</h3><label class="f" style="max-width:220px"><span>'+L('Ilang batch ang gagawin','Batches to make')+'</span><input type="text" id="shopN" inputmode="numeric" value="1" autocomplete="off"></label><div id="shop"></div></section>'
-  +'<div class="btns end"><button type="button" class="ghost" data-act="print">🖨️ '+L('I-print ang costing sheet','Print the costing sheet')+'</button><button type="button" class="ghost" data-act="dup">'+L('Kopyahin','Duplicate')+'</button><button type="button" class="ghost danger" data-act="del">'+L('Burahin','Delete')+'</button></div>';
+  +'<div class="btns end">'+(sub?'':'<button type="button" class="ghost" data-act="print">🖨️ '+L('I-print ang costing sheet','Print the costing sheet')+'</button>')+'<button type="button" class="ghost" data-act="dup">'+L('Kopyahin','Duplicate')+'</button><button type="button" class="ghost danger" data-act="del">'+L('Burahin','Delete')+'</button></div>';
+  ed.innerHTML=h;
   update();
 }
 
@@ -363,11 +451,23 @@ function update(){
   const p=PROD(cur);if(!p)return;const r=compute(p);const ed=$('ed');
   r.lines.forEach(l=>{const o=ed.querySelector('[data-lc="'+l.ix+'"]');if(o){o.className='c-cost'+(l.err?' err':'');o.textContent=l.err==='pick'?'':l.err?errText(l.err):peso(l.c)}});
   r.plines.forEach(l=>{const o=ed.querySelector('[data-plc="'+l.ix+'"]');if(o){o.className='c-cost'+(l.err?' err':'');o.textContent=l.err==='pick'?'':l.err?errText(l.err):peso(l.c)+(isFinite(l.each)&&p.pack[l.ix].per!=='batch'?' ('+small(l.each)+' '+L('bawat isa','each')+')':'')}});
-  const eh=$('enHint');if(eh){eh.textContent=p.emode==='none'?'':p.emode==='manual'?(pos(r.cap)?r.loads+' '+L('salang','loads'):''):(r.loads+' '+L('salang','load'+(r.loads>1?'s':''))+' · '+fq(r.mins)+' '+L('minuto','minutes')+(r.en>0?' · '+peso(r.en):'')+(r.enNote==='lpgset'?' · '+L('Ilagay ang presyo at tagal ng tangke sa Mga rate.','Enter the tank price and hours in Rates.'):''))}
-  $('res').innerHTML=resultHTML(p,r);
+  const eh=$('enHint');if(eh){eh.textContent=p.emode==='none'?'':p.emode==='manual'?(pos(r.cap)&&!r.sub?r.loads+' '+L('salang','loads'):''):((r.sub?'':r.loads+' '+L('salang','load'+(r.loads>1?'s':''))+' · ')+fq(r.mins)+' '+L('minuto','minutes')+(r.en>0?' · '+peso(r.en):'')+(r.enNote==='lpgset'?' · '+L('Ilagay ang presyo at tagal ng tangke sa Mga rate.','Enter the tank price and hours in Rates.'):''))}
+  $('res').innerHTML=r.sub?subResultHTML(p,r):resultHTML(p,r);
   shop(p,r);
-  const sb=$('stick');sb.hidden=!r.ok;if(r.ok)sb.innerHTML='<span>'+L('Gastos','Cost')+' <b>'+peso(r.cpu)+'</b></span><span>'+L('Presyo','Price')+' <b>'+peso(r.price)+'</b></span><span>'+L('Tubo','Profit')+' <b class="'+(r.profit<0?'neg':'')+'">'+peso(r.profit)+'</b></span>';
+  const sb=$('stick');sb.hidden=!r.ok||r.sub;if(r.ok&&!r.sub)sb.innerHTML='<span>'+L('Gastos','Cost')+' <b>'+peso(r.cpu)+'</b></span><span>'+L('Presyo','Price')+' <b>'+peso(r.price)+'</b></span><span>'+L('Tubo','Profit')+' <b class="'+(r.profit<0?'neg':'')+'">'+peso(r.profit)+'</b></span>';
 }
+function subResultHTML(p,r){
+  if(!r.ok)return '<p class="hint">'+L('Ilagay ang pangalan, ang dami ng nagagawa sa isang batch, at ang mga sangkap.','Enter the name, how much one batch makes, and the ingredients.')+'</p>';
+  const k=U[p.yu].k,used=S.prods.filter(x=>x.items.some(it=>it.iid==='s:'+p.id));
+  let h='';
+  if(r.errs.length)h+='<div class="verdict bad"><b>'+L('Hindi pa kumpleto ang kuwenta:','The cost is not complete yet:')+'</b><ul>'+r.errs.map(e=>'<li>'+esc(e.name)+': '+esc(errText(e.err))+'</li>').join('')+'</ul></div>';
+  h+='<div class="rcard"><p class="lbl">'+L('Gastos ng isang batch','Cost of one batch')+' ('+fq(num(p.yq))+' '+esc(ul(p.yu))+')</p><p class="big1">'+peso(r.total)+'</p><p class="sub1">'+(k==='c'?L('Kada piraso: ','Per piece: ')+small(r.perBase):L('Kada 100 ','Per 100 ')+(k==='v'?'ml':'g')+': '+peso(r.perBase*100)+' · '+L('kada ','per ')+(k==='v'?'ml':'g')+': '+small(r.perBase))+(pos(num(p.ygc))?' · '+L('kada tasa: ','per cup: ')+peso(r.perBase*(k==='v'?CUP:num(p.ygc))):'')+'</p>'
+   +'<div class="bars">'+bar(L('Sangkap','Ingredients')+(r.waste?' (+'+fq(r.waste)+'%)':''),r.ingW,r.total,'c1')+bar(p.emode==='elec'?L('Kuryente','Electricity'):p.emode==='lpg'?'Gas (LPG)':L('Pagluluto','Cooking'),r.en,r.total,'c3')+bar(L('Paggawa (labor)','Labor'),r.lab,r.total,'c4')+(r.oth?bar(L('Iba pa','Other'),r.oth,r.total,'c5'):'')+'</div></div>';
+  h+='<div class="rcard"><p class="lbl">'+L('Ginagamit sa','Used in')+'</p><p style="margin:4px 0 0">'+(used.length?used.map(x=>esc(x.name||'—')).join(', '):L('Wala pa. Piliin ito bilang sangkap sa isang produkto.','Nothing yet. Pick it as an ingredient in a product.'))+'</p></div>';
+  const chk=checks(p,r);if(chk.length)h+='<div class="rcard"><p class="lbl">🔎 '+L('Suriin','Check this')+'</p>'+chk.map(t=>'<div class="verdict info"><p>'+esc(t)+'</p></div>').join('')+'</div>';
+  return h;
+}
+
 function bar(label,v,total,cls){const w=total>0?Math.max(0,Math.min(100,v/total*100)):0;return '<div class="bar"><span>'+label+'</span><span class="track"><i class="'+cls+'" style="width:'+w.toFixed(1)+'%"></i></span><b>'+peso(v)+'</b></div>'}
 function row(k,v,cls){return '<div class="row'+(cls?' '+cls:'')+'"><span>'+k+'</span><b>'+v+'</b></div>'}
 function resultHTML(p,r){
@@ -392,6 +492,8 @@ function resultHTML(p,r){
    +(r.comm?row(L('Delivery app, parehong presyo','Delivery app, same price'),L('tubo ','profit ')+'<span class="'+(r.appSame<0?'neg':'pos')+'">'+peso(r.appSame)+'</span>'):'')
    +(r.comm?row(L('Presyo sa app para pareho ang tubo','App price for the same profit'),peso(r.appNeed)):'')
    +'</div>'+(r.disc&&r.rprofit<r.profit*0.4?'<p class="hint">'+L('Para sa reseller, mas mababa ang tubo kada piraso pero mas marami ang benta at walang oras sa pagbebenta. Magtakda ng minimum na order.','With resellers you earn less per piece but sell more without spending time selling. Set a minimum order.')+'</p>':'')+'</div>';
+  const chk=checks(p,r);
+  if(chk.length)h+='<div class="rcard"><p class="lbl">🔎 '+L('Suriin','Check this')+'</p>'+chk.map(t=>'<div class="verdict info"><p>'+esc(t)+'</p></div>').join('')+'</div>';
   const ins=insights(p,r);
   if(ins.length)h+='<div class="rcard"><p class="lbl">💡 '+L('Gabay para sa produktong ito','Guide for this product')+'</p>'+ins.map(i=>'<div class="verdict '+(i.lvl==='bad'?'bad':i.lvl==='warn'?'info':'ok')+'"><p>'+esc(i.t)+'</p></div>').join('')+'<p class="hint"><a href="'+(lang==='en'?'/guides/en/how-to-lower-production-costs-small-food-business/':'/guides/paano-tipirin-ang-production-ng-maliit-na-food-business/')+'">'+L('Basahin ang gabay sa pagtitipid sa production ›','Read the guide to lowering production costs ›')+'</a></p></div>';
   if(r.chosen)h+='<div class="btns"><button type="button" class="ghost" data-act="setprice">✓ '+L('I-save ang gastos ngayon bilang batayan','Save today\'s cost as the baseline')+'</button></div><p class="hint">'+(isFinite(r.costAt)&&r.costAt>0?L('Batayang gastos: ','Baseline cost: ')+peso(r.costAt)+(p.sn?' ('+esc(p.sn)+')':'')+'. ':'')+L('Babalaan ka kapag tumaas ang gastos mula rito.','You will be warned when the cost rises from here.')+'</p>';
@@ -399,9 +501,7 @@ function resultHTML(p,r){
 }
 function shop(p,r){
   const box=$('shop');if(!box)return;const n=Math.max(0,num($('shopN').value)||0);
-  const need={};
-  r.lines.forEach(l=>{if(l.iid&&l.q>0)need[l.iid]=(need[l.iid]||0)+l.q*(1+r.waste/100)*n});
-  r.plines.forEach(l=>{if(l.iid&&l.q>0)need[l.iid]=(need[l.iid]||0)+l.q*n});
+  const need={};addNeed(r,n,need,new Set([p.id]));
   const ids=Object.keys(need);if(!ids.length||!n){box.innerHTML='';return}
   let tot=0;
   const rows=ids.map(id=>{const i=ING(id),bq=baseQty(i),packs=Math.ceil(need[id]/bq-1e-9),c=packs*(num(i.price)||0);tot+=c;const k=kindOf(i),bn=BASE_NAME[k]?(lang==='en'?BASE_NAME[k][1]:BASE_NAME[k][0]):'';
@@ -409,6 +509,12 @@ function shop(p,r){
   box.innerHTML='<div class="tw" tabindex="0" role="region" aria-label="'+esc(L('Listahan ng bibilhin','Shopping list'))+'"><table class="t"><thead><tr><th>'+L('Bibilhin','Item')+'</th><th>'+L('Kailangan','Needed')+'</th><th>'+L('Bilhin','Buy')+'</th><th>'+L('Halaga','Cost')+'</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><th colspan="3">'+L('Kabuuan (buong pack)','Total (whole packs)')+'</th><th>'+peso(tot)+'</th></tr></tfoot></table></div><p class="hint">'+L('Kasama ang palugit sa sayang. Ang sobra sa pack ay magagamit sa susunod na batch.','Includes the waste allowance. What is left in the pack can be used next batch.')+'</p>';
 }
 
+function addNeed(r,f,need,seen){
+  r.lines.forEach(l=>{if(!l.iid||!(l.q>0))return;
+    if(l.sub){const sp=PROD(l.iid.slice(2));if(!sp||seen.has(sp.id))return;const ns=new Set(seen);ns.add(sp.id);addNeed(compute(sp),f*l.q*(1+r.waste/100)/subYield(sp),need,ns)}
+    else need[l.iid]=(need[l.iid]||0)+l.q*(1+r.waste/100)*f});
+  r.plines.forEach(l=>{if(l.iid&&l.q>0)need[l.iid]=(need[l.iid]||0)+l.q*f});
+}
 // ---------- editor events ----------
 const ed=$('ed');
 ed.addEventListener('input',e=>{
@@ -419,14 +525,14 @@ ed.addEventListener('input',e=>{
 });
 ed.addEventListener('change',e=>{
   const t=e.target,p=PROD(cur);if(!p||t.tagName!=='SELECT')return;
-  if(t.dataset.f){p[t.dataset.f]=t.value;save();if(t.dataset.f==='emode'||t.dataset.f==='method'){renderEditor();const n=ed.querySelector('[data-f='+t.dataset.f+']');if(n)n.focus()}else update();return}
+  if(t.dataset.f){p[t.dataset.f]=t.value;save();if(t.dataset.f==='emode'||t.dataset.f==='method'||t.dataset.f==='kind'){renderEditor();const n=ed.querySelector('[data-f='+t.dataset.f+']');if(n)n.focus()}else update();return}
   const rw=t.closest('[data-row]');if(!rw)return;const list=p[rw.dataset.row],i=+rw.dataset.i;
   if(t.dataset.k==='iid'&&t.value==='__new'){t.value=list[i].iid||'';openIng(null,rw.dataset.row==='pack'?'pack':'ing',id=>{list[i].iid=id;const g=ING(id);if(rw.dataset.row==='pack'){list[i].unit='pc'}else if(g&&g.type==='ing'){list[i].unit=defUnit(g)}save();renderEditor()});return}
   list[i][t.dataset.k]=t.value;
-  if(t.dataset.k==='iid'&&rw.dataset.row==='items'){const g=ING(t.value);if(g&&!list[i].amt){list[i].unit=defUnit(g);const u=ed.querySelector('[data-row=items][data-i="'+i+'"] [data-k=unit]');if(u)u.value=list[i].unit}}
+  if(t.dataset.k==='iid'&&rw.dataset.row==='items'){const g=src(t.value);if(g&&!list[i].amt){list[i].unit=defUnit(g);const u=ed.querySelector('[data-row=items][data-i="'+i+'"] [data-k=unit]');if(u)u.value=list[i].unit}}
   save();update();
 });
-function defUnit(g){const k=kindOf(g);return k==='c'?'pc':k==='v'?'ml':'g'}
+function defUnit(g){if(g.sub&&g.unit==='pc')return 'pc';if(g.sub)return g.unit==='kg'?'g':g.unit==='L'?'ml':g.unit;const k=kindOf(g);return k==='c'?'pc':k==='v'?'ml':'g'}
 ed.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const p=PROD(cur);if(!p)return;
   if(b.dataset.add){const k=b.dataset.add;p[k].push(k==='items'?{iid:'',amt:'',unit:'g'}:k==='pack'?{iid:'',amt:'1',unit:'pc',per:'pack'}:{name:'',amt:''});save();renderEditor();const rows=ed.querySelectorAll('[data-row='+k+']');const last=rows[rows.length-1];if(last){const f=last.querySelector('select,input');if(f)f.focus()}return}
@@ -436,7 +542,8 @@ ed.addEventListener('click',async e=>{
   else if(a==='usesugg'){const r=compute(p);if(isFinite(r.sugg)){p.price=String(r.sugg);p.costAt=String(Math.round(r.cpu*10000)/10000);p.sn=today();save();renderEditor();toast(L('Itinakda ang presyo: ','Price set: ')+peso(r.sugg))}}
   else if(a==='setprice'){const r=compute(p);if(isFinite(r.cpu)){p.costAt=String(Math.round(r.cpu*10000)/10000);p.sn=today();save();update();toast(L('Na-save ang batayang gastos.','Baseline cost saved.'))}}
   else if(a==='dup'){const c=JSON.parse(JSON.stringify(p));c.id=uid('p');c.name=(p.name||'')+' ('+L('kopya','copy')+')';S.prods.push(c);save();cur=c.id;renderEditor();try{history.replaceState({ed:c.id},'')}catch(x){}toast(L('Nakopya.','Duplicated.'))}
-  else if(a==='del'){if(await ask(L('Burahin ang "','Delete "')+(p.name||L('Walang pangalan','Untitled'))+'"?',L('Burahin','Delete'))){S.prods=S.prods.filter(x=>x.id!==p.id);delete S.be.units[p.id];saveNow();closeEditor();toast(L('Nabura.','Deleted.'))}}
+  else if(a==='del'){const usedIn=p.kind==='sub'?S.prods.filter(x=>x.items.some(it=>it.iid==='s:'+p.id)):[];if(usedIn.length){toast(L('Ginagamit pa sa: ','Still used in: ')+usedIn.map(x=>x.name||'—').join(', '));return}
+    if(await ask(L('Burahin ang "','Delete "')+(p.name||L('Walang pangalan','Untitled'))+'"?',L('Burahin','Delete'))){S.prods=S.prods.filter(x=>x.id!==p.id);delete S.be.units[p.id];saveNow();closeEditor();toast(L('Nabura.','Deleted.'))}}
   else if(a==='print')printSheet(p);
   else if(a==='gobe'){showTab($('tab-b'));$('tab-b').focus();window.scrollTo(0,$('pb').getBoundingClientRect().top+window.scrollY-80)}
 });
@@ -457,17 +564,19 @@ function openIng(id,type,cb){
    +'<div class="grid"><label class="f"><span>'+L('Laman ng pack na binili','Size of the pack you bought')+'</span><input type="text" id="dQty" inputmode="decimal" value="'+esc(i.qty)+'" autocomplete="off" placeholder="390"></label>'
    +'<label class="f"><span>'+L('Sukat','Unit')+'</span><select id="dUnit">'+BUY_UNITS.map(u=>opt(u,ul(u),u===i.unit)).join('')+'</select></label>'
    +'<label class="f"><span>'+L('Presyo ng buong pack','Price of the whole pack')+'</span><input type="text" id="dPrice" inputmode="decimal" value="'+esc(i.price)+'" autocomplete="off" placeholder="₱"></label></div>'
-   +'<details id="dAdv"'+((num(i.gc)||num(i.gp))&&!isPack?' open':'')+(isPack?' hidden':'')+'><summary>'+L('Timbang para sa tasa, kutsara at piraso','Weights for cups, spoons and pieces')+'</summary><div class="grid"><label class="f"><span>'+L('Timbang ng 1 tasa (gramo)','Weight of 1 cup (grams)')+'</span><input type="text" id="dGc" inputmode="decimal" value="'+esc(i.gc)+'" autocomplete="off"><small>'+L('Para magamit ang tasa o kutsara kung binili nang kilo, o gramo kung binili nang ml.','Lets you use cups or spoons when bought by the kilo, or grams when bought by ml.')+'</small></label><label class="f"><span>'+L('Timbang ng 1 piraso (gramo)','Weight of 1 piece (grams)')+'</span><input type="text" id="dGp" inputmode="decimal" value="'+esc(i.gp)+'" autocomplete="off"><small>'+L('Hal. itlog na mga 50 g kung walang balat.','E.g. an egg is about 50 g without the shell.')+'</small></label></div><p class="hint">'+L('Tip: para sa pinakatamang timbang, timbangin ang isang tasang sangkap sa sarili mong kusina.','Tip: for the most accurate weight, weigh one cup of the ingredient in your own kitchen.')+'</p></details>'
+   +'<details id="dAdv"'+((num(i.gc)||num(i.gp))&&!isPack?' open':'')+(isPack?' hidden':'')+'><summary>'+L('Timbang para sa tasa, kutsara at piraso','Weights for cups, spoons and pieces')+'</summary><div class="grid"><label class="f"><span>'+L('Timbang ng 1 tasa (gramo)','Weight of 1 cup (grams)')+'</span><input type="text" id="dGc" inputmode="decimal" value="'+esc(i.gc)+'" autocomplete="off"><small>'+L('Para magamit ang tasa o kutsara kung binili nang kilo, o gramo kung binili nang ml.','Lets you use cups or spoons when bought by the kilo, or grams when bought by ml.')+'</small></label><label class="f"><span>'+L('Timbang ng 1 piraso (gramo)','Weight of 1 piece (grams)')+'</span><input type="text" id="dGp" inputmode="decimal" value="'+esc(i.gp)+'" autocomplete="off"><small>'+L('Hal. itlog na mga 50 g kung walang balat.','E.g. an egg is about 50 g without the shell.')+'</small></label></div><label class="chk"><input type="checkbox" id="dGcm"'+(i.gcm?' checked':'')+'> '+L('Tinimbang ko mismo ang 1 tasa','I weighed 1 cup myself')+'</label><p class="hint">'+L('Tip: para sa pinakatamang timbang, timbangin ang isang tasang sangkap sa sarili mong kusina.','Tip: for the most accurate weight, weigh one cup of the ingredient in your own kitchen.')+'</p></details>'
    +'<label class="f"><span>'+L('Saan binili (opsyonal)','Where bought (optional)')+'</span><input type="text" id="dNote" maxlength="120" value="'+esc(i.note)+'" autocomplete="off"></label>'
-   +'<p class="prev" id="dPrev" aria-live="polite"></p>'
+   +'<p class="prev" id="dPrev" aria-live="polite"></p><p class="hint" id="dWarn" aria-live="polite"></p>'
    +(id&&i.hist&&i.hist.length?'<details><summary>'+L('Dating presyo','Past prices')+'</summary><ul class="hist">'+i.hist.slice().reverse().map(h=>'<li>'+esc(h.d)+': '+peso(num(h.p))+'</li>').join('')+'</ul></details>':'');
   $('dlgDel').hidden=!id;
-  const prev=()=>{const tmp={qty:$('dQty').value,unit:$('dUnit').value,price:$('dPrice').value,gc:$('dGc').value,gp:$('dGp').value};$('dPrev').textContent=ingSummary(tmp)};
-  $('dlgBody').oninput=prev;$('dlgBody').onchange=e=>{
-    if(e.target.id==='dPre'&&e.target.value!==''){const x=PRESETS[+e.target.value];$('dName').value=lang==='en'?x.n[1]:x.n[0];$('dQty').value=x.q;$('dUnit').value=x.u;$('dGc').value=x.gc||'';$('dGp').value=x.gp||'';$('dPrice').focus()}
+  const prev=()=>{const tmp={qty:$('dQty').value,unit:$('dUnit').value,price:$('dPrice').value,gc:$('dGc').value,gp:$('dGp').value};$('dPrev').textContent=ingSummary(tmp);
+    const k=kindOf(tmp),pb=perBase(tmp),perK=pb*1000,u=k==='v'?L('litro','liter'):L('kilo','kilo');
+    $('dWarn').textContent=k!=='c'&&isFinite(pb)&&perK>10000?'⚠ '+L('Mukhang mahal: '+peso(perK,0)+' kada '+u+'. Tama ba ang laman ng pack (hal. 1 kilo at hindi 1 gramo)?','Looks expensive: '+peso(perK,0)+' per '+u+'. Is the pack size right (e.g. 1 kilo, not 1 gram)?'):k!=='c'&&isFinite(pb)&&perK>0&&perK<2?'⚠ '+L('Mukhang mura: '+peso(perK,2)+' kada '+u+'. Tama ba ang presyo at laman?','Looks cheap: '+peso(perK,2)+' per '+u+'. Are the price and size right?'):''};
+  $('dlgBody').oninput=e=>{if(e.target.id==='dGc')$('dGcm').checked=!!e.target.value.trim();prev()};$('dlgBody').onchange=e=>{
+    if(e.target.id==='dPre'&&e.target.value!==''){const x=PRESETS[+e.target.value];$('dName').value=lang==='en'?x.n[1]:x.n[0];$('dQty').value=x.q;$('dUnit').value=x.u;$('dGc').value=x.gc||'';$('dGp').value=x.gp||'';$('dGcm').checked=false;$('dPrice').focus()}
     if(e.target.name==='dty'){const pk=e.target.value==='pack';$('dPreW').hidden=pk||!!id;$('dAdv').hidden=pk;if(pk&&!id)$('dUnit').value='pc'}
     prev()};
-  prev();d.showModal();setTimeout(()=>(id?$('dPrice'):$('dName')).focus(),30);
+  prev();d.showModal();(id?$('dPrice'):$('dName')).focus();
 }
 $('dlgForm').addEventListener('submit',e=>{
   e.preventDefault();
@@ -479,7 +588,7 @@ $('dlgForm').addEventListener('submit',e=>{
   let i=ingId?ING(ingId):null;
   if(!i){i={id:uid('i'),hist:[]};S.ings.push(i)}
   else if(num(i.price)!==num($('dPrice').value)&&i.price!==''){i.hist=(i.hist||[]).concat({p:i.price,d:i.at||today()}).slice(-12)}
-  Object.assign(i,{name:name.slice(0,80),type,qty:$('dQty').value.trim().slice(0,20),unit:$('dUnit').value,price:$('dPrice').value.trim().slice(0,20),gc:type==='pack'?'':$('dGc').value.trim().slice(0,20),gp:type==='pack'?'':$('dGp').value.trim().slice(0,20),note:$('dNote').value.trim().slice(0,120),at:today()});
+  Object.assign(i,{name:name.slice(0,80),type,qty:$('dQty').value.trim().slice(0,20),unit:$('dUnit').value,price:$('dPrice').value.trim().slice(0,20),gc:type==='pack'?'':$('dGc').value.trim().slice(0,20),gp:type==='pack'?'':$('dGp').value.trim().slice(0,20),note:$('dNote').value.trim().slice(0,120),gcm:type!=='pack'&&$('dGcm').checked&&$('dGc').value.trim()?'1':'',at:today()});
   saveNow();$('dlg').close();const cb=ingCb;ingCb=null;renderIngs();renderProds();if(cb)cb(i.id);else if(cur)renderEditor();
   toast(L('Na-save: ','Saved: ')+i.name);
 });
@@ -501,11 +610,12 @@ $('ohlist').addEventListener('change',e=>{const t=e.target,rw=t.closest('[data-o
 $('ohlist').addEventListener('click',e=>{const b=e.target.closest('[data-ohx]');if(!b)return;S.oh.splice(+b.dataset.ohx,1);save();renderOH()});
 $('addoh').addEventListener('click',()=>{S.oh.push({id:uid('o'),name:'',amt:'',per:'m',life:''});save();renderOH();const r=$('ohlist').lastElementChild;if(r)r.querySelector('input').focus()});
 $('rates').addEventListener('input',e=>{const k=e.target.id.replace('s-','');if(k in S.set){S.set[k]=e.target.value.slice(0,20);save();rateHints()}});
+$('ohsum').addEventListener('change',e=>{if(e.target.id==='s-ohMode'){S.set.ohMode=e.target.value;save();ohTotal()}});
 $('rates').addEventListener('change',e=>{const k=e.target.id.replace('s-','');if(k in S.set){S.set[k]=e.target.value;save()}});
 
 // ================= data: backup, restore, export =================
 function stamp(){return today()}
-$('bk').addEventListener('click',()=>{saveNow();dl('puhunan-backup-'+stamp()+'.json',JSON.stringify(S,null,1),'application/json');toast(L('Na-download ang backup.','Backup downloaded.'))});
+$('bk').addEventListener('click',()=>doBackup());
 $('rs').addEventListener('click',()=>$('rsf').click());
 $('rsf').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
@@ -520,13 +630,13 @@ const csv=rows=>'﻿'+rows.map(r=>r.map(csvq).join(',')).join('\r\n');
 const r2=x=>isFinite(x)?Math.round(x*100)/100:'';
 $('xcsv').addEventListener('click',()=>{
   const rows=[['Product','Sold as','Pieces per batch','Sellable pieces','Ingredients','Packaging','Cooking','Labor','Other','Overhead share','Batch cost','Cost per piece','Cost per sale unit','Price','Profit per sale unit','Margin %','Markup %']];
-  S.prods.forEach(p=>{const r=compute(p);rows.push([p.name,r.perPack>1?'pack of '+r.perPack:'piece',r.made,r.good,r2(r.ingW),r2(r.pk),r2(r.en),r2(r.lab),r2(r.oth),r2(r.oh),r2(r.total),r2(r.cpc),r2(r.cpu),r2(r.price),r2(r.profit),r2(r.margin*100),r2(r.markup*100)])});
+  sells().forEach(p=>{const r=compute(p);rows.push([p.name,r.perPack>1?'pack of '+r.perPack:'piece',r.made,r.good,r2(r.ingW),r2(r.pk),r2(r.en),r2(r.lab),r2(r.oth),r2(r.oh),r2(r.total),r2(r.cpc),r2(r.cpu),r2(r.price),r2(r.profit),r2(r.margin*100),r2(r.markup*100)])});
   dl('puhunan-products-'+stamp()+'.csv',csv(rows),'text/csv');
 });
 // same columns as Tinda's item import template, so products can be added to Tinda with cost and price
 $('xtinda').addEventListener('click',()=>{
   const rows=[['Name','Category','Price','Cost','Stock','Low stock','Barcode','Unit']];
-  S.prods.forEach(p=>{const r=compute(p);if(!r.ok)return;rows.push([(p.name||'—')+(r.perPack>1?' ('+r.perPack+' pcs)':''),'Puhunan',r2(r.price),r2(r.cpu),'','','',r.perPack>1?'pack':'pc'])});
+  sells().forEach(p=>{const r=compute(p);if(!r.ok)return;rows.push([(p.name||'—')+(r.perPack>1?' ('+r.perPack+' pcs)':''),'Puhunan',r2(r.price),r2(r.cpu),'','','',r.perPack>1?'pack':'pc'])});
   dl('puhunan-para-sa-tinda-'+stamp()+'.csv',csv(rows),'text/csv');toast(L('I-import ito sa Tinda › Paninda › Import.','Import this in Tinda › Items › Import.'));
 });
 $('wipe').addEventListener('click',async()=>{if(await ask(L('Burahin ang LAHAT ng produkto, sangkap at gastos sa phone na ito? Mag-backup muna kung kailangan.','Delete ALL products, ingredients and costs on this phone? Make a backup first if needed.'),L('Burahin lahat','Delete all'))){S=blank();saveNow();if(cur)closeEditor(true);renderAll();toast(L('Nabura lahat.','Everything deleted.'))}});
@@ -536,7 +646,7 @@ $('wipe').addEventListener('click',async()=>{if(await ask(L('Burahin ang LAHAT n
 // Monthly costs are covered by the planned sales mix: break-even = plan × (monthly costs ÷ planned contribution).
 function bizBE(){
   const be=S.be,F=monthlyOH(),rows=[],bad=[],skip=[];let tcm=0,sales=0;
-  S.prods.forEach(p=>{const r=compute(p);if(!r.ok||r.errs.length||!isFinite(r.cm)||!isFinite(r.price)){skip.push(p.name||'—');return}
+  sells().forEach(p=>{const r=compute(p);if(!r.ok||r.errs.length||!isFinite(r.cm)||!isFinite(r.price)){skip.push(p.name||'—');return}
     const v=be.units[p.id];const u=v!=null&&v!==''&&isFinite(num(v))?Math.max(0,num(v)):(isFinite(r.units)?r.units:0);
     if(r.cm<=0)bad.push(p.name||'—');tcm+=u*r.cm;sales+=u*r.price;rows.push({p,r,u})});
   const T=Math.max(0,num(be.target)||0),D=pos(num(be.days))?num(be.days):26;
@@ -595,7 +705,7 @@ function quick(q){
 }
 function renderQ(){
   const sel=$('q-from');if(!sel)return;
-  const ok=S.prods.filter(p=>{const r=compute(p);return r.ok&&!r.errs.length});
+  const ok=sells().filter(p=>{const r=compute(p);return r.ok&&!r.errs.length});
   sel.innerHTML=opt('',L('— Pumili —','— Choose —'),true)+ok.map(p=>opt(p.id,p.name||'—',false)).join('');$('q-fromw').hidden=!ok.length;
   QK.forEach(k=>{const e=$('q-'+k);if(document.activeElement!==e)e.value=S.be.q[k]||''});
   qOut();
@@ -622,13 +732,53 @@ $('q-from').addEventListener('change',e=>{const p=PROD(e.target.value);if(!p)ret
   const F=monthlyOH();if(F>0)q.fixed=String(Math.round(F*100)/100);if(isFinite(r.units))q.exp=String(Math.round(r.units*100)/100);
   save();e.target.value='';QK.forEach(k=>{$('q-'+k).value=q[k]||''});qOut()});
 
+// ================= keeping records safe =================
+// Records live only in this browser. Remind people to back up, ask the browser not to clear them,
+// and offer to install the app (installed apps are not cleared by Safari's 7-day rule).
+const hasData=()=>S.prods.length>0||S.ings.length>0;
+const daysSince=d=>d?Math.max(0,Math.floor((Date.now()-Date.parse(d+'T00:00:00'))/864e5)):Infinity;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+let persisted=null,installEvt=null;
+function protect(){if(persisted!==null||!hasData()||!navigator.storage||!navigator.storage.persist)return;persisted=false;
+  navigator.storage.persisted().then(x=>x||navigator.storage.persist()).then(x=>{persisted=!!x;bkInfo()}).catch(()=>{})}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;bkInfo()});
+window.addEventListener('appinstalled',()=>{installEvt=null;bkInfo()});
+function bkInfo(){
+  const box=$('bkinfo');if(!box)return;const d=S.meta.lastBk,n=daysSince(d);
+  let h='<p>'+(d?L('Huling backup: ','Last backup: ')+esc(d)+' ('+(n===0?L('ngayon','today'):n+L(' araw na',' days ago'))+')':'⚠ '+L('Wala pang backup.','No backup yet.'))+'</p>';
+  if(persisted===true)h+='<p>✓ '+L('Pinayagan ng browser na huwag burahin ang records kapag kulang ang storage.','The browser agreed not to clear the records when storage runs low.')+'</p>';
+  if(standalone())h+='<p>✓ '+L('Naka-install sa home screen.','Installed on the home screen.')+'</p>';
+  else if(installEvt)h+='<p><button type="button" class="ghost" id="inst">📲 '+L('I-install sa home screen','Install on the home screen')+'</button></p>';
+  else if(isIOS)h+='<p>📲 '+L('Sa iPhone, buksan ito sa Safari, pindutin ang Share, saka "Add to Home Screen". Kapag hindi naka-install, puwedeng burahin ng Safari ang records kung mga 7 araw na hindi nabubuksan.','On iPhone, open this in Safari, tap Share, then "Add to Home Screen". If not installed, Safari may clear the records after about 7 days without opening it.')+'</p>';
+  box.innerHTML=h;
+}
+function bkBar(){
+  const b=$('bkbar');if(!b)return;
+  const show=hasData()&&(+S.meta.changes||0)>=3&&daysSince(S.meta.lastBk)>=7&&S.meta.snooze!==today();
+  b.hidden=!show;if(!show){b.innerHTML='';return}
+  const d=S.meta.lastBk;
+  b.innerHTML='<p><b>'+(d?daysSince(d)+L(' araw na mula sa huling backup.',' days since your last backup.'):L('Wala pang backup ang records mo.','Your records have no backup yet.'))+'</b> '+L('Nasa phone mo lang ang mga ito. Kapag nabura ang browser data o nawala ang phone, mawawala rin ang lahat.','They are only on your phone. If browser data is cleared or the phone is lost, everything is gone.')+(isIOS&&!standalone()?' '+L('Sa iPhone, puwede ring burahin ng Safari kung mga 7 araw na hindi nabubuksan, maliban kung naka-add sa Home Screen.','On iPhone, Safari may also clear it after about 7 days without opening, unless it is added to the Home Screen.'):'')+'</p><div class="btns"><button type="button" class="pri" data-bk="now">⬇️ '+L('I-backup ngayon','Back up now')+'</button><button type="button" class="ghost" data-bk="later">'+L('Mamaya','Later')+'</button></div>';
+}
+async function doBackup(){
+  saveNow(true);const name='puhunan-backup-'+stamp()+'.json',text=JSON.stringify(S,null,1);let shared=false;
+  try{if(typeof File==='function'&&navigator.canShare&&window.matchMedia&&matchMedia('(pointer:coarse)').matches){const f=new File([text],name,{type:'application/json'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Puhunan backup'});shared=true}}}
+  catch(e){if(e&&e.name==='AbortError')return}
+  if(!shared)dl(name,text,'application/json');
+  S.meta.lastBk=today();S.meta.changes='0';S.meta.snooze='';saveNow(true);bkBar();bkInfo();
+  toast(shared?L('Naipadala ang backup. Itago ito sa Google Drive o Messenger.','Backup shared. Keep it in Google Drive or Messenger.'):L('Na-download ang backup. Itago ito sa Google Drive o Messenger.','Backup downloaded. Keep it in Google Drive or Messenger.'));
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bk],#inst');if(!b)return;
+  if(b.id==='inst'){if(installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;bkInfo()})}return}
+  if(b.dataset.bk==='now')doBackup();else{S.meta.snooze=today();saveNow(true);bkBar()}});
+
 // ================= costing sheet (print) =================
 function printSheet(p){
   const r=compute(p);if(!r.ok){toast(L('Kumpletuhin muna ang produkto.','Complete the product first.'));return}
   const unit=r.perPack>1?L('pack ('+r.perPack+' piraso)','pack ('+r.perPack+' pieces)'):L('piraso','piece');
   const tr=(a,b,c,d)=>'<tr><td>'+a+'</td><td>'+(b||'')+'</td><td>'+(c||'')+'</td><td class="n">'+d+'</td></tr>';
   let rows='<tr class="sh"><th colspan="4">A. '+L('Direktang materyales (sangkap)','Direct materials (ingredients)')+'</th></tr>';
-  p.items.forEach((it,ix)=>{const g=ING(it.iid),l=r.lines.find(x=>x.ix===ix);if(!g)return;rows+=tr(esc(g.name),esc(it.amt)+' '+esc(ul(it.unit)),peso(num(g.price))+' / '+esc(fq(num(g.qty)))+' '+esc(ul(g.unit)),l&&!l.err?peso(l.c):esc(errText(l?l.err:'')))});
+  p.items.forEach((it,ix)=>{const g=src(it.iid),l=r.lines.find(x=>x.ix===ix);if(!g||g.cycle)return;rows+=tr(esc(g.name),esc(it.amt)+' '+esc(ul(it.unit)),peso(num(g.price))+' / '+esc(fq(num(g.qty)))+' '+esc(ul(g.unit)),l&&!l.err?peso(l.c):esc(errText(l?l.err:'')))});
   if(r.waste)rows+=tr(L('Palugit sa sayang','Waste allowance'),fq(r.waste)+'%','',peso(r.ingW-r.ing));
   rows+='<tr class="st"><td colspan="3">'+L('Kabuuang sangkap','Total ingredients')+'</td><td class="n">'+peso(r.ingW)+'</td></tr>';
   rows+='<tr class="sh"><th colspan="4">B. Packaging</th></tr>';
@@ -637,7 +787,7 @@ function printSheet(p){
   rows+='<tr class="sh"><th colspan="4">C. '+L('Direktang paggawa (labor)','Direct labor')+'</th></tr>'+tr(L('Oras ng paggawa','Labor hours'),fq(r.hrs)+' '+L('oras','hrs'),peso(r.rate)+' / '+L('oras','hr'),peso(r.lab));
   rows+='<tr class="sh"><th colspan="4">D. Overhead</th></tr>'+tr(p.emode==='elec'?L('Kuryente','Electricity'):p.emode==='lpg'?'Gas (LPG)':L('Pagluluto','Cooking'),p.emode==='none'?'':fq(r.mins)+' min','',peso(r.en));
   p.other.forEach(o=>{if(num(o.amt))rows+=tr(esc(o.name||L('Iba pa','Other')),'','',peso(num(o.amt)))});
-  rows+=tr(L('Bahagi ng buwanang gastos','Share of monthly costs'),r.tb?peso(r.ohM)+' ÷ '+fq(r.tb)+' batch':'','',peso(r.oh));
+  rows+=tr(L('Bahagi ng buwanang gastos','Share of monthly costs'),r.tb?peso(r.ohM)+(r.ohMode==='time'?L(', ayon sa minuto sa oven',', by oven minutes'):r.ohMode==='labor'?L(', ayon sa oras ng paggawa',', by labor hours'):' ÷ '+fq(r.tb)+' batch'):'','',peso(r.oh));
   rows+='<tr class="st"><td colspan="3">'+L('KABUUANG GASTOS NG BATCH','TOTAL BATCH COST')+'</td><td class="n">'+peso(r.total)+'</td></tr>';
   const sum='<table class="sum">'+[[L('Nagawa / sira / maibebenta','Made / rejects / sellable'),fq(r.made)+' / '+fq(r.rej)+' / '+fq(r.good)],[L('Gastos kada piraso','Cost per piece'),peso(r.cpc)],[L('Gastos kada ','Cost per ')+unit,peso(r.cpu)],[(r.method==='margin'?L('Gustong tubo','Target margin'):L('Patong','Markup'))+' · '+L('bawas sa benta','taken from sales'),pct(r.m)+' · '+pct(r.fee)],[L('Mungkahing presyo','Suggested price'),peso(r.sugg)],[L('Presyong gagamitin','Price used'),peso(r.price)],[L('Tubo kada ','Profit per ')+unit,peso(r.profit)+' ('+pct(r.margin)+')'],[L('Reseller','Reseller')+' (−'+pct(r.disc)+')',peso(r.rprice)],[L('Delivery app para pareho ang tubo','Delivery app for the same profit'),r.comm?peso(r.appNeed):'—']].map(x=>'<tr><td>'+x[0]+'</td><td class="n">'+x[1]+'</td></tr>').join('')+'</table>';
   $('sheet').innerHTML='<h1>'+L('Costing Sheet','Costing Sheet')+': '+esc(p.name||'—')+'</h1><p>'+L('Petsa','Date')+': '+today()+' · '+L('Para sa isang batch','For one batch')+'</p><table class="cs"><thead><tr><th>'+L('Gastos','Item')+'</th><th>'+L('Dami','Qty')+'</th><th>'+L('Presyo ng pack','Pack price')+'</th><th class="n">'+L('Halaga','Amount')+'</th></tr></thead><tbody>'+rows+'</tbody></table>'+sum+(p.note?'<p><b>'+L('Tala','Notes')+':</b> '+esc(p.note)+'</p>':'')+'<p class="ft">Puhunan · asenso.dunong.org/puhunan · Made by Dunong</p>';

@@ -208,11 +208,108 @@ async def t_breakeven(ctx):
         check(not res, 'axe on break-even: %s' % res)
     check(not pg.errs, 'no page errors %s' % pg.errs)
 
+async def t_subrecipe(ctx):
+    pg = await fresh(ctx)
+    await pg.click('#sample'); await pg.wait_for_timeout(300)
+    base = await pg.evaluate("PUHUNAN.compute(PUHUNAN.state().prods[0]).ing")
+    await pg.click('[data-act=back]')
+    # powdered sugar from the library, then a frosting sub-recipe
+    await pg.click('#tab-i'); await pg.click('#newi')
+    await pg.fill('#dName', 'Powdered sugar'); await pg.fill('#dQty', '500'); await pg.select_option('#dUnit', 'g'); await pg.fill('#dPrice', '60')
+    await pg.click('#dlgForm button[type=submit]')
+    await pg.click('#tab-p'); await pg.click('#newp')
+    await pg.select_option('[data-f=kind]', 'sub')
+    await pg.fill('[data-f=name]', 'Frosting'); await pg.fill('[data-f=yq]', '450')
+    await pg.select_option('[data-f=emode]', 'none')
+    for i, (lab, a, u) in enumerate([('Butter (225 g)', '1', 'pk'), ('Powdered sugar (500 g)', '250', 'g')]):
+        await pg.click('[data-add=items]')
+        await pg.select_option('[data-row=items][data-i="%d"] [data-k=iid]' % i, label=lab)
+        await pg.fill('[data-row=items][data-i="%d"] [data-k=amt]' % i, a)
+        await pg.select_option('[data-row=items][data-i="%d"] [data-k=unit]' % i, u)
+    r = await pg.evaluate("()=>{const s=PUHUNAN.state();const f=s.prods.find(p=>p.kind==='sub');const r=PUHUNAN.compute(f);return [r.total,r.perBase,f.id]}")
+    check(abs(r[0] - 180.25) < 1e-6 and abs(r[1] - 180.25 / 450) < 1e-9, 'sub-recipe batch cost %s' % r)
+    check('₱40.06 / 100 g' in await pg.inner_text('#res') or '₱40.06' in await pg.inner_text('#res'), 'sub-recipe cost per 100 g shown')
+    sid = r[2]
+    await pg.click('[data-act=back]')
+    check('Sub-recipe' in await pg.inner_text('#plist'), 'sub-recipe listed separately')
+    # use 90 g of it in the cookies
+    await pg.click('text=Chocolate chip cookies (halimbawa)')
+    await pg.click('[data-add=items]')
+    last = await pg.evaluate("PUHUNAN.state().prods[0].items.length-1")
+    await pg.select_option('[data-row=items][data-i="%d"] [data-k=iid]' % last, 's:' + sid)
+    await pg.fill('[data-row=items][data-i="%d"] [data-k=amt]' % last, '90')
+    after = await pg.evaluate("PUHUNAN.compute(PUHUNAN.state().prods[0]).ing")
+    check(abs(after - base - 36.05) < 1e-6, 'sub-recipe line adds ₱36.05 (%s)' % (after - base))
+    check('Powdered sugar' in await pg.inner_text('#shop'), 'shopping list expands the sub-recipe')
+    # the sub cannot be deleted while used
+    await pg.click('[data-act=back]'); await pg.click('text=Frosting'); await pg.click('[data-act=del]')
+    check(await pg.is_visible('#ed'), 'used sub-recipe is not deleted')
+    # a loop between two sub-recipes is caught, not an endless loop
+    res = await pg.evaluate("""()=>{const s=PUHUNAN.state();const a=s.prods.find(p=>p.kind==='sub');
+      const b=JSON.parse(JSON.stringify(a));b.id='pLOOP';b.items=[{iid:'s:'+a.id,amt:'10',unit:'g'}];s.prods.push(b);
+      a.items.push({iid:'s:pLOOP',amt:'10',unit:'g'});const r=PUHUNAN.compute(a);a.items.pop();s.prods.pop();return r.errs.map(e=>e.err)}""")
+    check('cycle' in res or 'suberr' in res, 'sub-recipe loop is reported %s' % res)
+    check(not pg.errs, 'no page errors %s' % pg.errs)
+
+async def t_overhead(ctx):
+    pg = await fresh(ctx)
+    await pg.click('#sample'); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("""()=>{const s=PUHUNAN.state();const a=s.prods[0];const b=JSON.parse(JSON.stringify(a));b.id='p2';b.name='Copy';b.mpl='20';s.prods.push(b);
+      const out={};for(const m of ['batch','time','labor']){s.set.ohMode=m;out[m]=[PUHUNAN.compute(a).oh,PUHUNAN.compute(b).oh]}s.set.ohMode='batch';return out}""")
+    check(abs(r['batch'][0] - 29.1667) < 1e-3 and abs(r['batch'][1] - 29.1667) < 1e-3, 'overhead equal per batch %s' % r['batch'])
+    check(abs(r['time'][0] - 20.8333) < 1e-3 and abs(r['time'][1] - 37.5) < 1e-3, 'overhead by oven minutes %s' % r['time'])
+    check(abs(r['labor'][0] - 29.1667) < 1e-3, 'overhead by labor hours %s' % r['labor'])
+    await pg.click('[data-act=back]'); await pg.click('#tab-o')
+    await pg.select_option('#s-ohMode', 'time')
+    check(await pg.evaluate("PUHUNAN.state().set.ohMode") == 'time', 'overhead split setting saved')
+    check('Chocolate chip' in await pg.inner_text('#ohsum'), 'per-product share table shown')
+    check(not pg.errs, 'no page errors %s' % pg.errs)
+
+async def t_checks(ctx):
+    pg = await fresh(ctx)
+    await pg.click('#sample'); await pg.wait_for_timeout(300)
+    txt = await pg.inner_text('#res')
+    check('Tasa o kutsara ang sukat ng' in txt and 'Harina' in txt, 'cup estimate prompt shown')
+    # weighed cup removes flour from the prompt
+    await pg.evaluate("()=>{const s=PUHUNAN.state();s.ings.find(i=>i.name.startsWith('Harina')).gcm='1'}")
+    await pg.fill('[data-f=waste]', '3')
+    txt = await pg.inner_text('#res')
+    check('Tasa o kutsara ang sukat ng Harina' not in txt, 'weighed cup is not flagged')
+    # a pack-size typo (1 g instead of 1 kg) is flagged
+    await pg.evaluate("()=>{const s=PUHUNAN.state();const f=s.ings.find(i=>i.name.startsWith('Harina'));f.unit='g'}")
+    await pg.fill('[data-f=waste]', '3')
+    check('Mukhang mahal ang Harina' in await pg.inner_text('#res'), 'expensive-per-kilo typo flagged')
+    # the ingredient form warns too
+    await pg.click('[data-act=back]'); await pg.click('#tab-i'); await pg.click('#newi')
+    await pg.fill('#dName', 'X'); await pg.fill('#dQty', '1'); await pg.select_option('#dUnit', 'g'); await pg.fill('#dPrice', '60')
+    check('Mukhang mahal' in await pg.inner_text('#dWarn'), 'ingredient form price warning')
+    await pg.click('#dlgX')
+    check(not pg.errs, 'no page errors %s' % pg.errs)
+
+async def t_backupnag(ctx):
+    pg = await fresh(ctx)
+    await pg.click('#sample'); await pg.wait_for_timeout(300)
+    for v in ['A', 'AB', 'ABC']:
+        await pg.fill('[data-f=name]', v); await pg.wait_for_timeout(350)
+    check(await pg.is_visible('#bkbar'), 'backup reminder appears after changes')
+    await pg.click('[data-bk=later]')
+    check(await pg.is_hidden('#bkbar'), 'later hides the reminder for today')
+    await pg.evaluate("()=>{PUHUNAN.state().meta.snooze=''}")
+    await pg.fill('[data-f=name]', 'ABCD'); await pg.wait_for_timeout(350)
+    async with pg.expect_download():
+        await pg.click('[data-bk=now]')
+    await pg.wait_for_timeout(200)
+    m = await pg.evaluate("PUHUNAN.state().meta")
+    check(m['lastBk'] != '' and m['changes'] == '0' and await pg.is_hidden('#bkbar'), 'backup clears the reminder %s' % m)
+    await pg.click('[data-act=back]'); await pg.click('#tab-o')
+    check('Huling backup' in await pg.inner_text('#bkinfo'), 'last backup date shown')
+    check(not pg.errs, 'no page errors %s' % pg.errs)
+
 async def main():
     async with async_playwright() as p:
         exe = '/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None
         b = await p.chromium.launch(executable_path=exe) if exe else await p.chromium.launch()
-        for name, fn in [('units', t_units), ('sample', t_sample), ('flow', t_flow), ('hostile', t_hostile), ('backup', t_backup), ('layout', t_layout), ('breakeven', t_breakeven)]:
+        for name, fn in [('units', t_units), ('sample', t_sample), ('flow', t_flow), ('hostile', t_hostile), ('backup', t_backup), ('layout', t_layout), ('breakeven', t_breakeven), ('subrecipe', t_subrecipe), ('overhead', t_overhead), ('checks', t_checks), ('backupnag', t_backupnag)]:
             if ONLY and ONLY not in name:
                 continue
             print('-', name)

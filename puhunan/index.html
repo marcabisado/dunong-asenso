@@ -121,6 +121,9 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;color:var(--acd);mi
 .hist{margin:6px 0;font-size:15px}
 .toast{pointer-events:none;position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:84px;background:#16240f;color:#f0f8ea;padding:12px 18px;border-radius:12px;z-index:50;max-width:90vw;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 .ohsum{margin:12px 0}
+.bkbar{border:1px solid #8a7a2a;border-left:5px solid #8a7a2a;background:light-dark(#f7f3e3,#26230f);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.bkbar p{margin:0}.bkinfo p{margin:4px 0;font-size:15px}
+.chk{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;margin:6px 0}.chk input{width:20px;height:20px;accent-color:#1b6b3a}
 #sheet{display:none}
 @media print{
  body>*:not(#sheet){display:none!important}
@@ -147,6 +150,7 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;color:var(--acd);mi
 </header>
 <main>
 <section class="tool" aria-label="Puhunan">
+ <div class="bkbar" id="bkbar" role="status" hidden></div>
  <div class="tabs" role="tablist">
   <button type="button" role="tab" id="tab-p" aria-controls="pp" aria-selected="true"><span data-ab="tl">Produkto</span><span data-ab="en">Products</span></button>
   <button type="button" role="tab" id="tab-i" aria-controls="pi" aria-selected="false" tabindex="-1"><span data-ab="tl">Sangkap at packaging</span><span data-ab="en">Ingredients and packaging</span></button>
@@ -188,6 +192,7 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;color:var(--acd);mi
 
   <fieldset><legend><span data-ab="tl">Data</span><span data-ab="en">Data</span></legend>
    <p class="hint" style="margin-top:0"><span data-ab="tl">Nasa phone mo lang ang records. Mag-backup paminsan-minsan at itago sa Google Drive o Messenger.</span><span data-ab="en">Records stay on your phone only. Back up now and then and keep it in Google Drive or Messenger.</span></p>
+   <div class="bkinfo" id="bkinfo"></div>
    <div class="btns"><button type="button" class="ghost" id="bk"><span data-ab="tl">⬇️ Backup</span><span data-ab="en">⬇️ Backup</span></button><button type="button" class="ghost" id="rs"><span data-ab="tl">⬆️ Ibalik ang backup</span><span data-ab="en">⬆️ Restore a backup</span></button><input type="file" id="rsf" accept=".json,application/json" hidden><button type="button" class="ghost" id="xcsv"><span data-ab="tl">CSV ng lahat ng produkto</span><span data-ab="en">CSV of all products</span></button><button type="button" class="ghost" id="xtinda"><span data-ab="tl">🛒 I-export para sa Tinda</span><span data-ab="en">🛒 Export for Tinda</span></button><button type="button" class="ghost danger" id="wipe"><span data-ab="tl">Burahin lahat</span><span data-ab="en">Delete everything</span></button></div>
   </fieldset>
  </div>
