@@ -1,0 +1,29 @@
+name: Test Hiram
+
+on:
+  push:
+    branches: [main]
+    paths: ['hiram/**', 'tools/guides/hiram_page.py', 'tests/test_hiram.py', 'tests/run_hiram.sh', '.github/workflows/test-hiram.yml']
+  pull_request:
+    paths: ['hiram/**', 'tools/guides/hiram_page.py', 'tests/test_hiram.py', 'tests/run_hiram.sh']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install tools
+        run: |
+          pip install playwright
+          test -x /usr/bin/google-chrome || python -m playwright install chromium
+          npm i --prefix /tmp/axe axe-core@4
+      - name: Run browser tests
+        run: AXE=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/run_hiram.sh

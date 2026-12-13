@@ -41,6 +41,10 @@ It needs two repository secrets: `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit, 
 `CLOUDFLARE_ACCOUNT_ID`. Until `SYNC_URL` is set, the app hides the sync option. `tinda/sw.js` caches the app so it works offline,
 and `tinda/manifest.webmanifest` lets it be installed on the home screen.
 
+### Hiram tests
+
+`tests/run_hiram.sh` runs the browser tests in `tests/test_hiram.py`: the loan math checked against independent Python and against SSS and Pag-IBIG's published examples, each tab's results on the page, the Compare ranking, the payoff plan, deep links, language, layout at 320 px in light and dark mode, and WCAG A/AA. The browser clock is fixed so SSS advance interest is the same on every run. They run on every push that touches Hiram (`.github/workflows/test-hiram.yml`). Pass a word to run matching tests only: `tests/run_hiram.sh compare`.
+
 ## Loan rates
 
 Every rate Hiram uses lives in `hiram/rates.js`, and every payroll rate Sahod uses lives in `sahod/rates.js`. `RATES.md` lists each value, its official source, and every guide that repeats it. A monthly scheduled check compares them with the official sources.

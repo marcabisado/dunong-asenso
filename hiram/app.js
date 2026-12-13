@@ -298,7 +298,7 @@ function compare(){
     else{
       const s=(one.P>=need||two.mult===1)?one:two;
       add({name:'SSS Salary Loan',sub:s.mult===2?'Two-month loan':'One-month loan',P:s.P,recv:s.recv,pay:s.pay,n:s.n,total:s.total,m:s.m,unit:L('buwan','months'),
-        note:s.status==='one'?L('Two-month loan kapag may '+s.R.minContrib2+' na hulog na.','Two-month loan once you have '+s.R.minContrib2+' contributions.'):''});
+        note:two.status==='one'?L('Two-month loan kapag may '+two.R.minContrib2+' na hulog na.','Two-month loan once you have '+two.R.minContrib2+' contributions.'):''});
     }
     if(cal){
       const c=sssCalc({avg,cont,two:false,cond,cal:true});
@@ -459,3 +459,6 @@ function plan(){
 }
 
 applyLang();
+
+// read-only hook for the browser tests (tests/test_hiram.py)
+window.HIRAM={irr,irrT,amort,sssCalc,piCalc,simulate,MONTH};
