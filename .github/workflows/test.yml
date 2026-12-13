@@ -25,7 +25,8 @@ jobs:
       - name: Install tools
         run: |
           pip install playwright
-          python -m playwright install --with-deps chromium
+          # use the Chrome that is already on the runner; fall back to Playwright's own browser
+          test -x /usr/bin/google-chrome || python -m playwright install chromium
           cd sync && npm ci
       - name: Run browser tests
         run: bash tests/run.sh
