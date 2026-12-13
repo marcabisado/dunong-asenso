@@ -4,7 +4,8 @@
 const $=id=>document.getElementById(id);
 const LK='asenso-lang',PK='hiram-plan';
 const MONTH=30.4167;            // average days in a month
-const CAP_AMT=10000, CAP_DAYS=4*MONTH+0.5, CAP_EIR=0.12, CAP_NOM=0.06;
+const RT=window.HIRAM_RATES;
+const CAP_AMT=RT.sec.maxAmount, CAP_DAYS=RT.sec.maxMonths*MONTH+0.5, CAP_EIR=RT.sec.effectiveMonthly, CAP_NOM=RT.sec.nominalMonthly;
 let lang=document.documentElement.dataset.l==='en'?'en':'tl';
 const L=(tl,en)=>lang==='en'?en:tl;
 
@@ -83,7 +84,7 @@ tabs.forEach((t,i)=>{
   });
 });
 if(location.hash==='#plano'||location.hash==='#plan')showTab($('tab-plan'));
-if(location.hash==='#sss'||location.hash==='#pagibig')showTab($('tab-gov'));
+if(['#sss','#pagibig','#calamity'].includes(location.hash)){showTab($('tab-gov'));const g={'#pagibig':'pi','#calamity':'sssc'}[location.hash];if(g)document.querySelector('input[name=gov][value='+g+']').checked=true}
 
 // ---------- true cost calculator ----------
 const FREQ={day:1,week:7,biweek:14,semi:MONTH/2,month:MONTH};
@@ -206,57 +207,61 @@ function calcC(out){
 }
 
 // ---------- SSS and Pag-IBIG ----------
-const SSS_RATE=0.08,SSS_RATE_COND=0.10,SSS_FEE=0.01,SSS_MSC_MAX=20000,SSS_MSC_MIN=5000,PI_RATE=0.014583;
 function gov(){
   const which=document.querySelector('input[name=gov]:checked').value;
-  $('gs').hidden=which!=='sss';$('gp').hidden=which!=='pi';
+  const isSSS=which==='sss'||which==='sssc',cal=which==='sssc'||which==='pic';
+  $('gs').hidden=!isSSS;$('gp').hidden=isSSS;$('w-stype').hidden=cal;
   const out=$('gres');out.textContent='';
   const card=el('div',{class:'rcard'});
-  if(which==='sss'){
-    const avg=num($('smsc')),cont=num($('scont')),two=$('stype').value==='2',cond=$('scond').checked;
+  if(cal){const w=el('div',{class:'verdict info'});w.append(el('b',null,L('Para lang sa lugar na may state of calamity','Only for areas under a state of calamity')),el('p',null,isSSS?L('Dapat nakarehistrong address mo, o ng employer mo, ay nasa lugar na idineklarang state of calamity. Ang SSS ang nag-aanunsyo ng panahon ng pag-apply.','Your registered address, or your employer\'s, must be in an area declared under a state of calamity. SSS announces the filing period.'):L('Dapat nakatira ka sa lugar na may state of calamity, at mag-apply sa loob ng '+RT.pagibig.calamity.filingDays+' araw mula sa deklarasyon.','You must live in an area under a state of calamity and apply within '+RT.pagibig.calamity.filingDays+' days of the declaration.')));card.append(w)}
+  if(isSSS){
+    const R=cal?RT.sss.calamity:RT.sss.salary;
+    const avg=num($('smsc')),cont=num($('scont')),two=!cal&&$('stype').value==='2',cond=$('scond').checked;
     if(!(avg>0)){out.append(el('p',{class:'hint'},L('Ilagay ang average monthly salary credit mo (makikita sa My.SSS). Kung hindi mo alam, ilagay ang buwanang sahod mo.','Enter your average monthly salary credit (see My.SSS). If you do not know it, enter your monthly salary.')));return}
-    const msc=Math.min(SSS_MSC_MAX,Math.max(SSS_MSC_MIN,Math.ceil(avg/500)*500));
+    const msc=Math.min(RT.sss.mscMax,Math.max(RT.sss.mscMin,Math.ceil(avg/RT.sss.mscStep)*RT.sss.mscStep));
     const v=el('div',{class:'verdict'});
-    let mult=two?2:1;
+    let mult=two?2:1;const minC=cal?R.minContrib:R.minContrib1;
     if(isFinite(cont)){
-      if(cont<36){v.classList.add('bad');v.append(el('b',null,L('Hindi pa kwalipikado','Not eligible yet')),el('p',null,L('Kailangan ng 36 na posted na hulog para sa one-month loan.','A one-month loan needs 36 posted contributions.')));}
-      else if(two&&cont<72){mult=1;v.classList.add('info');v.append(el('b',null,L('One-month loan lang muna','One-month loan only for now')),el('p',null,L('Kailangan ng 72 na posted na hulog para sa two-month loan. One-month loan ang kinuwenta.','A two-month loan needs 72 posted contributions. The one-month loan is shown.')));}
+      if(cont<minC){v.classList.add('bad');v.append(el('b',null,L('Hindi pa kwalipikado','Not eligible yet')),el('p',null,L('Kailangan ng '+minC+' na posted na hulog.','You need '+minC+' posted contributions.')));}
+      else if(two&&cont<R.minContrib2){mult=1;v.classList.add('info');v.append(el('b',null,L('One-month loan lang muna','One-month loan only for now')),el('p',null,L('Kailangan ng '+R.minContrib2+' na posted na hulog para sa two-month loan. One-month loan ang kinuwenta.','A two-month loan needs '+R.minContrib2+' posted contributions. The one-month loan is shown.')));}
     }
-    const rate=cond?SSS_RATE_COND:SSS_RATE,r=rate/12,P=msc*mult,n=24;
-    // advance interest: from today to the end of next month (if approved today)
+    const rate=cond?R.rateCondonation:R.rate,r=rate/12,P=msc*mult,n=R.months;
     const now=new Date(),end=new Date(now.getFullYear(),now.getMonth()+2,0);const days=Math.max(1,Math.round((end-now)/864e5));
-    const adv=P*rate*days/365,fee=P*SSS_FEE,recv=P-fee-adv,pay=amort(P,r,n),total=pay*n;
+    const adv=P*rate*days/365,fee=P*R.fee,recv=P-fee-adv,pay=amort(P,r,n),total=pay*n;
     const a=days/MONTH,m=irrT(recv,Array.from({length:n},(_,k)=>[a+k+1,pay]));
-    card.append(el('p',{class:'lbl'},L('Hulog kada buwan (24 na buwan)','Monthly payment (24 months)')),el('p',{class:'big1'},peso(pay)));
-    card.append(el('p',{class:'sub1'},(mult===2?L('Two-month loan na ','Two-month loan of '):L('One-month loan na ','One-month loan of '))+peso(P)+L(' sa ',' at ')+(rate*100)+L('% kada taon','% a year')));
+    card.append(el('p',{class:'lbl'},L('Hulog kada buwan ('+n+' na buwan)','Monthly payment ('+n+' months)')),el('p',{class:'big1'},peso(pay)));
+    card.append(el('p',{class:'sub1'},(cal?'SSS Calamity Loan ':(mult===2?L('Two-month loan na ','Two-month loan of '):L('One-month loan na ','One-month loan of ')))+peso(P)+L(' sa ',' at ')+Math.round(rate*1000)/10+L('% kada taon','% a year')));
     const tb=el('div',{class:'lines'});
-    tb.append(line(L('Halaga ng loan','Loan amount'),peso(P)),line(L('Service fee (1%)','Service fee (1%)'),'− '+peso(fee)),
+    tb.append(line(L('Halaga ng loan','Loan amount'),peso(P)),line(L('Service fee','Service fee')+' ('+R.fee*100+'%)','− '+peso(fee)),
       line(L('Advance na interes (tantiya, ','Advance interest (estimate, ')+days+L(' araw)',' days)'),'− '+peso(adv)),
       line(L('Perang matatanggap','Cash you receive'),peso(recv),true),line(L('Kabuuang babayaran','Total you pay back'),peso(total)),
       line(L('Tunay na interes, kasama ang fees','True interest with fees'),L('mga ','about ')+pct(m)+L(' kada buwan',' a month')));
     card.append(tb);if(v.childNodes.length)card.append(v);card.append(schedule(P,r,n,pay));
-    card.append(el('p',{class:'hint'},L('Batay sa SSS Circular 2025-004. Ang bibilanging MSC ay hanggang ₱20,000 kaya hanggang ₱20,000 ang one-month loan at ₱40,000 ang two-month loan. Kailangan din ng 6 na hulog sa huling 12 buwan. Nasa Disclosure Statement ng SSS ang eksaktong halaga.','Based on SSS Circular 2025-004. The salary credit counted is at most ₱20,000, so a one-month loan is up to ₱20,000 and a two-month loan up to ₱40,000. You also need 6 contributions in the last 12 months. The SSS Disclosure Statement has the exact figures.')));
+    card.append(el('p',{class:'hint'},cal?L('Batay sa SSS Circular 2025-006. One-month na halaga lang ang Calamity Loan, hanggang ₱'+RT.sss.mscMax.toLocaleString('en-PH')+'. Ibinabawas din ang balanse ng dating calamity loan. Nasa Disclosure Statement ng SSS ang eksaktong halaga.','Based on SSS Circular 2025-006. A Calamity Loan is one month\'s salary credit, up to ₱'+RT.sss.mscMax.toLocaleString('en-PH')+'. Any earlier calamity loan balance is deducted too. The SSS Disclosure Statement has the exact figures.'):L('Batay sa SSS Circular 2025-004. Ang bibilanging MSC ay hanggang ₱20,000 kaya hanggang ₱20,000 ang one-month loan at ₱40,000 ang two-month loan. Kailangan din ng 6 na hulog sa huling 12 buwan. Nasa Disclosure Statement ng SSS ang eksaktong halaga.','Based on SSS Circular 2025-004. The salary credit counted is at most ₱20,000, so a one-month loan is up to ₱20,000 and a two-month loan up to ₱40,000. You also need 6 contributions in the last 12 months. The SSS Disclosure Statement has the exact figures.')));
   }else{
+    const R=cal?RT.pagibig.calamity:RT.pagibig.mpl;
     const tav=num($('ptav')),bal=num($('pbal'))||0,want=num($('pwant')),n=parseInt($('pterm').value,10);
     if(!(tav>0)){out.append(el('p',{class:'hint'},L('Ilagay ang Total Accumulated Value (TAV) mo. Makikita ito sa Virtual Pag-IBIG.','Enter your Total Accumulated Value (TAV). You can see it in Virtual Pag-IBIG.')));return}
-    const max=Math.max(0,tav*0.9-bal),P=want>0?Math.min(want,max):max;
+    const max=Math.max(0,tav*R.maxShare-bal),P=want>0?Math.min(want,max):max;
     if(!(P>0)){card.append(el('p',{class:'big1'},'₱0.00'),el('p',null,L('Wala pang mahihiram dahil sa natitirang balanse ng ibang short-term loan.','Nothing to borrow yet because of the balance on your other short-term loan.')));out.append(card);return}
-    const r=PI_RATE,grace=P*r*2,pay=amort(P+grace,r,n),total=pay*n;
-    const m=irrT(P,Array.from({length:n},(_,k)=>[k+3,pay]));
+    const r=cal?R.rateYearly/12:R.rateMonthly,g=R.graceMonths,grace=P*r*g,pay=amort(P+grace,r,n),total=pay*n;
+    const m=irrT(P,Array.from({length:n},(_,k)=>[k+g+1,pay]));
+    const rateTxt=cal?(R.rateYearly*100).toFixed(2)+L('% kada taon','% a year'):(R.rateMonthly*100).toFixed(4)+L('% kada buwan','% a month');
     card.append(el('p',{class:'lbl'},L('Hulog kada buwan (tantiya)','Monthly payment (estimate)')),el('p',{class:'big1'},peso(pay)));
-    card.append(el('p',{class:'sub1'},n+L(' buwan, 1.4583% kada buwan. Unang bayad sa ikatlong buwan.',' months at 1.4583% a month. First payment in the third month.')));
+    card.append(el('p',{class:'sub1'},(cal?'Pag-IBIG Calamity Loan · ':'')+n+L(' buwan, ',' months at ')+rateTxt+'. '+L('Unang bayad sa ika-'+(g+1)+' na buwan.','First payment in month '+(g+1)+'.')));
     const tb=el('div',{class:'lines'});
     tb.append(line(L('Pinakamalaking puwedeng hiramin (90% ng TAV)','Most you can borrow (90% of TAV)'),peso(max)));
     if(bal>0)tb.append(line(L('Ibinawas na balanse ng ibang loan','Other loan balance deducted'),'− '+peso(bal)));
-    tb.append(line(L('Halaga ng loan','Loan amount'),peso(P),true),line(L('Interes sa 2 buwang grace period','Interest during the 2-month grace period'),peso(grace)),
+    tb.append(line(L('Halaga ng loan','Loan amount'),peso(P),true),line(L('Interes sa '+g+' buwang grace period','Interest during the '+g+'-month grace period'),peso(grace)),
       line(L('Kabuuang babayaran','Total you pay back'),peso(total)),line(L('Kabuuang interes','Total interest'),peso(total-P)),
       line(L('Tunay na interes','True interest'),L('mga ','about ')+pct(m)+L(' kada buwan (',' a month (')+pct(m*12)+L(' kada taon)',' a year)')));
-    card.append(tb,schedule(P+grace,r,n,pay,2));
-    card.append(el('p',{class:'hint'},L('Tantiya ito batay sa 1.4583% kada buwan sa diminishing balance, at interes sa 2 buwang grace period na idinadagdag sa loan. Maaaring may kaunting diperensya sa eksaktong kuwenta ng Pag-IBIG, at puwede nilang babaan ang loan para hindi bumaba nang sobra ang take-home pay mo.','An estimate at 1.4583% a month on a diminishing balance, with the 2-month grace-period interest added to the loan. Pag-IBIG\'s exact figures may differ slightly, and they may lower the loan so your take-home pay does not drop too far.')));
+    card.append(tb,schedule(P+grace,r,n,pay,g));
+    card.append(el('p',{class:'hint'},L('Tantiya ito sa diminishing balance, na may interes sa grace period na idinadagdag sa loan. Maaaring may kaunting diperensya sa eksaktong kuwenta ng Pag-IBIG, at puwede nilang babaan ang loan para hindi bumaba nang sobra ang take-home pay mo.','An estimate on a diminishing balance, with grace-period interest added to the loan. Pag-IBIG\'s exact figures may differ slightly, and they may lower the loan so your take-home pay does not drop too far.')));
   }
   out.append(card);
 }
 document.querySelectorAll('#govp input,#govp select').forEach(e=>e.addEventListener('input',gov));
+const ck=$('ratesChecked');if(ck)ck.textContent=RT.checked;
 
 // ---------- payoff planner ----------
 let rows=[];

@@ -8,7 +8,7 @@ Live at **https://asenso.dunong.org** · Part of [Dunong](https://dunong.org).
 | Path | App | What it does |
 |---|---|---|
 | `/tinda/` | **Tinda** | Free POS for sari-sari stores, carinderias, online sellers and other small businesses: fast selling with change, cash/GCash/Maya, customer credit (utang) with reminders, tingi and pack prices, stock and low-stock alerts, today's menu and servings for carinderias, expenses, profit report, daily cash count, receipts, CSV export, backup and restore. Cashiers with PINs and roles, shifts with blind cash counts, timecards, sales by cashier. Stock counts (full or partial), adjustments with reasons, stock history, stock value, suppliers, purchase orders, recipes with ingredient deduction, EAN-13 barcode labels. Open tickets (save, split, merge), add-ons (modifiers), split payment, refunds and returns, suki points, and import of items, stock and customers from Loyverse or CSV. Optional multi-phone sync. Tagalog and English. |
-| `/hiram/` | **Hiram** | Loan calculator: the true monthly interest with fees taken out (by payments, by stated rate and fees, or a diminishing-balance installment loan with an amortization table); SSS Salary Loan (SSS Circular 2025-004) and Pag-IBIG MPL (1.4583% a month, 90% of TAV) estimators; a check against the SEC limits for loans of ₱10,000 or less up to 4 months (SEC MC 14, s. 2025, from April 1, 2026), and a payoff planner for several loans (most expensive or smallest first). Nothing is sent; the payoff list stays in localStorage. Tagalog and English. |
+| `/hiram/` | **Hiram** | Loan calculator: the true monthly interest with fees taken out (by payments, by stated rate and fees, or a diminishing-balance installment loan with an amortization table); SSS Salary and Calamity Loan and Pag-IBIG MPL and Calamity Loan estimators; a check against the SEC limits for loans of ₱10,000 or less up to 4 months (SEC MC 14, s. 2025, from April 1, 2026), and a payoff planner for several loans (most expensive or smallest first). Nothing is sent; the payoff list stays in localStorage. Tagalog and English. |
 
 Tinda is a single HTML file with no account. All records are kept in the browser's IndexedDB
 on the user's own device. Stock is never stored as a bare number: it is the sum of the stock
@@ -36,6 +36,10 @@ The deploy workflow `.github/workflows/deploy-sync.yml` creates the database, ap
 It needs two repository secrets: `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit, D1: Edit) and
 `CLOUDFLARE_ACCOUNT_ID`. Until `SYNC_URL` is set, the app hides the sync option. `tinda/sw.js` caches the app so it works offline,
 and `tinda/manifest.webmanifest` lets it be installed on the home screen.
+
+## Loan rates
+
+Every rate Hiram uses lives in `hiram/rates.js`. `RATES.md` lists each value, its official source, and every guide that repeats it. A monthly scheduled check compares them with the official sources.
 
 ## Guides
 
