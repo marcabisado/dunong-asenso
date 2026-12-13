@@ -10,8 +10,8 @@ tpl = (ROOT / "guides/paano-maglista-ng-utang/index.html").read_text()
 STYLE = re.search(r"<style>.*?</style>", tpl, re.S).group(0)
 DFAM = re.search(r"<!-- dunong-family -->.*?<!-- /dunong-family -->", tpl, re.S).group(0).replace(' aria-current="page"', '').replace('<em>Nandito ka</em>', '')
 # keep "Nandito ka" marker on Asenso: re-add for our pages
-DFAM = DFAM.replace('<a class="dfam-c" href="/"><b>🌱 Dunong Asenso</b><span>Libreng tools para sa negosyo, ipon at pera</span>',
-                    '<a class="dfam-c" href="/" aria-current="page"><b>🌱 Dunong Asenso</b><span>Libreng tools para sa negosyo, ipon at pera</span><em>Nandito ka</em>')
+DFAM = re.sub(r'<a class="dfam-c" href="/">(<b>.*?Dunong Asenso</b><span>[^<]*</span>)',
+              r'<a class="dfam-c" href="/" aria-current="page">\1<em>Nandito ka</em>', DFAM, count=1)
 ANALYTICS = re.search(r"<!-- Cloudflare Web Analytics -->.*?<!-- End Cloudflare Web Analytics -->", tpl, re.S).group(0)
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Lora:ital@0;1&display=swap" media="print" onload="this.media=\'all\'">'
 HEAD0 = '''<!DOCTYPE html>

@@ -1245,8 +1245,8 @@ REF.update(
   inq_56=R("Inquirer (2016): Alternative to '5-6' lending (20% kada buwan / a month)", "https://business.inquirer.net/221209/alternative-5-6-lending"),
   cda=R("Cooperative Development Authority: Basic information on cooperatives", "https://cda.gov.ph/wp-content/uploads/2021/01/Brochure-Basic-information-on-cooperatives-2023.pdf"),
 )
-CMP_CTA_TL = '<div class="cta"><p>Ilagay ang halagang kailangan mo at ang alam mo sa SSS, Pag-IBIG o isang alok. Ihahanay ng Hiram kung alin ang pinakamura para sa iyo. Libre at walang sign-up.</p><a class="btn" href="/hiram/#ihambing">Ihambing sa Hiram ›</a></div>'
-CMP_CTA_EN = '<div class="cta"><p>Enter the amount you need and what you know about your SSS, Pag-IBIG or an offer. Hiram ranks which is cheapest for you. Free, no sign-up.</p><a class="btn" href="/hiram/#ihambing">Compare in Hiram ›</a></div>'
+CMP_CTA_TL = '<div class="cta"><p>Ilagay ang halagang kailangan mo at ang alam mo sa SSS, Pag-IBIG o isang alok. Ihahanay ng Hiram kung alin ang pinakamura para sa iyo. Libre at walang sign-up.</p><a class="btn" href="/hiram/#compare">Ihambing sa Hiram ›</a></div>'
+CMP_CTA_EN = '<div class="cta"><p>Enter the amount you need and what you know about your SSS, Pag-IBIG or an offer. Hiram ranks which is cheapest for you. Free, no sign-up.</p><a class="btn" href="/hiram/#compare">Compare in Hiram ›</a></div>'
 
 G8_TL = dict(slug=S8, date="2026-12-14", title=T[S8], small="Gabay · Utang at loan",
   desc="Paghahambing ng tunay na interes ng SSS Salary at Calamity Loan, Pag-IBIG MPL at Calamity Loan, coop, credit card, online lending app at 5-6, at paano piliin ang pinakamura para sa iyo.",
@@ -1302,7 +1302,7 @@ G8_TL = dict(slug=S8, date="2026-12-14", title=T[S8], small="Gabay · Utang at l
        ("Mas mura ba ang SSS kaysa Pag-IBIG?", "Oo, sa salary loan: 8% kada taon ang SSS at mga 17.5% kada taon ang Pag-IBIG MPL. Pero mas malaki minsan ang mahihiram sa Pag-IBIG dahil hanggang 90% ng ipon mo ito."),
        ("Magkano ang pinakamataas na interes ng online lending app?", "Para sa unsecured na loan na ₱10,000 pababa at hanggang 4 na buwan: 6% kada buwan na interes at 12% kada buwan kasama ang fees, mula Abril 1, 2026."),
        ("Legal ba ang 5-6?", "Bawal ang magpautang bilang negosyo nang walang lisensya mula sa SEC sa ilalim ng RA 9474. Mga 20% kada buwan ang singil ng 5-6, kaya isa ito sa pinakamahal na utang.")],
-  related=[("/hiram/#ihambing", "Hiram: ihambing kung saan pinakamura mangutang"), (f"/guides/{S5}/", T[S5]), (f"/guides/{S6}/", T[S6]), (f"/guides/{S7}/", T[S7]), (f"/guides/{S2}/", T[S2])],
+  related=[("/hiram/#compare", "Hiram: ihambing kung saan pinakamura mangutang"), (f"/guides/{S5}/", T[S5]), (f"/guides/{S6}/", T[S6]), (f"/guides/{S7}/", T[S7]), (f"/guides/{S2}/", T[S2])],
   refs=refs("sss_sl", "sss_cal", "sss_elp", "ps_elp", "gma_pi", "malaya_pi_cal", "ms_cap", "ndv_mc14", "mb_cc", "cda", "ra9474", "inq_56"))
 
 G8_EN = dict(slug=E8, date="2026-12-14", title=T[E8], small="Guide · Loans and debt",
@@ -1359,7 +1359,7 @@ G8_EN = dict(slug=E8, date="2026-12-14", title=T[E8], small="Guide · Loans and 
        ("Is SSS cheaper than Pag-IBIG?", "Yes, for salary loans: SSS charges 8% a year and the Pag-IBIG MPL about 17.5% a year. But Pag-IBIG can lend more, up to 90% of your savings."),
        ("What is the most an online lending app may charge?", "For unsecured loans of ₱10,000 or less up to 4 months: 6% a month interest and 12% a month with fees, from April 1, 2026."),
        ("Is 5-6 legal?", "Lending as a business without an SEC license is illegal under RA 9474. 5-6 charges about 20% a month, making it one of the most expensive kinds of debt.")],
-  related=[("/hiram/#ihambing", "Hiram: compare where it is cheapest to borrow"), (f"/guides/en/{E5}/", T[E5]), (f"/guides/en/{E6}/", T[E6]), (f"/guides/en/{E7}/", T[E7]), (f"/guides/en/{E2}/", T[E2])],
+  related=[("/hiram/#compare", "Hiram: compare where it is cheapest to borrow"), (f"/guides/en/{E5}/", T[E5]), (f"/guides/en/{E6}/", T[E6]), (f"/guides/en/{E7}/", T[E7]), (f"/guides/en/{E2}/", T[E2])],
   refs=G8_TL["refs"])
 G8_TL["body"] = G8_TL["body"].replace("{{CMPCTA}}", CMP_CTA_TL)
 G8_EN["body"] = G8_EN["body"].replace("{{CMPCTA}}", CMP_CTA_EN)

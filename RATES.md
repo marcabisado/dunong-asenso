@@ -6,7 +6,7 @@ generator content if you use it, and set `checked` in `hiram/rates.js` / `sahod/
 
 Last full check: 2026-12-13
 
-The guide `saan-pinakamura-mangutang` (and its English version) has a table of estimated true monthly rates (about 0.5%, 0.6–0.7%, 0.75%, 1.5%, up to 3%, up to 12%, about 20%). Recompute it in Hiram's Ihambing tab if any of these rates change.
+The guide `saan-pinakamura-mangutang` (and its English version) has a table of estimated true monthly rates (about 0.5%, 0.6–0.7%, 0.75%, 1.5%, up to 3%, up to 12%, about 20%). Recompute it in Hiram's Compare tab (/hiram/#compare) if any of these rates change.
 
 | Rate | Current value | Official source to check | Also written in |
 |---|---|---|---|
