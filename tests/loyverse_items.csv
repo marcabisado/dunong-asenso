@@ -1,0 +1,8 @@
+Handle,SKU,Name,Category,Sold by weight,Option 1 name,Option 1 value,Option 2 name,Option 2 value,Option 3 name,Option 3 value,Default price,Cost,Barcode,SKU of included item,Quantity of included item,Track stock,Available for sale [Main],Price [Main],In stock [Main],Low stock [Main],Available for sale [Branch 2],Price [Branch 2],In stock [Branch 2],Low stock [Branch 2]
+lucky-me,10001,"Lucky Me Pancit Canton, Original",Pagkain,N,,,,,,,15,11.5,4807770270017,,,Y,Y,15,40,10,Y,16,5,2
+tshirt,10002,T-shirt,Damit,N,Size,S,Color,Red,,,150,90,,,,Y,Y,150,3,1,Y,150,0,0
+tshirt,10003,,Damit,N,Size,M,Color,Red,,,160,95,,,,Y,Y,160,4,1,Y,160,0,0
+bigas,10004,Bigas,Pagkain,Y,,,,,,,58,52,,,,Y,Y,58,25.5,5,Y,58,0,0
+asukal,10005,Asukal,Sangkap,N,,,,,,,0,0.1,,,,Y,N,,1000,100,N,,0,0
+kape-barako,10006,Kapeng Barako,Inumin,N,,,,,,,25,,,10005,10,N,Y,25,,,Y,25,,
+halo,10007,Halo-halo,Merienda,N,,,,,,,variable,,,,,N,Y,variable,,,Y,variable,,

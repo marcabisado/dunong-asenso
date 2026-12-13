@@ -1,0 +1,34 @@
+name: Test Tinda
+
+on:
+  push:
+    branches: [main]
+    paths: ['tinda/**', 'sync/**', 'tests/**', '.github/workflows/test.yml']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install tools
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          cd sync && npm ci
+      - name: Run browser tests
+        run: bash tests/run.sh
+      - name: Show server logs on failure
+        if: failure()
+        run: tail -50 /tmp/tinda-wrangler.log /tmp/tinda-http.log || true

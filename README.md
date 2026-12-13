@@ -13,11 +13,23 @@ Tinda is a single HTML file with no account. All records are kept in the browser
 on the user's own device. Stock is never stored as a bare number: it is the sum of the stock
 history (`invlog`) and the stock moves saved inside each sale, so phones can merge safely.
 
+`tinda/index.html` holds the markup and styles and `tinda/app.js` holds the code. The page has a
+Content Security Policy that forbids inline scripts, so text from imports, backups or other phones
+cannot run as code even if an escaping bug slips in.
+
+### Tests
+
+`tests/run.sh` starts a local copy of the site and a local sync server, then runs the browser tests
+in `tests/test_tinda.py`: selling and stock, import, tickets, refunds, staff PINs, two-phone sync
+with server-side owner checks, hostile-text probes on every screen, back-button behaviour, layout at
+320 px, WCAG A/AA checks, and speed with 1,500 items and 30,000 sales. They also run on every push
+(`.github/workflows/test.yml`). Pass a word to run matching tests only: `tests/run.sh staff`.
+
 ### Multi-phone sync (optional)
 
 `sync/` is a Cloudflare Worker with a D1 database. An owner puts a store online with a store PIN
 and gets a Store ID (like `alingnena-4821`); other phones join with both. Each phone pushes changed
-records in batches and pulls everything newer than its cursor. Later edits win per record.
+records in batches and pulls everything newer than its cursor. Later edits win per record; the server corrects each phone's clock and never accepts a time in the future. Staff records and store settings can only be changed from an owner phone (the phone that created the store, or one where the owner typed their PIN while online).
 The deploy workflow `.github/workflows/deploy-sync.yml` creates the database, applies
 `sync/migrations`, deploys the Worker and writes its URL into `SYNC_URL` in `tinda/index.html`.
 It needs two repository secrets: `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit, D1: Edit) and

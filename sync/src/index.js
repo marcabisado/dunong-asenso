@@ -27,6 +27,7 @@ export default {
 
       const auth = await device(env, req);
       if (!auth) return json({ error: 'not signed in' }, 401);
+      if (p === '/device/trust' && req.method === 'POST') return json(await trustDevice(env, auth, body));
       if (p === '/push' && req.method === 'POST') return json(await push(env, auth, body));
       if (p === '/pull') return json(await pull(env, auth, +url.searchParams.get('since') || 0));
       if (p === '/devices') return json(await devices(env, auth));
@@ -45,14 +46,26 @@ const fail = (status, message) => Object.assign(new Error(message), { status });
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 const sha = async s => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
 const rand = n => hex(crypto.getRandomValues(new Uint8Array(n)));
-const pinHash = (pin, salt) => sha(salt + ':' + pin);
+/* PINs are kept as slow salted hashes (PBKDF2, 100,000 rounds). The app uses the same formula for staff PINs. */
+async function pbkdf2(pin, salt) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(pin)), 'PBKDF2', false, ['deriveBits']);
+  return 'p2$' + hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(String(salt)), iterations: 100000 }, key, 256));
+}
+const pinHash = pbkdf2;
+/* Phones that are not owner phones may not change these kinds once the store has an owner with a PIN. */
+const OWNER_KINDS = new Set(['staff', 'settings']);
+const OWNER_ONLY = 'Only the owner can do this. Log in with the owner PIN on this phone while online, then try again.';
+async function hasOwner(env, storeId) {
+  const { results } = await env.DB.prepare("SELECT data FROM records WHERE store_id = ? AND kind = 'staff' AND data IS NOT NULL").bind(storeId).all();
+  return (results || []).some(r => { try { const d = JSON.parse(r.data); return d.role === 'owner' && d.active !== false; } catch (e) { return false; } });
+}
 const validPin = pin => /^\d{6,10}$/.test(String(pin || ''));
 const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, n);
 
-async function newToken(env, storeId, body) {
+async function newToken(env, storeId, body, trusted) {
   const token = rand(32);
-  await env.DB.prepare('INSERT INTO devices (store_id, token_hash, dev, name, created) VALUES (?, ?, ?, ?, ?)')
-    .bind(storeId, await sha(token), clean(body.dev, 40), clean(body.devName, 40), Date.now()).run();
+  await env.DB.prepare('INSERT INTO devices (store_id, token_hash, dev, name, created, trusted) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(storeId, await sha(token), clean(body.dev, 40), clean(body.devName, 40), Date.now(), trusted ? 1 : 0).run();
   return token;
 }
 
@@ -68,7 +81,7 @@ async function createStore(env, body, req) {
     const code = base + '-' + String(1000 + Math.floor(Math.random() * 9000));
     const row = await env.DB.prepare('INSERT INTO stores (code, name, pin_hash, salt, created) VALUES (?, ?, ?, ?, ?) ON CONFLICT(code) DO NOTHING RETURNING id')
       .bind(code, name, hash, salt, Date.now()).first();
-    if (row) return { code, name, token: await newToken(env, row.id, body) };
+    if (row) return { code, name, token: await newToken(env, row.id, body, true) };
   }
   throw fail(500, 'Could not make a Store ID');
 }
@@ -86,13 +99,13 @@ async function joinStore(env, body) {
     throw fail(403, 'Wrong store PIN');
   }
   if (s.fails) await env.DB.prepare('UPDATE stores SET fails = 0 WHERE id = ?').bind(s.id).run();
-  return { code: s.code, name: s.name, token: await newToken(env, s.id, body) };
+  return { code: s.code, name: s.name, token: await newToken(env, s.id, body, !(await hasOwner(env, s.id))) };
 }
 
 async function device(env, req) {
   const m = (req.headers.get('authorization') || '').match(/^Bearer ([a-f0-9]{64})$/);
   if (!m) return null;
-  return env.DB.prepare('SELECT id, store_id FROM devices WHERE token_hash = ?').bind(await sha(m[1])).first();
+  return env.DB.prepare('SELECT id, store_id, trusted, fails, lock_until FROM devices WHERE token_hash = ?').bind(await sha(m[1])).first();
 }
 
 async function push(env, auth, body) {
@@ -100,13 +113,19 @@ async function push(env, auth, body) {
   if (!recs.length) return { ok: true, n: 0 };
   if (recs.length > MAX_PUSH) throw fail(413, 'Too many records at once');
   const sid = Number(auth.store_id);
-  const rows = [];
+  const rows = [], denied = [];
+  /* Times come from the phone, so correct them by the difference between the phone's clock and ours,
+     and never accept a time in the future. A phone with a wrong date cannot override the others. */
+  const now = Date.now(), skew = Number.isFinite(Number(body.now)) ? now - Number(body.now) : 0;
+  const restricted = !auth.trusted && recs.some(r => r && OWNER_KINDS.has(r.k)) && await hasOwner(env, sid);
   for (const r of recs) {
     if (!r || !KINDS.has(r.k) || typeof r.id !== 'string' || !r.id || r.id.length > 80) throw fail(400, 'Bad record');
+    if (restricted && OWNER_KINDS.has(r.k)) { denied.push(r.k + '|' + r.id); continue; }
     const data = r.d == null ? null : JSON.stringify(r.d);
     if (data && data.length > MAX_REC) throw fail(413, 'Record too big');
-    rows.push([r.k, r.id, Math.floor(Number(r.u) || Date.now()), data]);
+    rows.push([r.k, r.id, Math.min(now, Math.floor((Number(r.u) || now) + skew)), data]);
   }
+  if (!rows.length) return { ok: true, n: 0, denied };
   /* One transaction: take the next sequence number, then write. Later writes win (by time u). */
   const stmts = [env.DB.prepare('UPDATE stores SET seq = seq + 1 WHERE id = ?').bind(sid)];
   for (let i = 0; i < rows.length; i += ROWS_PER_STMT) {
@@ -117,7 +136,7 @@ async function push(env, auth, body) {
     stmts.push(env.DB.prepare(sql).bind(...part.flat()));
   }
   await env.DB.batch(stmts);
-  return { ok: true, n: rows.length };
+  return { ok: true, n: rows.length, denied };
 }
 
 async function pull(env, auth, since) {
@@ -135,11 +154,29 @@ async function pull(env, auth, since) {
 }
 
 async function devices(env, auth) {
-  const { results } = await env.DB.prepare('SELECT id, name, created FROM devices WHERE store_id = ? ORDER BY created').bind(auth.store_id).all();
-  return { devices: (results || []).map(d => ({ ...d, me: d.id === auth.id })) };
+  const { results } = await env.DB.prepare('SELECT id, name, created, trusted FROM devices WHERE store_id = ? ORDER BY created').bind(auth.store_id).all();
+  return { devices: (results || []).map(d => ({ ...d, me: d.id === auth.id })), owner: !!auth.trusted };
+}
+
+/* The owner types their PIN on a phone; if it matches the owner's staff record, that phone becomes an owner phone. */
+async function trustDevice(env, auth, body) {
+  if (auth.trusted) return { ok: true };
+  const now = Date.now();
+  if (auth.lock_until > now) throw fail(429, 'Too many wrong PINs. Try again later.');
+  const row = await env.DB.prepare("SELECT data FROM records WHERE store_id = ? AND kind = 'staff' AND id = ?").bind(auth.store_id, clean(body.staffId, 80)).first();
+  let d = null; try { d = row && row.data ? JSON.parse(row.data) : null; } catch (e) {}
+  if (!d || d.role !== 'owner' || d.active === false || !String(d.pin || '').startsWith('p2$')) throw fail(403, OWNER_ONLY);
+  if (await pbkdf2(String(body.pin || ''), d.salt) !== d.pin) {
+    const fails = auth.fails + 1;
+    await env.DB.prepare('UPDATE devices SET fails = ?, lock_until = ? WHERE id = ?').bind(fails >= 5 ? 0 : fails, fails >= 5 ? now + 15 * 60000 : 0, auth.id).run();
+    throw fail(403, 'Wrong PIN');
+  }
+  await env.DB.prepare('UPDATE devices SET trusted = 1, fails = 0, lock_until = 0 WHERE id = ?').bind(auth.id).run();
+  return { ok: true };
 }
 
 async function revoke(env, auth, body) {
+  if (!body.self && !auth.trusted) throw fail(403, OWNER_ONLY);
   const id = body.self ? auth.id : Number(body.id);
   await env.DB.prepare('DELETE FROM devices WHERE id = ? AND store_id = ?').bind(id, auth.store_id).run();
   return { ok: true };
@@ -152,6 +189,7 @@ async function checkPin(env, auth, pin) {
 
 /* Deletes the store's online copy: every record, every phone's access, and the store itself. */
 async function deleteStore(env, auth, body) {
+  if (!auth.trusted) throw fail(403, OWNER_ONLY);
   await checkPin(env, auth, body.pin);
   const sid = auth.store_id;
   await env.DB.batch([
@@ -163,6 +201,7 @@ async function deleteStore(env, auth, body) {
 }
 
 async function changePin(env, auth, body) {
+  if (!auth.trusted) throw fail(403, OWNER_ONLY);
   if (!validPin(body.pin)) throw fail(400, 'Store PIN must be 6 to 10 numbers');
   const s = await env.DB.prepare('SELECT pin_hash, salt FROM stores WHERE id = ?').bind(auth.store_id).first();
   if (await pinHash(String(body.old || ''), s.salt) !== s.pin_hash) throw fail(403, 'Wrong current store PIN');

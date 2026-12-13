@@ -65,8 +65,8 @@ jobs:
         if: env.skip != '1' && env.SYNC != ''
         run: |
           for i in 1 2 3 4 5 6; do curl -fsS "$SYNC/health" && break; sleep 10; done
-          if grep -qF "const SYNC_URL='$SYNC';" tinda/index.html; then echo "Already set"; exit 0; fi
-          sed -i "s#const SYNC_URL='[^']*';#const SYNC_URL='$SYNC';#" tinda/index.html
+          if grep -qF "const SYNC_URL='$SYNC';" tinda/app.js; then echo "Already set"; exit 0; fi
+          sed -i "s#const SYNC_URL='[^']*';#const SYNC_URL='$SYNC';#" tinda/app.js
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "Connect Tinda to the sync Worker"

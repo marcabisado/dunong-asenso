@@ -1,0 +1,418 @@
+"""Browser tests for Tinda. Run with tests/run.sh (it starts the local site and sync server).
+
+Each test opens a fresh browser profile, so tests do not share records.
+A test fails on any page error and on any native browser dialog (the app must use its own).
+"""
+import asyncio, json, os, sys, time, traceback, urllib.request
+from playwright.async_api import async_playwright
+
+URL = 'http://127.0.0.1:8000/tinda/'
+API = 'http://127.0.0.1:8787'
+CHROME = os.environ.get('CHROME') or ('/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None)
+X = '<img src=x onerror="window.__x=(window.__x||0)+1">'
+
+
+class Phone:
+    def __init__(self, page, name):
+        self.p, self.name, self.errors = page, name, []
+        page.set_default_timeout(8000)
+        page.on('pageerror', lambda e: self.errors.append('pageerror: ' + str(e)[:200]))
+        page.on('dialog', lambda d: (self.errors.append('native dialog: ' + d.message[:60]), asyncio.ensure_future(d.dismiss())))
+
+    async def ev(self, js, arg=None):
+        return await self.p.evaluate(js, arg)
+
+    async def wait(self, ms=200):
+        await self.p.wait_for_timeout(ms)
+
+    async def setup(self, name='Tindahan ni Aling Nena', lang='en', kind=None):
+        await self.p.goto(URL)
+        await self.p.click(f'[data-setlang={lang}]')
+        await self.p.fill('#setupName', name)
+        if kind:
+            await self.p.click(f'[data-type={kind}]')
+        await self.p.click('#setupForm button[type=submit]')
+        await self.wait(300)
+
+    async def yes(self):
+        await self.p.click('#dlgY'); await self.wait(150)
+
+    async def no(self):
+        await self.p.click('#dlgN'); await self.wait(150)
+
+    async def answer(self, text):
+        await self.p.fill('#dlgI', text); await self.p.click('#dlgY'); await self.wait(150)
+
+    async def pinpad(self, digits):
+        for d in digits:
+            await self.p.click(f'#dlg [data-pk="{d}"]')
+        await self.p.click('#dlg [data-pk="✓"]'); await self.wait(350)
+
+    async def lockpin(self, who, digits):
+        await self.p.click(f'#lock [data-who]:has-text("{who}")')
+        for d in digits:
+            await self.p.click(f'#lock [data-k="{d}"]'); await self.wait(40)
+        await self.wait(700)
+
+    async def add_item(self, name, price, cost='', stock=''):
+        await self.ev("closeSheet();itemForm()")
+        await self.p.fill('#itN', name); await self.p.fill('#itP', str(price))
+        if cost != '': await self.p.fill('#itK', str(cost))
+        if stock != '': await self.p.fill('#itS', str(stock))
+        else: await self.p.uncheck('#itT')
+        await self.p.click('#itSave'); await self.wait(250)
+
+    async def pid(self, name):
+        return await self.ev("n=>st.products.find(p=>p.name===n).id", name)
+
+    async def sell(self, names, pay=None):
+        await self.ev("closeSheet();go('sell')")
+        for n in names:
+            await self.p.click(f'.tile:has-text("{n}")')
+        await self.p.click('#cartBtn'); await self.wait(150)
+        if await self.p.query_selector('#soS'):
+            await self.p.fill('#soS', '500'); await self.p.click('#soGo'); await self.wait(200)
+        if pay:
+            if not await self.p.query_selector(f'[data-pay={pay}]'):
+                await self.p.click('[data-act=payMore]')
+            await self.p.click(f'[data-pay={pay}]')
+
+
+def api(path, body=None, tok=None):
+    r = urllib.request.Request(API + path, data=json.dumps(body).encode() if body is not None else None,
+                               headers={'content-type': 'application/json', **({'authorization': 'Bearer ' + tok} if tok else {})})
+    try:
+        with urllib.request.urlopen(r) as f:
+            return f.status, json.load(f)
+    except urllib.error.HTTPError as e:
+        return e.code, json.load(e)
+
+
+def eq(a, b, what=''):
+    assert a == b, f'{what}: expected {b!r}, got {a!r}'
+
+
+# ---------------------------------------------------------------- tests
+
+async def test_selling_and_stock(new):
+    a = await new()
+    await a.setup()
+    await a.add_item('Kape', 10, 8, 50)
+    await a.add_item('Asukal', 1, 0.1, 1000)
+    await a.ev("(async()=>{const p=st.products.find(x=>x.name==='Asukal');p.ing=true;p.base='gram';await saveKV('products')})()")
+    await a.add_item('Barako', 25)
+    await a.ev("(async()=>{const b=st.products.find(x=>x.name==='Barako');b.recipe=[{pid:st.products.find(x=>x.name==='Asukal').id,qty:10}];await saveKV('products');renderAll()})()")
+    await a.sell(['Kape', 'Kape', 'Barako'])
+    # two taps in the same instant must save one sale
+    await a.ev("document.querySelector('#oDone').click();const b=document.querySelector('#oDone');if(b)b.click()")
+    await a.wait(500)
+    eq(await a.ev("st.sales.length"), 1, 'double tap saved one sale')
+    eq(await a.ev("st.sales[0].no"), '000001', 'receipt number')
+    assert 'Receipt no. 000001' in await a.ev("receiptText(st.sales[0])")
+    assert 'not an official receipt' in await a.ev("receiptText(st.sales[0])")
+    eq(await a.ev("st.products.filter(p=>p.track).map(p=>p.stock)"), [48, 990], 'stock after sale')
+    # void through the in-app dialog
+    await a.ev("closeSheet();receiptSheet(st.sales[0])"); await a.p.click('#rVoid'); await a.yes(); await a.wait(300)
+    eq(await a.ev("st.products.filter(p=>p.track).map(p=>p.stock)"), [50, 1000], 'stock after void')
+    await a.ev("recomputeStock()")
+    eq(await a.ev("st.products.filter(p=>p.track).map(p=>p.stock)"), [50, 1000], 'stock from history')
+    kid = await a.pid('Kape')
+    # adjustment, count, purchase order
+    await a.ev("closeSheet();adjustForm()"); await a.p.select_option('#ajP', value=kid)
+    await a.p.click('[data-r=expired]'); await a.p.fill('#ajQ', '3'); await a.p.click('#ajS'); await a.wait(250)
+    await a.ev("countSheet()"); await a.p.fill(f'[data-ct="{kid}"]', '45'); await a.p.click('#ctS'); await a.wait(300)
+    eq(await a.ev("P(%s).stock" % json.dumps(kid)), 45, 'stock after count')
+    await a.ev("closeSheet();supForm()"); await a.p.fill('#sfN', 'Puregold'); await a.p.click('#sfS'); await a.wait(200)
+    sid = await a.ev("st.suppliers[0].id")
+    await a.ev("s=>{closeSheet();orderForm({sup:s})}", sid); await a.p.click('#ofA')
+    await a.p.select_option('[data-ol="0"] [data-of=pid]', value=kid)
+    await a.p.fill('[data-ol="0"] [data-of=qty]', '24'); await a.p.fill('[data-ol="0"] [data-of=cost]', '7.5')
+    await a.p.click('#ofSave'); await a.wait(250); await a.p.click('#ovR'); await a.wait(350)
+    eq(await a.ev("[P(%s).stock,P(%s).cost]" % (json.dumps(kid), json.dumps(kid))), [69, 750], 'stock and cost after receiving')
+    await a.ev("labelsSheet()"); await a.p.fill(f'[data-lb="{kid}"]', '3'); await a.p.click('#lbGo'); await a.wait(250)
+    eq(await a.ev("document.querySelectorAll('#printArea .lbl svg').length"), 3, 'labels')
+    await a.ev("closeSheet();repPeriod='custom';go('report')"); await a.wait(150)
+    assert await a.p.query_selector('#rpF'), 'custom date range inputs'
+
+
+async def test_extras(new):
+    """Import, add-ons, open tickets, split payment, points, refunds, backup password."""
+    a = await new()
+    await a.setup('Test Carinderia', kind='carinderia')
+    here = os.path.dirname(os.path.abspath(__file__))
+    await a.ev("importSheet()"); await a.p.set_input_files('#imF', os.path.join(here, 'loyverse_items.csv')); await a.wait(400)
+    eq(await a.ev("[...document.querySelectorAll('#ipS option')].map(o=>o.value)"), ['Main', 'Branch 2'], 'stores in file')
+    await a.p.click('#ipGo'); await a.wait(500)
+    prods = await a.ev("st.products.map(p=>[p.name,p.price,p.track,p.stock,p.base])")
+    assert ['Lucky Me Pancit Canton, Original', 1500, True, 40, 'pc'] in prods, prods
+    assert ['T-shirt – M / Red', 16000, True, 4, 'pc'] in prods and ['Bigas', 5800, True, 25.5, 'kg'] in prods, prods
+    eq(await a.ev("st.products.find(p=>p.name==='Kapeng Barako').recipe.map(r=>r.qty)"), [10], 'composite became recipe')
+    await a.p.click('.sh-in [data-act=close]'); await a.wait(150)
+    assert await a.ev("document.querySelector('#sheet').hidden"), 'import done closes instead of going back to the preview'
+    await a.ev("importSheet()"); await a.p.set_input_files('#imF', os.path.join(here, 'loyverse_customers.csv')); await a.wait(300)
+    await a.p.click('#icGo'); await a.wait(300)
+    eq(await a.ev("st.customers.map(c=>[c.name,c.pts0])"), [['Aling Maria', 3550], ['Mang Tonyo', 0]], 'customers')
+    await a.ev("(async()=>{st.settings.loyalty={on:true,pct:5};await saveKV('settings')})()")
+    # add-ons
+    await a.ev("modForm()"); await a.p.fill('#mfN', 'Extra')
+    await a.p.fill('[data-or="0"] [data-f=name]', 'Extra shot'); await a.p.fill('[data-or="0"] [data-f=price]', '10')
+    await a.p.click('#mfS'); await a.wait(200)
+    await a.ev("(async()=>{st.products.find(p=>p.name==='Kapeng Barako').mods=[st.mods[0].id];await saveKV('products');closeSheet();go('sell')})()")
+    await a.p.click('[data-cat=""]')
+    await a.p.click('.tile:has-text("Kapeng Barako")'); await a.p.click('[data-mo]:has-text("Extra shot")'); await a.p.click('#mpAdd')
+    await a.p.click('.tile:has-text("Lucky Me")'); await a.p.click('.tile:has-text("Lucky Me")')
+    eq(await a.ev("cart.map(c=>[c.label,c.price,c.qty])"), [['Extra shot', 3500, 1], ['', 1500, 2]], 'cart with add-on')
+    # tickets: save, second ticket, split, merge
+    await a.p.click('#cartBtn'); await a.p.click('[data-act=ticketSave]'); await a.p.click('[data-tn="Table 1"]'); await a.wait(300)
+    await a.p.click('.tile:has-text("Bigas")'); await a.p.click('#cartBtn'); await a.p.click('[data-act=ticketSave]')
+    await a.p.fill('#tkN', 'Kuya Jun'); await a.p.click('#tkS'); await a.wait(300)
+    await a.ev("ticketsSheet()"); await a.p.click('[data-tk]:has-text("Table 1")'); await a.wait(200)
+    await a.p.click('#cartBtn'); await a.p.click('[data-act=ticketSplit]'); await a.p.fill('[data-sp="1"]', '1'); await a.p.click('#spGo'); await a.wait(300)
+    eq(await a.ev("st.tickets.map(t=>t.name).sort()"), ['Kuya Jun', 'Table 1', 'Table 1 (2)'], 'split made a ticket')
+    kj = await a.ev("st.tickets.find(t=>t.name==='Kuya Jun').id")
+    await a.ev("closeSheet();ticketsSheet()"); await a.p.click(f'[data-tkm="{kj}"]'); await a.p.click('[data-mg]:has-text("Table 1 (2)")'); await a.wait(300)
+    eq(await a.ev("st.tickets.map(t=>t.name).sort()"), ['Table 1', 'Table 1 (2)'], 'merge removed a ticket')
+    # pay Table 1 with points and a split payment
+    t1 = await a.ev("st.tickets.find(t=>t.name==='Table 1').id")
+    await a.p.click(f'[data-tk="{t1}"]'); await a.wait(200); await a.p.click('#cartBtn')
+    mid = await a.ev("st.customers[0].id"); await a.p.select_option('#oCust', value=mid); await a.wait(200)
+    await a.p.fill('#oPts', '20'); await a.p.dispatch_event('#oPts', 'change'); await a.wait(200)
+    await a.p.click('[data-act=payMore]'); await a.p.click('[data-pay=split]')
+    await a.p.fill('#oA1', '10'); await a.p.dispatch_event('#oA1', 'change'); await a.wait(200)
+    await a.p.click('#oDone'); await a.wait(400)
+    eq(await a.ev("(s=>[s.sub,s.total,s.pu,s.pe,s.pays,s.tk])(st.sales[0])"),
+       [5000, 3000, 2000, 150, [{'m': 'cash', 'a': 1000}, {'m': 'gcash', 'a': 2000}], 'Table 1'], 'sale')
+    eq(await a.ev("points(st.customers[0].id)"), 1700, 'points after sale')
+    # refund one Lucky Me to cash
+    await a.ev("closeSheet();receiptSheet(st.sales[0])"); await a.p.click('#rRef')
+    li = await a.ev("st.sales[0].items.findIndex(i=>i.name.startsWith('Lucky'))")
+    await a.p.fill(f'[data-rf="{li}"]', '1'); await a.wait(100)
+    eq(await a.p.input_value('#rfA'), '9', 'refund amount follows the discount')
+    await a.p.click('#rfS'); await a.wait(400)
+    eq(await a.ev("st.refunds.map(r=>[r.amt,r.method,r.pb])"), [[900, 'cash', 45]], 'refund')
+    eq(await a.ev("st.products.find(p=>p.name.startsWith('Lucky')).stock"), 40, 'refund returned stock')
+    assert not await a.p.query_selector('#rVoid'), 'a refunded sale cannot be voided'
+    await a.p.click('.sh-in [data-act=close]'); await a.wait(200)
+    await a.ev("closeSheet();kahaSheet()")
+    assert 'Cash refunds' in await a.p.inner_text('#sheetIn')
+    # backup with a password round-trips, and a wrong password fails
+    assert await a.ev("(async()=>{const j=await encryptBackup(JSON.stringify({a:1}),'lihim',1);const d=JSON.parse(j);if(j.includes('\"a\"'))return false;return (await decryptBackup(d,'lihim')).a===1})()")
+    assert await a.ev("(async()=>{const d=JSON.parse(await encryptBackup('{}','lihim',1));try{await decryptBackup(d,'mali');return false}catch(e){return true}})()")
+
+
+async def test_staff_and_sync(new):
+    a = await new()
+    await a.setup('Aling Nena Store')
+    await a.add_item('Kape', 10, 8, 50)
+    await a.ev("staffSheet()"); await a.p.fill('#owN', 'Nena'); await a.p.click('#owGo')
+    await a.pinpad('1111'); await a.pinpad('1111')
+    rc = (await a.p.inner_text('.sh-in .big')).strip(); assert len(rc) == 8, rc
+    await a.p.click('#rcOk'); await a.wait(200)
+    assert (await a.ev("st.staff[0].pin")).startswith('p2$'), 'PIN stored as PBKDF2'
+    await a.p.click('#sfAdd'); await a.p.fill('#sfN', 'Jun')
+    eq(await a.p.get_attribute('#sfP', 'type'), 'password', 'PIN field is masked')
+    await a.p.fill('#sfP', '2222'); await a.p.click('#sfS'); await a.wait(700)
+    # put the store online
+    await a.ev("syncSheet()"); await a.p.fill('#syP', '246810'); await a.p.fill('#syP2', '246810'); await a.p.click('#syGo'); await a.wait(3000)
+    code = await a.ev("st.settings.sync&&st.settings.sync.code"); assert code, 'store code'
+    eq(await a.ev("[Object.keys(Sync.q).length,Sync.err]"), [0, ''], 'everything pushed')
+    # reopening the app must ask for the PIN again
+    await a.p.reload(); await a.wait(600)
+    assert not await a.ev("document.querySelector('#lock').hidden"), 'lock after reopening'
+    await a.lockpin('Jun', '9999')
+    assert not await a.ev("document.querySelector('#lock').hidden"), 'wrong PIN stays locked'
+    await a.lockpin('Jun', '2222') if await a.p.query_selector('#lock [data-who]') else None
+    if not await a.ev("document.querySelector('#lock').hidden"):
+        for d in '2222':
+            await a.p.click(f'#lock [data-k="{d}"]'); await a.wait(40)
+        await a.wait(700)
+    await a.yes()  # time in?
+    eq(await a.ev("me()&&me().name"), 'Jun', 'logged in')
+    eq(await a.ev("[...document.querySelectorAll('#tabs button')].filter(b=>!b.hidden).map(b=>b.dataset.tab)"), ['sell', 'credit', 'items', 'more'], 'cashier tabs')
+    await a.sell(['Kape', 'Kape', 'Kape'])
+    assert not await a.p.query_selector('#oDisc'), 'cashier cannot discount'
+    await a.p.click('[data-recv]'); await a.p.click('#oDone'); await a.wait(400)
+    eq(await a.ev("[st.sales[0].byName,!!st.sales[0].sh]"), ['Jun', True], 'sale has cashier and shift')
+    await a.ev("closeSheet();shiftSheet()")
+    assert 'Expected' not in await a.p.inner_text('#sheetIn'), 'cashier counts blind'
+    await a.p.fill('#scC', '520'); await a.p.click('#scGo'); await a.wait(300)
+    eq(await a.ev("st.shifts.map(s=>[s.start,s.expected,s.counted])"), [[50000, 53000, 52000]], 'shift')
+    # auto-lock after no activity
+    await a.ev("lastAct=Date.now()-6*60000;idleCheck()")
+    assert not await a.ev("document.querySelector('#lock').hidden"), 'auto-lock'
+    await a.ev("Sync.run()"); await a.wait(1500)
+
+    # phone B joins with the Store ID and PIN
+    b = await new()
+    await b.p.goto(URL); await b.p.click('[data-setlang=en]'); await b.p.click('[data-ab=en] [data-join]')
+    await b.p.fill('#jnC', code); await b.p.fill('#jnP', '000000'); await b.p.click('#jnGo'); await b.wait(700)
+    await b.yes()  # "could not join" message
+    await b.p.fill('#jnP', '246810'); await b.p.click('#jnGo'); await b.wait(3000)
+    assert not await b.ev("document.querySelector('#lock').hidden"), 'B starts locked'
+    # before the owner logs in on B, B is not an owner phone: staff changes are refused by the server
+    await b.ev("(async()=>{st.staff.find(s=>s.name==='Jun').role='owner';await saveKV('staff');await Sync.run()})()"); await b.wait(2500)
+    await a.ev("Sync.run()"); await a.wait(1500)
+    eq(await a.ev("st.staff.find(s=>s.name==='Jun').role"), 'cashier', 'server refused a staff change from a non-owner phone')
+    eq(await b.ev("st.staff.find(s=>s.name==='Jun').role"), 'cashier', 'B was put back in line')
+    await b.lockpin('Nena', '1111'); await b.wait(2500)
+    eq(await b.ev("st.products.map(p=>[p.name,p.stock])"), [['Kape', 47]], 'B sees stock')
+    await b.sell(['Kape', 'Kape']); await b.p.click('[data-recv]'); await b.p.click('#oDone'); await b.wait(400)
+    assert (await b.ev("st.sales[st.sales.length-1].no")).endswith('-000001'), 'receipt numbers carry a phone prefix when synced'
+    await b.ev("(async()=>{closeSheet();st.products[0].price=1200;await saveKV('products');st.staff.find(s=>s.name==='Jun').canVoid=true;await saveKV('staff');await Sync.run()})()"); await b.wait(2500)
+    await a.ev("Sync.run()"); await a.wait(1500)
+    eq(await a.ev("st.products.map(p=>[p.name,p.stock,p.price])"), [['Kape', 45, 1200]], 'A after sync')
+    eq(await a.ev("st.staff.find(s=>s.name==='Jun').canVoid"), True, 'owner phone may change staff')
+    eq(await a.ev("st.sales.length"), 2, 'A has both sales')
+
+    # a phone with a wrong clock cannot override a later edit
+    tok = await a.ev("st.settings.sync.token")
+    far = int(time.time() * 1000) + 10 * 864e5
+    api('/push', {'now': far, 'recs': [{'k': 'suppliers', 'id': 'clock', 'u': far, 'd': {'id': 'clock', 'name': 'wrong clock'}}]}, tok)
+    time.sleep(0.05)
+    now = int(time.time() * 1000)
+    api('/push', {'now': now, 'recs': [{'k': 'suppliers', 'id': 'clock', 'u': now, 'd': {'id': 'clock', 'name': 'right'}}]}, tok)
+    _, j = api('/pull?since=0', tok=tok)
+    eq([r['d']['name'] for r in j['recs'] if r['id'] == 'clock'], ['right'], 'later edit wins despite a wrong clock')
+    eq(api('/pull?since=0')[0], 401, 'no token, no data')
+
+
+async def test_old_pin_upgrades(new):
+    a = await new()
+    await a.setup()
+    await a.ev("(async()=>{st.staff.push({id:'o',t:1,name:'Nena',role:'owner',salt:'s',pin:await hashOld('1234','s'),active:true});await saveKV('staff')})()")
+    await a.p.reload(); await a.wait(500)
+    await a.p.click('#lock [data-who]')
+    for d in '1234':
+        await a.p.click(f'#lock [data-k="{d}"]'); await a.wait(40)
+    await a.wait(900)
+    eq(await a.ev("me()&&me().name"), 'Nena', 'old-style PIN still logs in')
+    assert (await a.ev("st.staff[0].pin")).startswith('p2$'), 'and is upgraded'
+
+
+async def test_hostile_text(new):
+    """Text from imports, backups or another phone must never run as code."""
+    a = await new()
+    await a.p.goto(URL); await a.p.click('[data-setlang=tl]'); await a.p.fill('#setupName', X); await a.p.click('#setupForm button[type=submit]'); await a.wait(300)
+    await a.ev("""async X=>{window.__X=X;
+      st.suppliers.push({id:'s1',t:1,name:X,phone:X,note:X});
+      st.mods.push({id:'m1',t:1,name:X,opts:[{id:'o1',name:X,price:500}]});
+      st.products.push({id:'p1',t:1,name:X,emoji:X,cat:X,price:1000,cost:500,base:X,units:[{id:'u1',label:X,price:900,qty:2}],track:true,stock:0,low:5,barcode:X,mods:['m1'],sup:'s1',recipe:[],sold:0});
+      await moveStock(P('p1'),20,'start',{note:X,reason:'other'});
+      st.customers.push({id:'c1',t:1,name:X,phone:X,note:X,limit:0,pts0:500});
+      st.settings.address=X;st.settings.phone=X;st.settings.footer=X;st.settings.loyalty={on:true,pct:5};
+      for(const k of LISTS)await saveKV(k);await saveKV('settings');renderAll()}""", X)
+    steps = ["go('sell')", "tapItem(P('p1'))", "closeSheet();addToCart(P('p1'),unitsOf(P('p1'))[1],1,[{id:'o1',name:window.__X,price:500}])",
+             "order.cid='c1';order.note=window.__X;order.pay='utang';checkoutSheet()", "document.querySelector('#oDone').click()",
+             "closeSheet();go('credit')", "custSheet('c1')", "closeSheet();go('items')", "itemForm(P('p1'))", "restockForm(P('p1'))", "adjustForm(P('p1'))",
+             "countSheet()", "invHistSheet()", "valuationSheet()", "suppliersSheet()", "supView(SUP('s1'))", "ordersSheet()",
+             "orderForm({sup:'s1',lines:[{pid:'p1',qty:2,cost:500}]})", "labelsSheet()", "modsSheet()", "modForm(st.mods[0])", "historySheet()",
+             "receiptSheet(st.sales[0])", "refundSheet(st.sales[0])", "closeSheet();go('report')", "insightsSheet()", "closeSheet();go('more')", "settingsSheet()",
+             "expensesSheet()", "kahaSheet()", "importSheet()", "ticketsSheet()", "syncSheet()", "staffSheet()",
+             "closeSheet();go('sell');addToCart(P('p1'),unitsOf(P('p1'))[0]);saveTicket(window.__X).then(()=>{renderAll();ticketsSheet()})",
+             "void tell(window.__X,window.__X)", "document.querySelector('#dlgY').click()", "void ask(window.__X)", "document.querySelector('#dlgN').click()",
+             "(async()=>{st.staff.push({id:'o',t:1,name:window.__X,role:'owner',salt:'s',pin:await hashPin('1234','s'),pl:4,active:true});await saveKV('staff');setMe('o');renderAll();userSheet();staffSheet();timecardsSheet();lockNow()})()"]
+    for s in steps:
+        await a.ev(s); await a.wait(120)
+    await a.wait(400)
+    eq(await a.ev("window.__x||0"), 0, 'hostile text ran as code')
+    # second line of defence: even raw injected markup must not run (content security policy)
+    await a.ev("X=>{const d=document.createElement('div');d.innerHTML=X;document.body.appendChild(d)}", X); await a.wait(400)
+    eq(await a.ev("window.__x||0"), 0, 'the content security policy did not block an inline handler')
+
+
+async def test_navigation_and_layout(new):
+    a = await new(width=320, height=640)
+    await a.setup(lang='tl')
+    await a.ev("""async()=>{const names=['Kape 3-in-1 Original Twin Pack','Lucky Me Pancit Canton Kalamansi','Bigas Sinandomeng','Sardinas 555 Tomato'];
+      for(let i=0;i<4;i++){st.products.push({id:'p'+i,t:1,name:names[i],emoji:'🛒',cat:'Pagkain',price:1000+i*250,cost:800,base:'pc',units:i?[]:[{id:'u',label:'1 pack',price:9000,qty:10}],track:true,stock:0,low:5,sold:0,recipe:[]});await moveStock(P('p'+i),30,'start')}
+      st.customers.push({id:'c1',t:1,name:'Aling Maria Dela Cruz',phone:'09171234567',limit:50000,note:''});await saveKV('products');await saveKV('customers');renderAll()}""")
+    # back button: panel -> previous panel -> closed -> Sell tab -> stays in the app
+    await a.ev("go('items')"); await a.p.click('[data-edit] >> nth=0'); await a.wait(150)
+    await a.p.click('#itR'); await a.wait(150)
+    assert await a.p.query_selector('#rsQ'), 'restock panel open'
+    await a.p.go_back(); await a.wait(400)
+    assert await a.p.query_selector('#itN'), 'back returns to the item panel'
+    await a.p.go_back(); await a.wait(400)
+    assert await a.ev("document.querySelector('#sheet').hidden"), 'back closes the panel'
+    await a.p.go_back(); await a.wait(400)
+    eq(await a.ev("tab"), 'sell', 'back returns to Sell')
+    assert 'tinda' in a.p.url, 'still in the app'
+    # a dialog is closed by back, without closing the panel under it
+    await a.ev("go('items')"); await a.p.click('[data-edit] >> nth=0'); await a.wait(150); await a.p.click('#itDel'); await a.wait(200)
+    assert not await a.ev("document.querySelector('#dlg').hidden"), 'delete asks first'
+    await a.p.go_back(); await a.wait(400)
+    assert await a.ev("document.querySelector('#dlg').hidden") and await a.p.query_selector('#itN'), 'back cancels the dialog only'
+    eq(await a.ev("st.products.length"), 4, 'nothing was deleted')
+    await a.p.keyboard.press('Escape'); await a.wait(200)
+    assert await a.ev("document.querySelector('#sheet').hidden"), 'Escape closes'
+    # layout at 320px: nothing wider than the screen, in the main screens and panels
+    views = ["go('sell')", "tapItem(P('p0'))", "closeSheet();addToCart(P('p1'),unitsOf(P('p1'))[0]);checkoutSheet()", "payMore=true;checkoutSheet()",
+             "document.querySelector('#oDone').click()", "closeSheet();go('items')", "toolsOpen=true;renderItems()", "itemForm(P('p1'))", "closeSheet();go('report')",
+             "go('credit')", "custSheet('c1')", "closeSheet();go('more')", "staffSheet()", "importSheet()", "countSheet()", "labelsSheet()", "settingsSheet()", "insightsSheet()", "void ask('Sigurado ka ba na gusto mong burahin ang item na ito?')"]
+    bad = []
+    for v in views:
+        await a.ev(v); await a.wait(150)
+        r = await a.ev("""(()=>{const out=[];document.querySelectorAll('#view *,#sheetIn *,#dlg *,header *,nav *').forEach(e=>{const r=e.getBoundingClientRect();if(r.width>0&&(r.right>innerWidth+1||r.left<-1)&&!e.closest('.chips'))out.push(e.tagName+'.'+e.className)});
+          let clipped=[];document.querySelectorAll('#view button,#sheetIn button,#dlg button').forEach(b=>{if(b.scrollWidth>b.clientWidth+2&&b.clientWidth>0)clipped.push(b.textContent.trim().slice(0,30))});
+          return{wide:document.documentElement.scrollWidth>innerWidth,out:out.slice(0,3),clipped:clipped.slice(0,3)}})()""")
+        if r['wide'] or r['out'] or r['clipped']:
+            bad.append((v[:40], r))
+    await a.ev("document.querySelector('#dlgN').click();closeSheet()")
+    assert not bad, f'layout problems: {bad}'
+    # accessibility rules (WCAG A and AA) on the main screens and the checkout panel
+    await a.p.add_script_tag(url='http://127.0.0.1:8000/axe.js')
+    viol = {}
+    for v in ['sell', 'items', 'report', 'credit', 'more']:
+        await a.ev(f"go('{v}')")
+        r = await a.ev("axe.run(document,{runOnly:['wcag2a','wcag2aa']}).then(r=>r.violations.map(v=>[v.id,v.nodes.length,v.nodes[0].html.slice(0,90)]))")
+        if r: viol[v] = r
+    await a.ev("go('sell');checkoutSheet()")
+    r = await a.ev("axe.run(document.querySelector('#sheet'),{runOnly:['wcag2a','wcag2aa']}).then(r=>r.violations.map(v=>[v.id,v.nodes.length,v.nodes[0].html.slice(0,90)]))")
+    if r: viol['checkout'] = r
+    assert not viol, f'accessibility: {viol}'
+    eq(await a.ev("[document.querySelector('#sheet').getAttribute('role'),document.querySelector('#sheet').getAttribute('aria-modal')]"), ['dialog', 'true'], 'panel is announced as a dialog')
+
+
+async def test_big_store_speed(new):
+    a = await new()
+    await a.setup()
+    await a.ev("""async()=>{for(let i=0;i<1500;i++)st.products.push({id:'p'+i,t:1,name:'Item '+i,emoji:'🛒',cat:'C'+(i%12),price:1000,cost:800,base:'pc',units:[],track:true,stock:50,low:5,sold:i%40,recipe:[]});
+      const t=Date.now();for(let i=0;i<30000;i++)st.sales.push({id:'s'+i,t:t-i*60000,items:[{pid:'p'+(i%1500),name:'Item',label:'',qty:2,price:1000,cost:800,base:1,mv:[['p'+(i%1500),2]]}],sub:2000,disc:0,fee:0,total:2000,pay:'cash',recv:2000,change:0,dev:DEV});st.sales.sort((a,b)=>a.t-b.t)}""")
+    t = await a.ev("""()=>{const T=f=>{const a=performance.now();f();return Math.round(performance.now()-a)};
+      return{sell:T(()=>go('sell')),tap:T(()=>addToCart(P('p39'),unitsOf(P('p39'))[0])),report:T(()=>{repPeriod='all';go('report')}),tiles:document.querySelectorAll('#sellGrid .tile').length}}""")
+    print('   timings (ms):', t)
+    assert await a.ev("(go('sell'),document.querySelectorAll('#sellGrid [data-item]').length)") <= 120, 'the sell grid is capped'
+    assert t['tap'] < 30 and t['sell'] < 400 and t['report'] < 1500, t
+
+
+TESTS = [test_selling_and_stock, test_extras, test_staff_and_sync, test_old_pin_upgrades, test_hostile_text, test_navigation_and_layout, test_big_store_speed]
+
+
+async def main():
+    only = sys.argv[1:]
+    failed = 0
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
+        for t in TESTS:
+            if only and not any(o in t.__name__ for o in only):
+                continue
+            phones = []
+
+            async def new(width=400, height=820):
+                ctx = await browser.new_context(viewport={'width': width, 'height': height}, has_touch=True)
+                ph = Phone(await ctx.new_page(), 'ABCDEF'[len(phones)]); phones.append(ph); return ph
+            try:
+                await t(new)
+                errs = [f'{ph.name}: {e}' for ph in phones for e in ph.errors]
+                assert not errs, errs
+                print('PASS', t.__name__)
+            except Exception as e:
+                failed += 1
+                print('FAIL', t.__name__, '-', str(e).split('\n')[0][:600])
+                if os.environ.get('TRACE'): traceback.print_exc()
+            for ph in phones:
+                await ph.p.context.close()
+        await browser.close()
+    sys.exit(1 if failed else 0)
+
+asyncio.run(main())
