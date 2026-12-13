@@ -69,7 +69,7 @@ function schedule(P,r,n,pay,startMonth){
     const i=bal*r;let pr=pay-i;if(k===n)pr=bal;bal=Math.max(0,bal-pr);
     const tr=el('tr');[String(k+(startMonth||0)),peso(k===n?pr+i:pay),peso(i),peso(pr),peso(bal)].forEach(v=>tr.append(el('td',null,v)));tb.append(tr);
   }
-  t.append(tb);const w=el('div',{class:'tw'});w.append(t);d.append(w);return d;
+  t.append(tb);const w=el('div',{class:'tw',tabindex:'0',role:'region','aria-label':L('Talahanayan','Table')});w.append(t);d.append(w);return d;
 }
 
 // ---------- tabs ----------

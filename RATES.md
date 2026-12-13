@@ -1,8 +1,8 @@
 # Loan rates used on Dunong Asenso
 
-Every number Hiram uses lives in `hiram/rates.js`. The guides repeat some of them in text.
+Every number Hiram uses lives in `hiram/rates.js`; every payroll number Sahod uses lives in `sahod/rates.js`. The guides repeat some of them in text.
 When a rate changes, update `hiram/rates.js`, then every page listed for that rate, then the
-generator content if you use it, and set `checked` in `hiram/rates.js` and "Updated"/"Checked on" dates on changed pages.
+generator content if you use it, and set `checked` in `hiram/rates.js` / `sahod/rates.js` and "Updated"/"Checked on" dates on changed pages.
 
 Last full check: 2026-12-13
 
@@ -14,5 +14,17 @@ Last full check: 2026-12-13
 | Pag-IBIG Multi-Purpose Loan | 1.4583%/month diminishing (~17.5%/yr), up to 90% of TAV, 12 monthly savings, 12/24/36 months, 2-month grace (Circular 469) | https://www.pagibigfund.gov.ph/multipurposeloan.html and Pag-IBIG news releases | guides `pag-ibig-multi-purpose-loan`, `pag-ibig-multi-purpose-loan-guide`, `sss-salary-loan(-guide)` (comparison) |
 | Pag-IBIG Calamity Loan | 5.95%/year, up to 90% of savings, up to 3 years, 3-month grace, file within 90 days of declaration | https://www.pagibigfund.gov.ph/calamityloan.html and Pag-IBIG news releases | guides `calamity-loan-sss-at-pag-ibig`, `sss-and-pag-ibig-calamity-loan-guide` |
 | SSS Regular SS max MSC for benefits | ₱20,000 | https://www.sss.gov.ph/sss-contribution-table/ | SSS guides |
+
+
+## Payroll rates (Sahod, `sahod/rates.js`)
+
+| Rate | Current value | Official source to check | Also written in |
+|---|---|---|---|
+| SSS contributions | 15% of MSC (employee 5%, employer 10%), MSC ₱5,000–₱35,000 in ₱500 steps, MPF above ₱20,000, EC ₱10 below ₱15,000 MSC / ₱30 from ₱15,000 (Circular 2024-006, Jan 2025) | https://www.sss.gov.ph/?p=2292 and SSS circulars | guides `kaltas-sa-sahod`, `salary-deductions-and-take-home-pay`, `sss-philhealth-pag-ibig-contribution`, `sss-philhealth-pag-ibig-contributions-2026` (tables and examples); Sahod FAQ |
+| PhilHealth premium | 5% of basic salary, floor ₱10,000, ceiling ₱100,000, 50/50 | philhealth.gov.ph advisories; PIA/PNA news | same guides as SSS; Sahod FAQ |
+| Pag-IBIG contributions | employee 2% (1% if pay ≤ ₱1,500), employer 2%, max fund salary ₱10,000 (Circular 460) | pagibigfund.gov.ph; news | same guides as SSS; Sahod FAQ |
+| BIR withholding tax on compensation | TRAIN table from Jan 1, 2023: ₱0 up to ₱20,833/month (₱250,000/yr), 15/20/25/30/35% | bir.gov.ph (withholding tax table, revenue regulations) | `kaltas-sa-sahod`, `salary-deductions-and-take-home-pay` (full table + examples); Sahod FAQ |
+| 13th month pay | 1/12 of basic salary; deadline Dec 24 (DOLE Labor Advisory each year, No. 21 s.2026); tax-free up to ₱90,000 with other benefits (RA 10963) | dole.gov.ph advisories; Congress bills raising the ₱90,000 cap | `paano-kuwentahin-ang-13th-month-pay`, `how-to-compute-13th-month-pay`; Sahod FAQ; update `deadline` every year after DOLE's advisory (usually November) |
+| Pag-IBIG MP2 dividend | 7.12% for 2025 (announced Feb 27, 2026); next declaration usually Feb–Mar | Pag-IBIG news releases (PNA, GMA, MB) | `pag-ibig-mp2`, `pag-ibig-mp2-savings-guide` (rate and ₱71,842 example); Sahod FAQ; `mp2.rate`, `rateYear`, `history` |
 
 Guide paths are `guides/<slug>/index.html` (Tagalog) and `guides/en/<slug>/index.html` (English).

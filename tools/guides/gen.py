@@ -25,6 +25,7 @@ HEAD0 = '''<!DOCTYPE html>
 EXTRA_CSS = """<style>
 .hero .nav a.made{opacity:1}
 table.t{width:100%;border-collapse:collapse;margin:12px 0;font-size:16px}
+.tw{overflow-x:auto;margin:12px 0}.tw table.t{margin:0;min-width:100%}@media(max-width:420px){table.t{font-size:14px}table.t th,table.t td{padding:6px}}
 table.t th,table.t td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 table.t th{background:var(--card)}
 ol.refs{font-size:15px}ol.refs li{margin:6px 0;overflow-wrap:anywhere}
@@ -111,6 +112,12 @@ from hiram_page import build
 (ROOT / "hiram").mkdir(exist_ok=True)
 (ROOT / "hiram/index.html").write_text(build(HEAD0.format(hl="fil"), STYLE, DFAM, ANALYTICS))
 print("hiram ok")
+
+# ---------- Sahod page ----------
+from sahod_page import build as build_sahod
+(ROOT / "sahod").mkdir(exist_ok=True)
+(ROOT / "sahod/index.html").write_text(build_sahod(HEAD0.format(hl="fil"), STYLE, DFAM, ANALYTICS))
+print("sahod ok")
 
 # Dunong bar (lamp + strand name) at the top of every page with the Dunong strip
 sys.path.insert(0, str(Path(__file__).parent.parent))

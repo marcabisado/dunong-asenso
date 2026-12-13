@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<!-- Made by Dunong (https://dunong.org). Free to use and share. Keep the visible "Made by Dunong" credit and do not sell it. -->
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com https://*.cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#1b6b3a">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sahod · 13th month pay calculator, take-home pay, SSS, PhilHealth, Pag-IBIG at MP2</title>
+<meta name="description" content="Libreng salary calculator 2026: take-home pay pagkatapos ng SSS, PhilHealth, Pag-IBIG at tax, 13th month pay na may ₱90,000 tax exemption, contribution table, at kita sa Pag-IBIG MP2.">
+<link rel="canonical" href="https://asenso.dunong.org/sahod/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Dunong Asenso"><meta property="og:title" content="Sahod · Magkano ang matatanggap mo?"><meta property="og:description" content="Libreng salary calculator 2026: take-home pay pagkatapos ng SSS, PhilHealth, Pag-IBIG at tax, 13th month pay na may ₱90,000 tax exemption, contribution table, at kita sa Pag-IBIG MP2."><meta property="og:url" content="https://asenso.dunong.org/sahod/"><meta property="og:image" content="https://asenso.dunong.org/og.png"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Sahod", "url": "https://asenso.dunong.org/sahod/", "applicationCategory": "FinanceApplication", "operatingSystem": "Any (web browser)", "description": "Free Philippine salary calculator: take-home pay after SSS, PhilHealth, Pag-IBIG and withholding tax, 13th month pay with the ₱90,000 tax exemption, 2026 contribution table, and Pag-IBIG MP2 dividends.", "inLanguage": ["fil", "en"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "PHP"}, "publisher": {"@type": "Organization", "name": "Dunong", "url": "https://dunong.org"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Paano kuwentahin ang 13th month pay?", "acceptedAnswer": {"@type": "Answer", "text": "Kabuuang basic salary na kinita mo ngayong taon, hatiin sa 12. Halimbawa, ₱120,000 na basic salary sa isang taon = ₱10,000 na 13th month pay. Dapat itong matanggap hanggang Disyembre 24."}}, {"@type": "Question", "name": "May tax ba ang 13th month pay?", "acceptedAnswer": {"@type": "Answer", "text": "Walang tax hanggang ₱90,000, kasama ang iba pang bonus gaya ng Christmas bonus. Ang sobra lang sa ₱90,000 ang may tax."}}, {"@type": "Question", "name": "Magkano ang kaltas sa SSS, PhilHealth at Pag-IBIG sa 2026?", "acceptedAnswer": {"@type": "Answer", "text": "SSS: 5% ng Monthly Salary Credit (₱5,000 hanggang ₱35,000). PhilHealth: 2.5% ng basic salary (₱10,000 hanggang ₱100,000). Pag-IBIG: 2% ng sahod, hanggang ₱200 kada buwan."}}, {"@type": "Question", "name": "Kailan ako magsisimulang magbayad ng income tax?", "acceptedAnswer": {"@type": "Answer", "text": "Kapag lumampas sa ₱20,833 kada buwan (₱250,000 kada taon) ang taxable na sahod mo, pagkatapos ibawas ang SSS, PhilHealth at Pag-IBIG. Exempt sa income tax ang minimum wage earner."}}, {"@type": "Question", "name": "Magkano ang kikitain ko sa MP2?", "acceptedAnswer": {"@type": "Answer", "text": "Depende sa dibidendo na idinedeklara ng Pag-IBIG taon-taon. Sa 7.12% na dibidendo para sa 2025, ang ₱1,000 kada buwan sa loob ng 5 taon ay magiging mga ₱71,842 kapag compounded."}}, {"@type": "Question", "name": "Naka-save ba o ipinapadala ang mga inilagay ko?", "acceptedAnswer": {"@type": "Answer", "text": "Hindi. Sa phone mo lang ginagawa ang kuwenta at walang naitatago."}}]}]</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Lora:ital@0;1&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e140b);--ink:light-dark(#16240f,#e9f2e3);--soft:light-dark(#5b6b52,#a7b89c);--line:light-dark(#dfe8d6,#2b3a23);--card:light-dark(#f6fbf2,#172012);--mat:light-dark(#1b6b3a,#15532d);--acd:light-dark(#1b6b3a,#7fd39b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acd)}
+.hero{background:var(--mat);padding:20px max(5vw,16px) clamp(36px,5vw,64px)}
+.hero .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px;margin-bottom:clamp(20px,4vw,40px)}
+.hero .nav a{color:#f0f8ea;font-weight:600;text-decoration:none}.hero .nav a.made{font-weight:400;font-size:13px}
+.hero small{font-weight:600;font-size:15px;color:#f0f8ea;opacity:.85}
+h1{font-size:clamp(32px,5.2vw,52px);line-height:1.06;margin:6px 0 12px;font-weight:700;color:#f0f8ea;text-wrap:balance;max-width:20em}
+.hero p{margin:0;max-width:38em;color:#f0f8ea;font-size:18px}
+.hero .lsw{font-size:14px;color:#f0f8ea}.hero .lsw b{font-weight:700}
+@media(prefers-color-scheme:dark){.hero .nav a,.hero small,.hero h1,.hero p,.hero .lsw{color:#f0f8ea}}
+main{padding:clamp(28px,4vw,48px) max(5vw,16px) 56px}
+.art{max-width:740px;margin:0 auto}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;margin:0 0 28px}
+.toc b{width:100%}
+h2{font-size:clamp(24px,3vw,30px);line-height:1.15;margin:40px 0 10px;text-wrap:balance}
+h3{font-size:19px;margin:24px 0 4px}
+ul,ol{padding-left:1.3em}li{margin:4px 0}
+.note{color:var(--soft);font-size:15px}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:34px 0;padding:20px 22px;border-radius:16px;background:var(--mat);color:#f0f8ea}
+.cta p{margin:0;flex:1 1 260px;color:#f0f8ea;font-weight:600}
+@media(prefers-color-scheme:dark){.cta,.cta p{color:#f0f8ea}}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;background:#1b6b3a;color:#ffffff;font-weight:600;text-decoration:none}.cta .btn{background:#f0f8ea;color:#0f3d21}
+.ex{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px 18px;margin:12px 0}
+.ex .lb{display:block;font-size:13px;font-weight:600;color:var(--soft);margin-bottom:4px}
+.ex p{margin:0 0 4px;font-family:Lora,Georgia,serif;font-size:18px;line-height:1.5}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;max-width:1000px;margin:0 auto}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;text-decoration:none;color:inherit}
+.card h2,.card h3{font-size:22px;margin:0 0 6px;line-height:1.2}.card p{margin:0;color:var(--soft);font-size:16px}.card span.go{display:inline-block;margin-top:12px;font-weight:600;color:var(--acd)}
+.card .ic{font-size:30px;display:block;margin-bottom:6px}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.03em;padding:2px 9px;border-radius:999px;background:var(--mat);color:#f0f8ea;margin-bottom:8px}
+.tag.soon{background:var(--line);color:var(--soft)}
+footer.lfoot a{color:var(--acd)}
+ol.refs{font-size:15px}ol.refs li{margin:6px 0;overflow-wrap:anywhere}
+@media print{.hero .nav,.cta,.dfam,.lfoot{display:none!important}}
+</style>
+<style>
+.hero .nav a.made{opacity:1}
+.lsw .lgb{border:1px solid rgba(240,248,234,.55);background:transparent;border-radius:999px;padding:4px 12px;font:600 14px Outfit,system-ui,sans-serif;color:#f0f8ea;cursor:pointer}
+.lsw .lgb[aria-pressed=true]{background:#f0f8ea;color:#0f3d21}
+html[data-l=en] [data-ab=tl],html[data-l=tl] [data-ab=en],html:not([data-l]) [data-ab=en]{display:none}
+.tool{max-width:760px;margin:0 auto 40px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,28px)}
+.tabs{display:flex;gap:6px;margin:0 0 18px;flex-wrap:wrap}
+.tabs button{flex:1 1 180px;min-height:48px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;font:600 16px Outfit,system-ui,sans-serif;cursor:pointer;padding:0 14px}
+.tabs button[aria-selected=true]{background:#1b6b3a;border-color:#1b6b3a;color:#fff}
+[hidden]{display:none!important}
+fieldset{border:0;margin:0;padding:0}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.seg label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);cursor:pointer;flex:1 1 220px;font-weight:600;font-size:15px}
+.seg input{accent-color:#1b6b3a;width:18px;height:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px 14px;margin:0 0 12px}
+.f{display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:600}
+.f small{font-weight:400;color:var(--soft);font-size:13px}
+input[type=text],select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:17px Outfit,system-ui,sans-serif;padding:8px 12px}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #2f8f55;outline-offset:2px}
+.duo{display:flex;gap:8px}.duo input{flex:0 0 38%}.duo select{flex:1 1 auto}
+.rcard{margin-top:16px;border-radius:16px;border:1px solid var(--line);background:var(--bg);padding:18px}
+.rcard.badc{border-color:#b3261e}
+.lbl{margin:0;color:var(--soft);font-size:14px;font-weight:600}
+.big1{margin:2px 0 2px;font-size:clamp(26px,5vw,34px);font-weight:700;line-height:1.15;color:var(--acd)}
+.sub1{margin:0 0 12px;color:var(--soft);font-size:15px}
+.lines .row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:16px}
+.lines .row span{flex:1 1 55%}.lines .row b{flex:0 1 auto;text-align:right}.lines .row.big{font-size:17px}.lines .row.big b{color:var(--acd)}
+.bars{margin:14px 0 6px;display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) 1fr auto;gap:10px;align-items:center;font-size:14px}
+.track{height:12px;border-radius:999px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;border-radius:999px}
+.track i.you{background:#2f8f55}.track i.bad{background:#b3261e}.track i.cap{background:#8a7a2a}
+.verdict{margin-top:12px;border-radius:12px;padding:12px 14px;border-left:5px solid}
+.verdict p,.verdict ul{margin:6px 0 0}.verdict.ok{border-color:#2f8f55;background:light-dark(#eaf6ee,#13281a)}
+.verdict.bad{border-color:#b3261e;background:light-dark(#fbeceb,#2d1513)}.verdict.info{border-color:#8a7a2a;background:light-dark(#f7f3e3,#26230f)}
+.verdict a{display:inline-block;margin-top:6px;font-weight:600}
+.hint{color:var(--soft);font-size:14px;margin:10px 0 0}
+.debt{border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;margin:0 0 12px;background:var(--bg);display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px}
+.debt legend{font-weight:700;padding:0 6px;font-size:15px}
+.debt label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.rm,.add{min-height:44px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--acd);font:600 15px Outfit,system-ui,sans-serif;cursor:pointer;padding:0 16px;align-self:end}
+.add{margin:0 0 16px}
+.chk{flex-direction:row!important;align-items:center;gap:10px!important;align-self:end;min-height:46px}.chk input{width:20px;height:20px;accent-color:#1b6b3a;flex:0 0 auto}
+details.sched{margin-top:12px;max-width:100%}details.sched:not([open]) .tw{display:none}details.sched summary{cursor:pointer;font-weight:600;color:var(--acd);min-height:44px;display:flex;align-items:center}
+.tw{overflow-x:auto}table.t{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}table.t th,table.t td{border:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}table.t th{background:var(--card)}table.t td:first-child,table.t th:first-child{text-align:left}
+ol.order{margin:6px 0 10px}
+@media(max-width:420px){.bar{grid-template-columns:1fr auto}.bar .track{grid-column:1/-1;grid-row:2}}
+</style>
+<style>
+.lbl2{font-size:14px;color:var(--soft);margin:0 0 6px}
+table.t tr.tot td{font-weight:700}
+.warnp{color:light-dark(#9a1c14,#ffb4a9);font-weight:600;font-size:15px;margin:10px 0 0}
+details.more{margin-top:12px}details.more summary{cursor:pointer;font-weight:600;color:var(--acd);min-height:44px;display:flex;align-items:center}details.more ul{margin:4px 0 0;font-size:15px}
+</style>
+<script src="/sahod/lang.js"></script>
+</head>
+<body>
+<!-- dunong-bar --><nav class="dbar" aria-label="Dunong"><style>.dbar{display:block;width:100%;box-sizing:border-box;background:#14386c;color:#fff;font:600 15px/1 Outfit,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:7px max(5vw,16px);position:relative;z-index:5;flex:none}.dbar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:9px;min-height:28px}.dbar a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}.dbar a:hover{text-decoration:underline;text-underline-offset:3px}.dbar a:focus-visible{outline:2px solid #40e0d0;outline-offset:3px;border-radius:4px}.dbar img{width:28px;height:28px;border-radius:7px;display:block}.dbar-sep{opacity:.5;font-weight:400}.dbar-s:before{content:'';width:10px;height:10px;border-radius:50%;background:var(--dbc);box-shadow:0 0 0 2px rgba(255,255,255,.25)}@media print{.dbar{display:none!important}}</style><div class="dbar-in"><a class="dbar-d" href="https://dunong.org/"><img src="https://dunong.org/assets/logo-96.png" alt="" width="28" height="28">Dunong</a><span class="dbar-sep" aria-hidden="true">/</span><a class="dbar-s" href="https://asenso.dunong.org/" style="--dbc:#1b6b3a">Asenso</a></div></nav><!-- /dunong-bar -->
+<header class="hero">
+ <div class="nav"><a href="/">‹ Dunong Asenso</a><span class="lsw"><button class="lgb" type="button" data-l="tl">Tagalog</button> <button class="lgb" type="button" data-l="en">English</button> · <a class="made" href="https://dunong.org" target="_blank" rel="noopener">Made by Dunong</a></span></div>
+ <small>💵 Sahod</small>
+ <h1 data-ab="tl">Magkano ba talaga ang matatanggap mo?</h1>
+ <h1 data-ab="en">How much will you actually take home?</h1>
+ <p data-ab="tl">Libreng salary calculator para sa 2026: take-home pay pagkatapos ng kaltas, 13th month pay, SSS, PhilHealth at Pag-IBIG contribution, at kita ng ipon sa Pag-IBIG MP2. Walang sign-up, walang ipinapadala.</p>
+ <p data-ab="en">A free salary calculator for 2026: take-home pay after deductions, 13th month pay, SSS, PhilHealth and Pag-IBIG contributions, and what your Pag-IBIG MP2 savings can earn. No sign-up, nothing is sent.</p>
+</header>
+<main>
+<section class="tool" aria-label="Sahod">
+ <div class="tabs" role="tablist">
+  <button type="button" role="tab" id="tab-net" aria-controls="netp" aria-selected="true"><span data-ab="tl">Take-home pay</span><span data-ab="en">Take-home pay</span></button>
+  <button type="button" role="tab" id="tab-13" aria-controls="thp" aria-selected="false" tabindex="-1">13th month pay</button>
+  <button type="button" role="tab" id="tab-con" aria-controls="conp" aria-selected="false" tabindex="-1"><span data-ab="tl">Kontribusyon</span><span data-ab="en">Contributions</span></button>
+  <button type="button" role="tab" id="tab-mp2" aria-controls="mp2p" aria-selected="false" tabindex="-1">Pag-IBIG MP2</button>
+ </div>
+
+ <div id="netp" role="tabpanel" aria-labelledby="tab-net">
+  <div class="grid">
+   <label class="f"><span><span data-ab="tl">Buwanang basic salary</span><span data-ab="en">Monthly basic salary</span></span><input type="text" id="nbasic" inputmode="decimal" autocomplete="off" placeholder="₱ 20,000"></label>
+   <label class="f"><span><span data-ab="tl">Iba pang taxable na kita kada buwan</span><span data-ab="en">Other taxable pay per month</span></span><input type="text" id="ntax" inputmode="decimal" autocomplete="off" placeholder="₱ 0"><small data-ab="tl">Overtime, holiday pay, taxable allowance</small><small data-ab="en">Overtime, holiday pay, taxable allowances</small></label>
+   <label class="f"><span><span data-ab="tl">Non-taxable na allowance kada buwan</span><span data-ab="en">Non-taxable allowances per month</span></span><input type="text" id="nnon" inputmode="decimal" autocomplete="off" placeholder="₱ 0"><small data-ab="tl">Hal. rice o de minimis na allowance</small><small data-ab="en">E.g. rice or de minimis allowances</small></label>
+   <label class="f"><span><span data-ab="tl">Paano ang sahod</span><span data-ab="en">How you are paid</span></span><select id="nfreq"><option value="semi" data-tl="Kinsenas (a-15 at a-30)" data-en="Twice a month (15th and 30th)">Kinsenas (a-15 at a-30)</option><option value="month" data-tl="Isang beses kada buwan" data-en="Once a month">Isang beses kada buwan</option></select></label>
+   <label class="f chk"><input type="checkbox" id="nmwe"><span><span data-ab="tl">Minimum wage earner ako</span><span data-ab="en">I am a minimum wage earner</span></span></label>
+  </div>
+  <div id="nres" aria-live="polite"></div>
+ </div>
+
+ <div id="thp" role="tabpanel" aria-labelledby="tab-13" hidden>
+  <div class="grid">
+   <label class="f"><span><span data-ab="tl">Buwanang basic salary</span><span data-ab="en">Monthly basic salary</span></span><input type="text" id="tbasic" inputmode="decimal" autocomplete="off" placeholder="₱ 20,000"></label>
+   <label class="f"><span><span data-ab="tl">Ilang buwan nagtrabaho ngayong taon</span><span data-ab="en">Months worked this year</span></span><input type="text" id="tmonths" inputmode="numeric" autocomplete="off" value="12"></label>
+   <label class="f"><span><span data-ab="tl">Kabuuang kaltas sa absent o late na walang bayad</span><span data-ab="en">Total unpaid absences or lates</span></span><input type="text" id="tunpaid" inputmode="decimal" autocomplete="off" placeholder="₱ 0"></label>
+   <label class="f"><span><span data-ab="tl">O kabuuang basic salary na kinita ngayong taon</span><span data-ab="en">Or total basic salary earned this year</span></span><input type="text" id="ttotal" inputmode="decimal" autocomplete="off" placeholder="₱"><small data-ab="tl">Opsyonal. Gamitin kung nagbago ang sahod mo.</small><small data-ab="en">Optional. Use it if your salary changed.</small></label>
+   <label class="f"><span><span data-ab="tl">Iba pang bonus ngayong taon</span><span data-ab="en">Other bonuses this year</span></span><input type="text" id="tother" inputmode="decimal" autocomplete="off" placeholder="₱ 0"><small data-ab="tl">Hal. Christmas o mid-year bonus (para sa tax)</small><small data-ab="en">E.g. Christmas or mid-year bonus (for tax)</small></label>
+  </div>
+  <div id="tres" aria-live="polite"></div>
+ </div>
+
+ <div id="conp" role="tabpanel" aria-labelledby="tab-con" hidden>
+  <div class="grid">
+   <label class="f"><span><span data-ab="tl">Buwanang sahod</span><span data-ab="en">Monthly salary</span></span><input type="text" id="cpay" inputmode="decimal" autocomplete="off" placeholder="₱ 20,000"></label>
+  </div>
+  <div id="cres" aria-live="polite"></div>
+ </div>
+
+ <div id="mp2p" role="tabpanel" aria-labelledby="tab-mp2" hidden>
+  <div class="grid">
+   <label class="f"><span><span data-ab="tl">Hulog kada buwan</span><span data-ab="en">Savings per month</span></span><input type="text" id="mmonth" inputmode="decimal" autocomplete="off" placeholder="₱ 1,000"><small data-ab="tl">Pinakamababa: ₱500 bawat bayad</small><small data-ab="en">Minimum: ₱500 per payment</small></label>
+   <label class="f"><span><span data-ab="tl">Isang bagsakang hulog sa simula</span><span data-ab="en">One-time amount at the start</span></span><input type="text" id="monce" inputmode="decimal" autocomplete="off" placeholder="₱ 0"></label>
+   <label class="f"><span><span data-ab="tl">Dibidendo kada taon (%)</span><span data-ab="en">Dividend per year (%)</span></span><input type="text" id="mrate" inputmode="decimal" autocomplete="off"><small data-ab="tl">Huling dineklara: para sa 2025</small><small data-ab="en">Latest declared: for 2025</small></label>
+   <label class="f"><span><span data-ab="tl">Dibidendo</span><span data-ab="en">Dividends</span></span><select id="mpay"><option value="comp" data-tl="Compounded (idagdag sa ipon)" data-en="Compounded (added to savings)">Compounded (idagdag sa ipon)</option><option value="annual" data-tl="Taunang payout" data-en="Paid out every year">Taunang payout</option></select></label>
+  </div>
+  <div id="mres" aria-live="polite"></div>
+ </div>
+ <p class="hint"><span data-ab="tl">Mga rate para sa 2026. Huling sinuri:</span><span data-ab="en">Rates for 2026. Last checked:</span> <span class="ratesChecked"></span></p>
+</section>
+
+<section class="art">
+ <div data-ab="tl"><h2>Mga gabay tungkol sa sahod</h2></div>
+ <div data-ab="en"><h2>Guides on pay</h2></div>
+</section>
+<div class="cards" data-ab="tl"><a class="card" href="/guides/paano-kuwentahin-ang-13th-month-pay/"><span class="ic">🎁</span><h3>Paano kuwentahin ang 13th month pay</h3></a><a class="card" href="/guides/kaltas-sa-sahod/"><span class="ic">🧾</span><h3>Kaltas sa sahod: bakit mas maliit ang natatanggap mo</h3></a><a class="card" href="/guides/sss-philhealth-pag-ibig-contribution/"><span class="ic">🏛️</span><h3>SSS, PhilHealth at Pag-IBIG contribution 2026</h3></a><a class="card" href="/guides/pag-ibig-mp2/"><span class="ic">🐷</span><h3>Pag-IBIG MP2: magkano ang kikitain ng ipon mo</h3></a></div>
+<div class="cards" data-ab="en"><a class="card" href="/guides/en/how-to-compute-13th-month-pay/"><span class="ic">🎁</span><h3>How to compute 13th month pay</h3></a><a class="card" href="/guides/en/salary-deductions-and-take-home-pay/"><span class="ic">🧾</span><h3>Salary deductions: why your take-home pay is smaller</h3></a><a class="card" href="/guides/en/sss-philhealth-pag-ibig-contributions-2026/"><span class="ic">🏛️</span><h3>SSS, PhilHealth and Pag-IBIG contributions 2026</h3></a><a class="card" href="/guides/en/pag-ibig-mp2-savings-guide/"><span class="ic">🐷</span><h3>Pag-IBIG MP2: how much your savings can earn</h3></a></div>
+<section class="art">
+ <h2 data-ab="tl">Mga madalas itanong</h2><h2 data-ab="en">Frequently asked questions</h2>
+ <h3 data-ab="tl">Paano kuwentahin ang 13th month pay?</h3><p data-ab="tl">Kabuuang basic salary na kinita mo ngayong taon, hatiin sa 12. Halimbawa, ₱120,000 na basic salary sa isang taon = ₱10,000 na 13th month pay. Dapat itong matanggap hanggang Disyembre 24.</p><h3 data-ab="en">How do I compute 13th month pay?</h3><p data-ab="en">Your total basic salary earned this year, divided by 12. For example, ₱120,000 in basic salary for the year = ₱10,000 in 13th month pay. It must be paid by December 24.</p><h3 data-ab="tl">May tax ba ang 13th month pay?</h3><p data-ab="tl">Walang tax hanggang ₱90,000, kasama ang iba pang bonus gaya ng Christmas bonus. Ang sobra lang sa ₱90,000 ang may tax.</p><h3 data-ab="en">Is 13th month pay taxed?</h3><p data-ab="en">It is tax-free up to ₱90,000, counted together with other bonuses such as a Christmas bonus. Only the amount above ₱90,000 is taxed.</p><h3 data-ab="tl">Magkano ang kaltas sa SSS, PhilHealth at Pag-IBIG sa 2026?</h3><p data-ab="tl">SSS: 5% ng Monthly Salary Credit (₱5,000 hanggang ₱35,000). PhilHealth: 2.5% ng basic salary (₱10,000 hanggang ₱100,000). Pag-IBIG: 2% ng sahod, hanggang ₱200 kada buwan.</p><h3 data-ab="en">How much are SSS, PhilHealth and Pag-IBIG deductions in 2026?</h3><p data-ab="en">SSS: 5% of the Monthly Salary Credit (₱5,000 to ₱35,000). PhilHealth: 2.5% of basic salary (₱10,000 to ₱100,000). Pag-IBIG: 2% of pay, up to ₱200 a month.</p><h3 data-ab="tl">Kailan ako magsisimulang magbayad ng income tax?</h3><p data-ab="tl">Kapag lumampas sa ₱20,833 kada buwan (₱250,000 kada taon) ang taxable na sahod mo, pagkatapos ibawas ang SSS, PhilHealth at Pag-IBIG. Exempt sa income tax ang minimum wage earner.</p><h3 data-ab="en">When do I start paying income tax?</h3><p data-ab="en">When your taxable pay goes above ₱20,833 a month (₱250,000 a year), after SSS, PhilHealth and Pag-IBIG are deducted. Minimum wage earners are exempt from income tax.</p><h3 data-ab="tl">Magkano ang kikitain ko sa MP2?</h3><p data-ab="tl">Depende sa dibidendo na idinedeklara ng Pag-IBIG taon-taon. Sa 7.12% na dibidendo para sa 2025, ang ₱1,000 kada buwan sa loob ng 5 taon ay magiging mga ₱71,842 kapag compounded.</p><h3 data-ab="en">How much will I earn with MP2?</h3><p data-ab="en">It depends on the dividend Pag-IBIG declares each year. At the 7.12% dividend for 2025, ₱1,000 a month for 5 years grows to about ₱71,842, compounded.</p><h3 data-ab="tl">Naka-save ba o ipinapadala ang mga inilagay ko?</h3><p data-ab="tl">Hindi. Sa phone mo lang ginagawa ang kuwenta at walang naitatago.</p><h3 data-ab="en">Is what I enter saved or sent anywhere?</h3><p data-ab="en">No. Everything is worked out on your phone and nothing is kept.</p>
+ <p class="note" style="margin-top:28px" data-ab="tl">Tantiya lang ang resulta at hindi tax o legal na payo. Para sa pinakabagong patakaran, tingnan ang dole.gov.ph, bir.gov.ph, sss.gov.ph, philhealth.gov.ph at pagibigfund.gov.ph. Updated 2026-12-14.</p>
+ <p class="note" style="margin-top:28px" data-ab="en">Results are estimates, not tax or legal advice. For the latest rules, see dole.gov.ph, bir.gov.ph, sss.gov.ph, philhealth.gov.ph and pagibigfund.gov.ph. Updated 2026-12-14.</p>
+</section>
+</main>
+<footer class="lfoot" style="padding:22px max(4vw,16px);text-align:center;font-size:15px"><a href="/" style="font-weight:600">Dunong Asenso</a> · <a href="/tinda/" style="font-weight:600">Tinda</a> · <a href="/hiram/" style="font-weight:600">Hiram</a> · <a href="/guides/" style="font-weight:600" data-ab="tl">Mga gabay</a><a href="/guides/en/" style="font-weight:600" data-ab="en">Guides</a> · <a href="/privacy/" style="font-weight:600">Privacy</a></footer>
+<!-- dunong-family --><nav class="dfam" aria-label="Dunong sites"><style>.dfam{border-top:1px solid rgba(127,140,150,.28);padding:22px max(5vw,16px) 26px;font:14px/1.45 system-ui,sans-serif;color:inherit}.dfam-in{max-width:980px;margin:0 auto}.dfam-h{margin:0 0 10px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;opacity:.72}.dfam-h a{color:inherit;font-weight:700}.dfam ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.dfam li>*{display:block;height:100%;box-sizing:border-box;padding:10px 12px;border:1px solid rgba(127,140,150,.28);border-left:4px solid var(--dfc);border-radius:10px;color:inherit;text-decoration:none}.dfam a.dfam-c:hover,.dfam a.dfam-c:focus-visible{background:rgba(127,140,150,.10)}.dfam b{display:block;font-size:15px}.dfam span{display:block;opacity:.75}.dfam em{font-style:normal;font-size:12px;opacity:.7}@media print{.dfam{display:none!important}}</style><div class="dfam-in"><p class="dfam-h">Bahagi ng <a href="https://dunong.org/">Dunong</a></p><ul><li style="--dfc:#ffb733"><a class="dfam-c" href="https://balita.dunong.org/"><b>☀️ Balitang Panalo</b><span>Good news para sa bawat Pilipino, araw-araw</span></a></li><li style="--dfc:#63cccb"><a class="dfam-c" href="https://basa.dunong.org/"><b>📖 Dunong Basa</b><span>Bible-based reading practice para sa mga bata</span></a></li><li style="--dfc:#e3c786"><a class="dfam-c" href="https://agapay.dunong.org/"><b>⭐ Dunong Agapay</b><span>Libreng tools para sa church, school at iba pang organization</span></a></li><li style="--dfc:#8fcf6a"><a class="dfam-c" href="https://laro.dunong.org/"><b>🎮 Dunong Laro</b><span>Libreng Bible games para sa mga bata at kabataan</span></a></li><li style="--dfc:#d9684f"><a class="dfam-c" href="https://bantay.dunong.org/"><b>🛡️ Dunong Bantay</b><span>Libreng gabay laban sa scam para sa bawat Pilipino</span></a></li><li style="--dfc:#1b6b3a"><a class="dfam-c" href="/" aria-current="page"><b>🌱 Dunong Asenso</b><span>Libreng tools para sa negosyo, ipon at pera</span><em>Nandito ka</em></a></li></ul></div></nav><!-- /dunong-family -->
+<script src="/sahod/rates.js"></script>
+<script src="/sahod/app.js"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1165dacf41e048e7ae121510588b7a25"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

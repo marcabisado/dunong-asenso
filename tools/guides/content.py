@@ -849,3 +849,387 @@ G7_EN["body"] = G7_EN["body"].replace("{{CALCTA}}", CAL_CTA_EN)
 for g in (G5_TL, G6_TL): g["related"] = g["related"] + [(f"/guides/{S7}/", T[S7])]
 for g in (G5_EN, G6_EN): g["related"] = g["related"] + [(f"/guides/en/{E7}/", T[E7])]
 GUIDES += [(G7_TL, G7_EN)]
+
+# ---------------- Pay guides (Sahod) ----------------
+S8, E8 = "paano-kuwentahin-ang-13th-month-pay", "how-to-compute-13th-month-pay"
+S9, E9 = "kaltas-sa-sahod", "salary-deductions-and-take-home-pay"
+S10, E10 = "sss-philhealth-pag-ibig-contribution", "sss-philhealth-pag-ibig-contributions-2026"
+S11, E11 = "pag-ibig-mp2", "pag-ibig-mp2-savings-guide"
+T.update({S8: "Paano kuwentahin ang 13th month pay (2026): formula, prorated at tax",
+          E8: "How to compute 13th month pay (2026): formula, prorated pay and tax",
+          S9: "Kaltas sa sahod: bakit mas maliit ang natatanggap mo kaysa sa sahod mo",
+          E9: "Salary deductions: why your take-home pay is smaller than your salary",
+          S10: "SSS, PhilHealth at Pag-IBIG contribution 2026: magkano ang kaltas mo",
+          E10: "SSS, PhilHealth and Pag-IBIG contributions 2026: how much is deducted",
+          S11: "Pag-IBIG MP2: magkano ang kikitain ng ipon mo at paano magsimula",
+          E11: "Pag-IBIG MP2: how much your savings can earn and how to start"})
+REF.update(
+  pd851=R("PD No. 851: 13th-Month Pay Law (Lawphil)", "https://lawphil.net/statutes/presdecs/pd1975/pd_851_1975.html"),
+  ra10963=R("RA 10963, TRAIN Law (Lawphil)", "https://lawphil.net/statutes/repacts/ra2017/ra_10963_2017.html"),
+  trib_la21=R("Daily Tribune (Nob. 2026): DOLE issues 13th-month pay rules (Labor Advisory No. 21, s. 2026)", "https://tribune.net.ph/2026/11/10/dole-issues-13th-month-pay-rules"),
+  pm_la21=R("People Matters (2026): Philippines orders 13th-month pay by Dec 24; resigned and terminated employees also eligible", "https://sea.peoplemattersglobal.com/news/economy-policy/philippines-orders-13th-month-pay-by-dec-24-resigned-and-terminated-employees-also-eligible-53253"),
+  gulf_13=R("Gulf News (2026): Dec. 24 deadline — who gets 13th month pay in the Philippines", "https://gulfnews.com/world/asia/philippines/dec-24-deadline-who-gets-13th-month-pay-in-the-philippines-how-much-and-what-to-do-if-your-employer-doesnt-pay-1.500771543"),
+  aureada_13=R("Aureada Law (2026): 13th Month Pay 2026 — deadline, coverage and computation", "https://www.aureadalaw.com/post/13th-month-pay-2026-who-must-be-paid-by-december-24-and-how-to-compute-it"),
+  pml_13=R("PayMetric Labs: 13th Month Pay 2026 (ano ang hindi kasama / what is excluded)", "https://www.paymetriclabs.com/ph/insights/13th-month-pay-philippines-explained-2026"),
+  sss_table=R("SSS: Understanding the SSS Contribution Table", "https://www.sss.gov.ph/?p=2292"),
+  sunstar_sss=R("SunStar (2025): SSS implements revised contribution rates for 2025 (Circular 2024-006)", "https://www.sunstar.com.ph/cebu/sss-implements-revised-contribution-rates-for-2025"),
+  xero_sss=R("Xero: SSS contribution table 2026 (EC contribution)", "https://www.xero.com/ph/guides/sss-contribution-table-2026/"),
+  pia_ph=R("Philippine Information Agency (May 2026): PhilHealth sets 5% premium contribution rate for 2026", "https://pia.gov.ph/news/philhealth-sets-5-premium-contribution-rate-for-2026/"),
+  dbm_pi=R("DBM Circular Letter No. 2024-2: Pag-IBIG maximum fund salary raised to ₱10,000 (Pag-IBIG Circular No. 460)", "https://www.dbm.gov.ph/wp-content/uploads/Issuances/2024/Circular-Letter/CIRCULAR-LETTER-NO-2024-2-DATED-FEBRUARY-01-2024.pdf"),
+  resp_tax=R("Respicio & Co.: What salary is subject to income tax in the Philippines? (2026)", "https://www.respicio.ph/commentaries/what-salary-is-subject-to-income-tax-in-the-philippines-2026-guide"),
+  mb_mp2=R("Manila Bulletin (Peb. 2026): Pag-IBIG Fund declares record P64.34-B dividends for 2025", "https://mb.com.ph/2026/02/27/pag-ibig-fund-declares-record-p6434-b-dividends-for-2025"),
+  gma_mp2=R("GMA News (Peb. 2026): Pag-IBIG announces record ₱64.34B dividend for 2025", "https://www.gmanetwork.com/news/topstories/nation/978147/pag-ibig-announces-record-64-34b-dividend-for-2025-regular-savings-earn-6-62-m-2-yields-7-12/story"),
+  sunstar_mp2=R("SunStar (Peb. 2026): Pag-IBIG logs record P64.34-B dividends; raises savings dividend rates", "https://www.sunstar.com.ph/manila/pag-ibig-logs-record-p6434-b-dividends-raises-savings-dividend-rates"),
+  pi_mp2faq=R("Pag-IBIG Fund: MP2 FAQ", "https://www.pagibigfund.gov.ph/FAQ_MP2.html"),
+  globe_mp2=R("Globe: Guide to Pag-IBIG MP2 (₱500 minimum)", "https://www.globe.com.ph/blog/guide-to-pag-ibig-mp2"),
+)
+SAH_TL = lambda h: f'<div class="cta"><p>Kuwentahin ang sa iyo gamit ang Sahod. Libre at walang sign-up.</p><a class="btn" href="/sahod/{h}">Buksan ang Sahod ›</a></div>'
+SAH_EN = lambda h: f'<div class="cta"><p>Work out yours with Sahod. Free, no sign-up.</p><a class="btn" href="/sahod/{h}">Open Sahod ›</a></div>'
+SAHOD_TL = ("/sahod/", "Sahod: libreng calculator ng take-home pay, 13th month pay, contribution at MP2")
+SAHOD_EN = ("/sahod/", "Sahod: free calculator for take-home pay, 13th month pay, contributions and MP2")
+
+def _tbl(head, rows):
+    return '<div class="tw" tabindex="0" role="region" aria-label="Table"><table class="t"><thead><tr>' + "".join(f"<th>{h}</th>" for h in head) + '</tr></thead><tbody>' + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows) + '</tbody></table></div>'
+
+TAX_ROWS_TL = [["₱20,833 pababa", "Walang tax"], ["₱20,833 hanggang ₱33,332", "15% ng sobra sa ₱20,833"], ["₱33,333 hanggang ₱66,666", "₱1,875 + 20% ng sobra sa ₱33,333"], ["₱66,667 hanggang ₱166,666", "₱8,541.80 + 25% ng sobra sa ₱66,667"], ["₱166,667 hanggang ₱666,666", "₱33,541.80 + 30% ng sobra sa ₱166,667"], ["₱666,667 pataas", "₱183,541.80 + 35% ng sobra sa ₱666,667"]]
+TAX_ROWS_EN = [["₱20,833 and below", "No tax"], ["₱20,833 to ₱33,332", "15% of the excess over ₱20,833"], ["₱33,333 to ₱66,666", "₱1,875 + 20% of the excess over ₱33,333"], ["₱66,667 to ₱166,666", "₱8,541.80 + 25% of the excess over ₱66,667"], ["₱166,667 to ₱666,666", "₱33,541.80 + 30% of the excess over ₱166,667"], ["₱666,667 and above", "₱183,541.80 + 35% of the excess over ₱666,667"]]
+
+G8_TL = dict(slug=S8, title=T[S8], small="Gabay · Sahod",
+  desc="Paano kuwentahin ang 13th month pay sa 2026: sino ang may karapatan, ang formula na basic salary ÷ 12, prorated para sa bago o nag-resign, ₱90,000 na tax exemption, at deadline sa Disyembre 24.",
+  intro="Hindi regalo ang 13th month pay. Karapatan ito ng bawat rank-and-file na empleyado sa pribadong kumpanya. Narito kung paano ito kuwentahin at ano ang gagawin kung hindi ka nabigyan.",
+  toc=[("sino", "Sino ang may karapatan"), ("formula", "Formula"), ("halimbawa", "Halimbawa"), ("kasama", "Ano ang kasama"), ("tax", "Tax"), ("deadline", "Deadline at reklamo")],
+  body=f"""
+<h2 id="sino">Sino ang may karapatan</h2>
+<ul>
+<li>Lahat ng <b>rank-and-file na empleyado sa pribadong sektor</b>, anuman ang posisyon, designation o employment status (regular, probationary, contractual).</li>
+<li>Kailangang nagtrabaho ng <b>hindi bababa sa isang buwan</b> sa loob ng taon.</li>
+<li>May karapatan din sa <b>prorated</b> na 13th month pay ang nag-resign o tinanggal sa trabaho bago ang Disyembre.</li>
+<li>Kasama ang mga binabayaran ng fixed wage at commission: isinasama ang commission sa kuwenta.</li>
+</ul>
+
+<h2 id="formula">Ang formula</h2>
+<div class="ex"><span class="lb">13th month pay</span><p>Kabuuang basic salary na kinita sa taon ÷ 12</p></div>
+<p>Ito ang pinakamababang dapat ibigay. Puwedeng mas malaki kung iyon ang patakaran o kasunduan sa kumpanya.</p>
+{{{{CTA}}}}
+<h2 id="halimbawa">Mga halimbawa</h2>
+<div class="ex"><span class="lb">Buong taon</span><p>₱10,000 kada buwan × 12 = ₱120,000 na basic salary. ₱120,000 ÷ 12 = <b>₱10,000</b>.</p></div>
+<div class="ex"><span class="lb">Prorated: nagsimula noong Hulyo</span><p>₱20,000 kada buwan × 6 na buwan = ₱120,000. ₱120,000 ÷ 12 = <b>₱10,000</b>.</p></div>
+<div class="ex"><span class="lb">May absent na walang bayad</span><p>₱18,000 × 12 = ₱216,000, bawas ₱3,000 na absent na walang bayad = ₱213,000. ₱213,000 ÷ 12 = <b>₱17,750</b>.</p></div>
+
+<h2 id="kasama">Ano ang kasama at hindi kasama</h2>
+<ul>
+<li><b>Kasama:</b> basic salary na talagang kinita mo sa taon, at commission kung bahagi ito ng sahod mo.</li>
+<li><b>Hindi kasama:</b> overtime pay, holiday premium, night shift differential, COLA, at iba pang bonus.</li>
+<li>Ibinabawas sa basic salary ang absent at late na walang bayad, kaya bumababa rin ang 13th month pay.</li>
+</ul>
+
+<h2 id="tax">May tax ba?</h2>
+<p><b>Walang tax hanggang ₱90,000.</b> Pero kasama sa ₱90,000 na ito ang iba pang bonus at benepisyo gaya ng Christmas bonus at productivity incentive. Ang sobra lang sa ₱90,000 ang idinadagdag sa taxable na sahod mo.</p>
+<div class="ex"><span class="lb">Halimbawa</span><p>₱40,000 na 13th month pay + ₱60,000 na Christmas bonus = ₱100,000. Walang tax ang ₱90,000; ₱10,000 ang may tax.</p></div>
+
+<h2 id="deadline">Deadline at kung saan magrereklamo</h2>
+<ul>
+<li>Dapat matanggap ang 13th month pay <b>hanggang Disyembre 24, 2026</b>. Puwede itong ibigay nang mas maaga, o hatiin sa dalawang bayad.</li>
+<li>Ayon sa DOLE Labor Advisory No. 21, Series of 2026, walang tinatanggap na hiling na ma-exempt o maipagpaliban ang pagbayad.</li>
+<li>Kailangang mag-report ang employer sa DOLE online compliance portal hanggang Enero 15, 2027.</li>
+<li>Kung hindi ka nabayaran, puwede kang magreklamo sa pinakamalapit na regional office ng DOLE.</li>
+</ul>
+""",
+  faq=[("Paano kuwentahin ang 13th month pay?", "Kabuuang basic salary na kinita mo sa taon, hatiin sa 12."),
+       ("May 13th month pay ba kung nag-resign ako?", "Oo. May karapatan ka sa prorated na 13th month pay batay sa basic salary na kinita mo bago ka umalis."),
+       ("May tax ba ang 13th month pay?", "Walang tax hanggang ₱90,000, kasama ang iba pang bonus. Ang sobra lang ang may tax."),
+       ("Kailan ang deadline ng 13th month pay sa 2026?", "Hanggang Disyembre 24, 2026. Walang exemption o pagpapaliban.")],
+  related=[SAHOD_TL, (f"/guides/{S9}/", T[S9]), (f"/guides/{S10}/", T[S10]), (f"/guides/{S11}/", T[S11])],
+  refs=refs("pd851", "trib_la21", "pm_la21", "gulf_13", "ra10963", "aureada_13", "pml_13"))
+
+G8_EN = dict(slug=E8, title=T[E8], small="Guide · Pay",
+  desc="How to compute 13th month pay in 2026: who is entitled, the basic salary ÷ 12 formula, prorated pay for new or resigned employees, the ₱90,000 tax exemption, and the December 24 deadline.",
+  intro="13th month pay is not a gift. It is the right of every rank-and-file employee in the private sector. Here is how to compute it and what to do if you were not paid.",
+  toc=[("who", "Who is entitled"), ("formula", "Formula"), ("examples", "Examples"), ("included", "What counts"), ("tax", "Tax"), ("deadline", "Deadline and complaints")],
+  body=f"""
+<h2 id="who">Who is entitled</h2>
+<ul>
+<li>All <b>rank-and-file employees in the private sector</b>, whatever their position, designation or employment status (regular, probationary, contractual).</li>
+<li>You must have worked <b>at least one month</b> during the year.</li>
+<li>Employees who resigned or were let go before December also get a <b>prorated</b> 13th month pay.</li>
+<li>Employees paid a fixed wage plus commission: the commission counts.</li>
+</ul>
+
+<h2 id="formula">The formula</h2>
+<div class="ex"><span class="lb">13th month pay</span><p>Total basic salary earned during the year ÷ 12</p></div>
+<p>This is the minimum. It can be more if that is your company's policy or agreement.</p>
+{{{{CTA}}}}
+<h2 id="examples">Examples</h2>
+<div class="ex"><span class="lb">Full year</span><p>₱10,000 a month × 12 = ₱120,000 in basic salary. ₱120,000 ÷ 12 = <b>₱10,000</b>.</p></div>
+<div class="ex"><span class="lb">Prorated: started in July</span><p>₱20,000 a month × 6 months = ₱120,000. ₱120,000 ÷ 12 = <b>₱10,000</b>.</p></div>
+<div class="ex"><span class="lb">With unpaid absences</span><p>₱18,000 × 12 = ₱216,000, minus ₱3,000 in unpaid absences = ₱213,000. ₱213,000 ÷ 12 = <b>₱17,750</b>.</p></div>
+
+<h2 id="included">What counts and what doesn't</h2>
+<ul>
+<li><b>Counts:</b> the basic salary you actually earned during the year, and commission if it is part of your pay.</li>
+<li><b>Doesn't count:</b> overtime pay, holiday premium, night shift differential, COLA, and other bonuses.</li>
+<li>Unpaid absences and lates reduce your basic salary, so they lower your 13th month pay too.</li>
+</ul>
+
+<h2 id="tax">Is it taxed?</h2>
+<p><b>It is tax-free up to ₱90,000.</b> But the ₱90,000 also covers other bonuses and benefits such as a Christmas bonus or productivity incentive. Only the amount above ₱90,000 is added to your taxable pay.</p>
+<div class="ex"><span class="lb">Example</span><p>₱40,000 in 13th month pay + a ₱60,000 Christmas bonus = ₱100,000. ₱90,000 is tax-free; ₱10,000 is taxed.</p></div>
+
+<h2 id="deadline">Deadline and where to complain</h2>
+<ul>
+<li>13th month pay must be paid <b>by December 24, 2026</b>. It can be paid earlier, or in two parts.</li>
+<li>Under DOLE Labor Advisory No. 21, Series of 2026, no request for exemption or deferment is accepted.</li>
+<li>Employers must report compliance on the DOLE online compliance portal by January 15, 2027.</li>
+<li>If you were not paid, you can file a complaint at the nearest DOLE regional office.</li>
+</ul>
+""",
+  faq=[("How do I compute 13th month pay?", "Your total basic salary earned during the year, divided by 12."),
+       ("Do I get 13th month pay if I resigned?", "Yes. You get a prorated 13th month pay based on the basic salary you earned before you left."),
+       ("Is 13th month pay taxed?", "It is tax-free up to ₱90,000, counted together with other bonuses. Only the excess is taxed."),
+       ("When is the 13th month pay deadline in 2026?", "By December 24, 2026. No exemption or deferment is allowed.")],
+  related=[SAHOD_EN, (f"/guides/en/{E9}/", T[E9]), (f"/guides/en/{E10}/", T[E10]), (f"/guides/en/{E11}/", T[E11])],
+  refs=refs("pd851", "trib_la21", "pm_la21", "gulf_13", "ra10963", "aureada_13", "pml_13"))
+
+G9_TL = dict(slug=S9, title=T[S9], small="Gabay · Sahod",
+  desc="Bakit mas maliit ang take-home pay mo: ang kaltas sa SSS, PhilHealth, Pag-IBIG at withholding tax sa 2026, may halimbawa sa ₱20,000 at ₱35,000 na sahod, at paano i-check kung naihulog ang kaltas mo.",
+  intro="₱20,000 ang sahod pero mas maliit ang dumarating? Hindi ito nawawala. Napupunta ito sa SSS, PhilHealth, Pag-IBIG at, kung lampas ka na sa limit, sa income tax. Narito kung paano ito kinukuwenta.",
+  toc=[("kaltas", "Ang apat na kaltas"), ("halimbawa", "Halimbawa"), ("tax", "Withholding tax"), ("check", "I-check ang hulog")],
+  body=f"""
+<h2 id="kaltas">Ang apat na karaniwang kaltas</h2>
+<ul>
+<li><b>SSS:</b> 5% ng Monthly Salary Credit mo (₱5,000 hanggang ₱35,000). Ang bahaging lampas sa ₱20,000 ay napupunta sa MySSS Pension Booster (MPF).</li>
+<li><b>PhilHealth:</b> 2.5% ng basic salary mo. Ang kabuuang premium ay 5%, hati kayo ng employer. Ang batayan ay hindi bababa sa ₱10,000 at hindi lalampas sa ₱100,000.</li>
+<li><b>Pag-IBIG:</b> 2% ng sahod mo, pero hanggang ₱10,000 lang ang binibilang, kaya hanggang ₱200 lang kada buwan.</li>
+<li><b>Withholding tax:</b> kinukuwenta sa taxable na sahod, pagkatapos ibawas ang tatlong nasa itaas.</li>
+</ul>
+<p>May sariling hulog din ang employer mo sa SSS, PhilHealth at Pag-IBIG, pero hindi ito ibinabawas sa sahod mo.</p>
+{{{{CTA}}}}
+<h2 id="halimbawa">Halimbawa</h2>
+{_tbl(["", "₱20,000 na sahod", "₱35,000 na sahod"], [["SSS", "₱1,000.00", "₱1,750.00"], ["PhilHealth", "₱500.00", "₱875.00"], ["Pag-IBIG", "₱200.00", "₱200.00"], ["Taxable na sahod", "₱18,300.00", "₱32,175.00"], ["Withholding tax", "₱0.00", "₱1,701.30"], ["<b>Take-home pay</b>", "<b>₱18,300.00</b>", "<b>₱30,473.70</b>"]])}
+<p class="note">Kada buwan, kung basic salary lang ang kita. Kung kinsenas ang sahod, hatiin sa dalawa.</p>
+
+<h2 id="tax">Paano kinukuwenta ang withholding tax</h2>
+<p>Sa ilalim ng TRAIN Law, walang income tax ang unang ₱250,000 ng taxable na kita kada taon, o ₱20,833 kada buwan. Ito ang monthly withholding table ng BIR mula 2023:</p>
+{_tbl(["Taxable na sahod kada buwan", "Withholding tax"], TAX_ROWS_TL)}
+<ul>
+<li><b>Minimum wage earner:</b> exempt sa income tax ang sahod mo.</li>
+<li>Ang 13th month pay at iba pang bonus ay walang tax hanggang ₱90,000. Basahin ang <a href="/guides/{S8}/">gabay sa 13th month pay</a>.</li>
+</ul>
+
+<h2 id="check">I-check kung naihuhulog ang kaltas mo</h2>
+<ul>
+<li><b>SSS:</b> mag-log in sa My.SSS o MySSS app at tingnan ang contributions.</li>
+<li><b>Pag-IBIG:</b> tingnan ang savings mo sa Virtual Pag-IBIG.</li>
+<li><b>PhilHealth:</b> tingnan sa PhilHealth Member Portal.</li>
+<li>Kung kinaltasan ka pero hindi naihulog, kausapin muna ang HR, saka magreklamo sa ahensya. Mahalaga ito dahil ang hulog mo ang batayan ng loan at benepisyo mo, gaya ng <a href="/guides/{S5}/">SSS Salary Loan</a>.</li>
+</ul>
+""",
+  faq=[("Magkano ang kaltas sa ₱20,000 na sahod?", "Mga ₱1,700 kada buwan: ₱1,000 sa SSS, ₱500 sa PhilHealth at ₱200 sa Pag-IBIG. Walang withholding tax, kaya mga ₱18,300 ang take-home pay."),
+       ("Kailan ako magkakaroon ng withholding tax?", "Kapag lumampas sa ₱20,833 kada buwan ang taxable na sahod mo, pagkatapos ibawas ang SSS, PhilHealth at Pag-IBIG."),
+       ("May tax ba ang minimum wage earner?", "Wala. Exempt sa income tax ang minimum wage earner."),
+       ("Bakit iba ang kaltas sa payslip ko?", "Puwedeng dahil sa overtime, absent, allowances, o paghati ng employer ng kaltas sa dalawang kinsenas. Tantiya lang ang calculator.")],
+  related=[SAHOD_TL, (f"/guides/{S10}/", T[S10]), (f"/guides/{S8}/", T[S8]), (f"/guides/{S11}/", T[S11])],
+  refs=refs("sss_table", "sunstar_sss", "pia_ph", "dbm_pi", "ra10963", "resp_tax"))
+
+G9_EN = dict(slug=E9, title=T[E9], small="Guide · Pay",
+  desc="Why your take-home pay is smaller: SSS, PhilHealth, Pag-IBIG and withholding tax deductions in 2026, with examples for ₱20,000 and ₱35,000 salaries, and how to check that your contributions are remitted.",
+  intro="Your salary is ₱20,000 but less arrives? It doesn't disappear. It goes to SSS, PhilHealth, Pag-IBIG and, once you pass the limit, income tax. Here is how it is computed.",
+  toc=[("deductions", "The four deductions"), ("example", "Example"), ("tax", "Withholding tax"), ("check", "Check your contributions")],
+  body=f"""
+<h2 id="deductions">The four usual deductions</h2>
+<ul>
+<li><b>SSS:</b> 5% of your Monthly Salary Credit (₱5,000 to ₱35,000). The part above ₱20,000 goes to the MySSS Pension Booster (MPF).</li>
+<li><b>PhilHealth:</b> 2.5% of your basic salary. The total premium is 5%, shared with your employer. The base is at least ₱10,000 and at most ₱100,000.</li>
+<li><b>Pag-IBIG:</b> 2% of your pay, but only up to ₱10,000 counts, so at most ₱200 a month.</li>
+<li><b>Withholding tax:</b> computed on your taxable pay, after the three above are deducted.</li>
+</ul>
+<p>Your employer also pays its own share to SSS, PhilHealth and Pag-IBIG, but that is not taken from your pay.</p>
+{{{{CTA}}}}
+<h2 id="example">Example</h2>
+{_tbl(["", "₱20,000 salary", "₱35,000 salary"], [["SSS", "₱1,000.00", "₱1,750.00"], ["PhilHealth", "₱500.00", "₱875.00"], ["Pag-IBIG", "₱200.00", "₱200.00"], ["Taxable pay", "₱18,300.00", "₱32,175.00"], ["Withholding tax", "₱0.00", "₱1,701.30"], ["<b>Take-home pay</b>", "<b>₱18,300.00</b>", "<b>₱30,473.70</b>"]])}
+<p class="note">Per month, with basic salary only. If you are paid twice a month, divide by two.</p>
+
+<h2 id="tax">How withholding tax is computed</h2>
+<p>Under the TRAIN Law, the first ₱250,000 of taxable income a year, or ₱20,833 a month, is not taxed. This is the BIR monthly withholding table since 2023:</p>
+{_tbl(["Taxable pay per month", "Withholding tax"], TAX_ROWS_EN)}
+<ul>
+<li><b>Minimum wage earners:</b> your pay is exempt from income tax.</li>
+<li>13th month pay and other bonuses are tax-free up to ₱90,000. Read the <a href="/guides/en/{E8}/">13th month pay guide</a>.</li>
+</ul>
+
+<h2 id="check">Check that your deductions are remitted</h2>
+<ul>
+<li><b>SSS:</b> log in to My.SSS or the MySSS app and look at your contributions.</li>
+<li><b>Pag-IBIG:</b> see your savings in Virtual Pag-IBIG.</li>
+<li><b>PhilHealth:</b> check the PhilHealth Member Portal.</li>
+<li>If money was deducted but not remitted, talk to HR first, then complain to the agency. It matters because your contributions decide your loans and benefits, such as the <a href="/guides/en/{E5}/">SSS Salary Loan</a>.</li>
+</ul>
+""",
+  faq=[("How much is deducted from a ₱20,000 salary?", "About ₱1,700 a month: ₱1,000 for SSS, ₱500 for PhilHealth and ₱200 for Pag-IBIG. No withholding tax, so take-home pay is about ₱18,300."),
+       ("When do I start having withholding tax?", "When your taxable pay goes above ₱20,833 a month, after SSS, PhilHealth and Pag-IBIG are deducted."),
+       ("Do minimum wage earners pay income tax?", "No. Minimum wage earners are exempt from income tax."),
+       ("Why are the deductions on my payslip different?", "It can be because of overtime, absences, allowances, or how your employer splits deductions across two paydays. The calculator is an estimate.")],
+  related=[SAHOD_EN, (f"/guides/en/{E10}/", T[E10]), (f"/guides/en/{E8}/", T[E8]), (f"/guides/en/{E11}/", T[E11])],
+  refs=refs("sss_table", "sunstar_sss", "pia_ph", "dbm_pi", "ra10963", "resp_tax"))
+
+SSS_ROWS = [["₱5,000", "₱250", "₱500 + ₱10 EC", "₱760"], ["₱10,000", "₱500", "₱1,000 + ₱10 EC", "₱1,510"], ["₱15,000", "₱750", "₱1,500 + ₱30 EC", "₱2,280"], ["₱20,000", "₱1,000", "₱2,000 + ₱30 EC", "₱3,030"], ["₱25,000", "₱1,250", "₱2,500 + ₱30 EC", "₱3,780"], ["₱35,000", "₱1,750", "₱3,500 + ₱30 EC", "₱5,280"]]
+PH_ROWS = [["₱10,000 pababa", "₱250", "₱250", "₱500"], ["₱20,000", "₱500", "₱500", "₱1,000"], ["₱40,000", "₱1,000", "₱1,000", "₱2,000"], ["₱100,000 pataas", "₱2,500", "₱2,500", "₱5,000"]]
+PH_ROWS_EN = [["₱10,000 and below", "₱250", "₱250", "₱500"], ["₱20,000", "₱500", "₱500", "₱1,000"], ["₱40,000", "₱1,000", "₱1,000", "₱2,000"], ["₱100,000 and above", "₱2,500", "₱2,500", "₱5,000"]]
+PI_ROWS = [["₱1,500 pababa", "1%", "2%"], ["Lampas ₱1,500", "2% (hanggang ₱200)", "2% (hanggang ₱200)"]]
+PI_ROWS_EN = [["₱1,500 and below", "1%", "2%"], ["Above ₱1,500", "2% (up to ₱200)", "2% (up to ₱200)"]]
+
+G10_TL = dict(slug=S10, title=T[S10], small="Gabay · Sahod",
+  desc="SSS, PhilHealth at Pag-IBIG contribution table 2026 para sa empleyado: magkano ang kaltas mo at ang hulog ng employer, ano ang MPF at EC, at paano i-check kung naihulog.",
+  intro="Tatlong ahensya ang may kaltas sa sahod ng bawat empleyado. Narito ang 2026 na halaga ng bawat isa, kung magkano ang sagot ng employer, at bakit mahalagang naihuhulog ito.",
+  toc=[("sss", "SSS"), ("philhealth", "PhilHealth"), ("pagibig", "Pag-IBIG"), ("bakit", "Bakit mahalaga")],
+  body=f"""
+<h2 id="sss">SSS</h2>
+<p>Ang kabuuang hulog ay <b>15% ng Monthly Salary Credit (MSC)</b>: 5% ang sa iyo at 10% ang sa employer. Ang MSC ay mula ₱5,000 hanggang ₱35,000, at tumataas kada ₱500 ng sahod. Nagbabayad din ang employer ng Employees' Compensation (EC): ₱10 kung mas mababa sa ₱15,000 ang MSC, at ₱30 kung ₱15,000 pataas.</p>
+{_tbl(["MSC", "Kaltas mo", "Employer", "Kabuuan"], SSS_ROWS)}
+<p>Ang bahagi ng MSC na lampas sa ₱20,000 ay napupunta sa <b>MySSS Pension Booster</b> (Mandatory Provident Fund o MPF), isang dagdag na ipon para sa pagreretiro.</p>
+{{{{CTA}}}}
+<h2 id="philhealth">PhilHealth</h2>
+<p>Sa 2026, nananatiling <b>5% ng buwanang basic salary</b> ang premium, hati kayo ng employer. Ang batayan ay hindi bababa sa ₱10,000 at hindi lalampas sa ₱100,000.</p>
+{_tbl(["Basic salary", "Kaltas mo", "Employer", "Kabuuan"], PH_ROWS)}
+
+<h2 id="pagibig">Pag-IBIG</h2>
+<p>Ang hulog ay batay sa sahod hanggang <b>₱10,000</b> (maximum fund salary mula Pebrero 2024). Kaya pinakamataas na ang ₱200 na kaltas mo at ₱200 ng employer kada buwan.</p>
+{_tbl(["Buwanang sahod", "Kaltas mo", "Employer"], PI_ROWS)}
+<p>Puwede kang maghulog nang higit sa ₱200, o mag-ipon sa <a href="/guides/{S11}/">Pag-IBIG MP2</a> para sa mas mataas na dibidendo.</p>
+
+<h2 id="bakit">Bakit mahalagang naihuhulog ito</h2>
+<ul>
+<li>Ang hulog mo sa SSS ang batayan ng <a href="/guides/{S5}/">SSS Salary Loan</a>, sickness, maternity at pension.</li>
+<li>Ang ipon mo sa Pag-IBIG ang batayan ng <a href="/guides/{S6}/">Multi-Purpose Loan</a>, calamity loan at housing loan.</li>
+<li>I-check paminsan-minsan sa My.SSS, Virtual Pag-IBIG at PhilHealth Member Portal. Kung kinaltasan ka pero walang hulog, kausapin ang HR at magreklamo sa ahensya.</li>
+</ul>
+""",
+  faq=[("Magkano ang SSS contribution ko sa 2026?", "5% ng Monthly Salary Credit mo, mula ₱250 (MSC na ₱5,000) hanggang ₱1,750 (MSC na ₱35,000) kada buwan."),
+       ("Magkano ang PhilHealth contribution sa 2026?", "2.5% ng basic salary mo, mula ₱250 hanggang ₱2,500 kada buwan. Ganoon din kalaki ang hulog ng employer."),
+       ("Magkano ang Pag-IBIG contribution?", "2% ng sahod, hanggang ₱200 kada buwan. May ₱200 ding hulog ang employer."),
+       ("Ano ang MPF sa SSS?", "Ang MySSS Pension Booster o Mandatory Provident Fund. Dito napupunta ang hulog sa bahagi ng MSC na lampas sa ₱20,000.")],
+  related=[SAHOD_TL, (f"/guides/{S9}/", T[S9]), (f"/guides/{S5}/", T[S5]), (f"/guides/{S11}/", T[S11])],
+  refs=refs("sss_table", "sunstar_sss", "xero_sss", "pia_ph", "dbm_pi"))
+
+G10_EN = dict(slug=E10, title=T[E10], small="Guide · Pay",
+  desc="SSS, PhilHealth and Pag-IBIG contribution table 2026 for employees: how much is deducted and what your employer adds, what MPF and EC are, and how to check that they are remitted.",
+  intro="Three agencies take a share of every employee's pay. Here are the 2026 amounts for each, what your employer pays, and why it matters that they are remitted.",
+  toc=[("sss", "SSS"), ("philhealth", "PhilHealth"), ("pagibig", "Pag-IBIG"), ("why", "Why it matters")],
+  body=f"""
+<h2 id="sss">SSS</h2>
+<p>The total is <b>15% of your Monthly Salary Credit (MSC)</b>: 5% from you and 10% from your employer. The MSC runs from ₱5,000 to ₱35,000, in steps of ₱500 of pay. Your employer also pays Employees' Compensation (EC): ₱10 for an MSC below ₱15,000, and ₱30 for ₱15,000 and up.</p>
+{_tbl(["MSC", "Your share", "Employer", "Total"], SSS_ROWS)}
+<p>The part of the MSC above ₱20,000 goes to the <b>MySSS Pension Booster</b> (Mandatory Provident Fund or MPF), extra retirement savings.</p>
+{{{{CTA}}}}
+<h2 id="philhealth">PhilHealth</h2>
+<p>In 2026 the premium stays at <b>5% of monthly basic salary</b>, shared with your employer. The base is at least ₱10,000 and at most ₱100,000.</p>
+{_tbl(["Basic salary", "Your share", "Employer", "Total"], PH_ROWS_EN)}
+
+<h2 id="pagibig">Pag-IBIG</h2>
+<p>Contributions are based on pay up to <b>₱10,000</b> (the maximum fund salary since February 2024). So the most is ₱200 from you and ₱200 from your employer each month.</p>
+{_tbl(["Monthly pay", "Your share", "Employer"], PI_ROWS_EN)}
+<p>You can save more than ₱200, or save in <a href="/guides/en/{E11}/">Pag-IBIG MP2</a> for a higher dividend.</p>
+
+<h2 id="why">Why it matters that they are remitted</h2>
+<ul>
+<li>Your SSS contributions decide your <a href="/guides/en/{E5}/">SSS Salary Loan</a>, sickness, maternity and pension.</li>
+<li>Your Pag-IBIG savings decide your <a href="/guides/en/{E6}/">Multi-Purpose Loan</a>, calamity loan and housing loan.</li>
+<li>Check now and then in My.SSS, Virtual Pag-IBIG and the PhilHealth Member Portal. If money was deducted but not remitted, talk to HR and complain to the agency.</li>
+</ul>
+""",
+  faq=[("How much is my SSS contribution in 2026?", "5% of your Monthly Salary Credit, from ₱250 (MSC ₱5,000) to ₱1,750 (MSC ₱35,000) a month."),
+       ("How much is the PhilHealth contribution in 2026?", "2.5% of your basic salary, from ₱250 to ₱2,500 a month. Your employer pays the same."),
+       ("How much is the Pag-IBIG contribution?", "2% of pay, up to ₱200 a month. Your employer adds ₱200 too."),
+       ("What is MPF in SSS?", "The MySSS Pension Booster or Mandatory Provident Fund. Contributions on the part of the MSC above ₱20,000 go there.")],
+  related=[SAHOD_EN, (f"/guides/en/{E9}/", T[E9]), (f"/guides/en/{E5}/", T[E5]), (f"/guides/en/{E11}/", T[E11])],
+  refs=refs("sss_table", "sunstar_sss", "xero_sss", "pia_ph", "dbm_pi"))
+
+G11_TL = dict(slug=S11, title=T[S11], small="Gabay · Ipon",
+  desc="Gabay sa Pag-IBIG MP2: 7.12% na dibidendo para sa 2025, walang tax, ₱500 na pinakamababang hulog, 5 taong termino, compounded o taunang payout, halimbawa ng kikitain, at kailan puwedeng mag-withdraw.",
+  intro="Ang MP2 ay boluntaryong ipon sa Pag-IBIG na mas mataas ang dibidendo kaysa sa regular na Pag-IBIG savings, at walang tax ang kita. Maganda ito para sa ipon na hindi mo kailangang galawin sa loob ng limang taon.",
+  toc=[("ano", "Ano ang MP2"), ("dibidendo", "Dibidendo"), ("halimbawa", "Halimbawa"), ("withdraw", "Pag-withdraw"), ("simula", "Paano magsimula")],
+  body=f"""
+<h2 id="ano">Ano ang MP2</h2>
+<ul>
+<li><b>Boluntaryong ipon</b> para sa aktibong miyembro ng Pag-IBIG, hiwalay sa regular na hulog mo.</li>
+<li><b>₱500 ang pinakamababang hulog</b> bawat bayad. Puwedeng buwan-buwan, paminsan-minsan, o isang bagsakan.</li>
+<li><b>5 taon ang termino</b>, simula sa unang hulog.</li>
+<li><b>Walang tax</b> ang dibidendo.</li>
+<li>Puwede mong piliin: <b>compounded</b> (idinadagdag ang dibidendo sa ipon) o <b>taunang payout</b>.</li>
+</ul>
+
+<h2 id="dibidendo">Magkano ang dibidendo</h2>
+<p>Taon-taon itong idinedeklara ng Pag-IBIG batay sa kita ng Fund, kaya hindi ito garantisado. Para sa 2025, <b>7.12%</b> ang dibidendo ng MP2 (mula 7.10% noong 2024), kumpara sa 6.62% ng regular na Pag-IBIG savings. Inanunsyo ito noong Pebrero 27, 2026.</p>
+{{{{CTA}}}}
+<h2 id="halimbawa">Halimbawa</h2>
+<div class="ex"><span class="lb">₱1,000 kada buwan sa loob ng 5 taon, 7.12%, compounded</span><p>Naipon: ₱60,000. Dibidendo: mga ₱11,842. Kabuuan: mga <b>₱71,842</b>.</p></div>
+<p>Kung taunang payout ang pipiliin, mas maliit nang kaunti ang kabuuang dibidendo dahil hindi na ito kumikita ulit. Subukan ang sarili mong halaga sa <a href="/sahod/#mp2">Sahod</a>.</p>
+
+<h2 id="withdraw">Kailan puwedeng mag-withdraw</h2>
+<ul>
+<li>Pagkatapos ng 5 taon, makukuha mo ang buong ipon at dibidendo.</li>
+<li>Bago ang 5 taon, puwede lang sa ilang dahilan na nakalista ng Pag-IBIG, gaya ng total disability, pagkatanggal sa trabaho dahil sa kalusugan, at pagreretiro. Tingnan ang kumpletong listahan sa MP2 FAQ ng Pag-IBIG.</li>
+<li>Kaya huwag ilagay sa MP2 ang emergency fund mo. Itabi ito sa lugar na madaling makuha.</li>
+</ul>
+
+<h2 id="simula">Paano magsimula</h2>
+<ol>
+<li>Siguraduhing aktibo ang Pag-IBIG membership mo.</li>
+<li>Mag-enroll sa MP2 sa Virtual Pag-IBIG o sa branch, at itago ang MP2 account number.</li>
+<li>Maghulog gamit ang MP2 account number, sa branch o sa mga tinatanggap na payment channel gaya ng GCash.</li>
+<li>Itago ang bawat resibo, at i-check ang balanse sa Virtual Pag-IBIG.</li>
+</ol>
+""",
+  faq=[("Magkano ang dibidendo ng MP2?", "7.12% para sa 2025, inanunsyo noong Pebrero 2026. Taon-taon itong nagbabago at hindi garantisado."),
+       ("Magkano ang pinakamababang hulog sa MP2?", "₱500 bawat bayad. Walang kailangang buwanang halaga."),
+       ("May tax ba ang kita sa MP2?", "Wala. Walang tax ang dibidendo ng MP2."),
+       ("Puwede bang kunin ang MP2 bago ang 5 taon?", "Sa ilang dahilan lang na nakalista ng Pag-IBIG, gaya ng total disability, pagkatanggal sa trabaho dahil sa kalusugan, o pagreretiro.")],
+  related=[SAHOD_TL, (f"/guides/{S10}/", T[S10]), (f"/guides/{S6}/", T[S6]), (f"/guides/{S8}/", T[S8])],
+  refs=refs("mb_mp2", "gma_mp2", "sunstar_mp2", "pi_mp2faq", "globe_mp2"))
+
+G11_EN = dict(slug=E11, title=T[E11], small="Guide · Savings",
+  desc="A guide to Pag-IBIG MP2: 7.12% dividend for 2025, tax-free, ₱500 minimum, 5-year term, compounded or yearly payout, an example of what you can earn, and when you can withdraw.",
+  intro="MP2 is voluntary Pag-IBIG savings with a higher dividend than regular Pag-IBIG savings, and the earnings are tax-free. It suits money you will not need to touch for five years.",
+  toc=[("what", "What MP2 is"), ("dividend", "Dividend"), ("example", "Example"), ("withdraw", "Withdrawing"), ("start", "How to start")],
+  body=f"""
+<h2 id="what">What MP2 is</h2>
+<ul>
+<li><b>Voluntary savings</b> for active Pag-IBIG members, separate from your regular contributions.</li>
+<li><b>₱500 minimum</b> per payment. Pay monthly, now and then, or as one lump sum.</li>
+<li><b>5-year term</b>, counted from your first payment.</li>
+<li>The dividends are <b>tax-free</b>.</li>
+<li>You choose: <b>compounded</b> (dividends added to your savings) or <b>yearly payout</b>.</li>
+</ul>
+
+<h2 id="dividend">How much the dividend is</h2>
+<p>Pag-IBIG declares it every year based on the Fund's earnings, so it is not guaranteed. For 2025, the MP2 dividend was <b>7.12%</b> (up from 7.10% in 2024), compared with 6.62% for regular Pag-IBIG savings. It was announced on February 27, 2026.</p>
+{{{{CTA}}}}
+<h2 id="example">Example</h2>
+<div class="ex"><span class="lb">₱1,000 a month for 5 years, 7.12%, compounded</span><p>Saved: ₱60,000. Dividends: about ₱11,842. Total: about <b>₱71,842</b>.</p></div>
+<p>With a yearly payout, total dividends are a little smaller because paid-out dividends no longer earn. Try your own amount in <a href="/sahod/#mp2">Sahod</a>.</p>
+
+<h2 id="withdraw">When you can withdraw</h2>
+<ul>
+<li>After 5 years, you get your full savings and dividends.</li>
+<li>Before 5 years, only for certain reasons Pag-IBIG lists, such as total disability, termination from work for health reasons, and retirement. See the full list in Pag-IBIG's MP2 FAQ.</li>
+<li>So don't put your emergency fund in MP2. Keep it somewhere you can reach easily.</li>
+</ul>
+
+<h2 id="start">How to start</h2>
+<ol>
+<li>Make sure your Pag-IBIG membership is active.</li>
+<li>Enroll in MP2 through Virtual Pag-IBIG or at a branch, and keep your MP2 account number.</li>
+<li>Pay using the MP2 account number, at a branch or through accepted payment channels such as GCash.</li>
+<li>Keep every receipt, and check your balance in Virtual Pag-IBIG.</li>
+</ol>
+""",
+  faq=[("How much is the MP2 dividend?", "7.12% for 2025, announced in February 2026. It changes every year and is not guaranteed."),
+       ("What is the MP2 minimum?", "₱500 per payment. There is no required monthly amount."),
+       ("Are MP2 earnings taxed?", "No. MP2 dividends are tax-free."),
+       ("Can I withdraw MP2 before 5 years?", "Only for certain reasons Pag-IBIG lists, such as total disability, termination from work for health reasons, or retirement.")],
+  related=[SAHOD_EN, (f"/guides/en/{E10}/", T[E10]), (f"/guides/en/{E6}/", T[E6]), (f"/guides/en/{E8}/", T[E8])],
+  refs=refs("mb_mp2", "gma_mp2", "sunstar_mp2", "pi_mp2faq", "globe_mp2"))
+
+for g, h in ((G8_TL, "#13th-month"), (G9_TL, ""), (G10_TL, "#kontribusyon"), (G11_TL, "#mp2")): g["body"] = g["body"].replace("{{CTA}}", SAH_TL(h))
+for g, h in ((G8_EN, "#13th-month"), (G9_EN, ""), (G10_EN, "#contributions"), (G11_EN, "#mp2")): g["body"] = g["body"].replace("{{CTA}}", SAH_EN(h))
+GUIDES += [(G8_TL, G8_EN), (G9_TL, G9_EN), (G10_TL, G10_EN), (G11_TL, G11_EN)]
