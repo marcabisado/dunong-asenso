@@ -41,6 +41,19 @@ function showTab(t){tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selecte
 tabs.forEach((t,i)=>{t.addEventListener('click',()=>showTab(t));t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];showTab(n);n.focus()}})});
 const HASH={'#13th-month':'tab-13','#kontribusyon':'tab-con','#contributions':'tab-con','#mp2':'tab-mp2'};
 if(HASH[location.hash])showTab($(HASH[location.hash]));
+window.addEventListener('hashchange',()=>{if(HASH[location.hash])showTab($(HASH[location.hash]))});
+
+// ---------- 13th month season: Nov 1 to Dec 24 each year, open the 13th month tab first and show the deadline ----------
+(function(){
+  const now=new Date(),y=now.getFullYear(),today=new Date(y,now.getMonth(),now.getDate());
+  const start=new Date(y,10,1),dl=new Date(y,11,24);
+  if(today<start||today>dl)return;
+  const left=Math.round((dl-today)/864e5);
+  document.querySelectorAll('#s13 .s13d').forEach(e=>{const en=!!e.closest('[data-ab=en]');
+    e.textContent=left===0?(en?' (today)':' (ngayon na)'):' ('+left+(en?(left===1?' day left)':' days left)'):' araw na lang)')});
+  $('s13').hidden=false;
+  if(!HASH[location.hash])showTab($('tab-13'));
+})();
 
 // ---------- take-home pay ----------
 function net(){
