@@ -20,7 +20,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Outfit,system
 a{color:var(--acd)}
 .hero{background:var(--mat);padding:20px max(5vw,16px) clamp(36px,5vw,64px)}
 .hero .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px;margin-bottom:clamp(20px,4vw,40px)}
-.hero .nav a{color:#f0f8ea;font-weight:600;text-decoration:none}.hero .nav a.made{font-weight:400;font-size:13px;opacity:.8}
+.hero .nav a{color:#f0f8ea;font-weight:600;text-decoration:none}.hero .nav a.made{font-weight:400;font-size:13px}
 .hero small{font-weight:600;font-size:15px;color:#f0f8ea;opacity:.85}
 h1{font-size:clamp(32px,5.2vw,52px);line-height:1.06;margin:6px 0 12px;font-weight:700;color:#f0f8ea;text-wrap:balance;max-width:20em}
 .hero p{margin:0;max-width:38em;color:#f0f8ea;font-size:18px}
@@ -48,6 +48,7 @@ ul,ol{padding-left:1.3em}li{margin:4px 0}
 .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.03em;padding:2px 9px;border-radius:999px;background:var(--mat);color:#f0f8ea;margin-bottom:8px}
 .tag.soon{background:var(--line);color:var(--soft)}
 footer.lfoot a{color:var(--acd)}
+ol.refs{font-size:15px}ol.refs li{margin:6px 0;overflow-wrap:anywhere}
 @media print{.hero .nav,.cta,.dfam,.lfoot{display:none!important}}
 </style>
 <style>
@@ -55,6 +56,7 @@ footer.lfoot a{color:var(--acd)}
 table.t{width:100%;border-collapse:collapse;margin:12px 0;font-size:16px}
 table.t th,table.t td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 table.t th{background:var(--card)}
+ol.refs{font-size:15px}ol.refs li{margin:6px 0;overflow-wrap:anywhere}
 .warn{border-left:4px solid #b3261e;background:var(--card);padding:12px 16px;border-radius:0 12px 12px 0;margin:14px 0}
 </style>
 <script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[hreflang]');if(a){try{localStorage.setItem('asenso-lang',a.getAttribute('hreflang')==='en'?'en':'tl')}catch(x){}}})</script>
@@ -68,7 +70,7 @@ table.t th{background:var(--card)}
 </header>
 <main>
 <article class="art">
-<nav class="toc" aria-label="Laman"><b>Laman ng gabay</b><a href="#bakit">Bakit mas mahal</a><a href="#kuwenta">Paano kuwentahin</a><a href="#limit">Legal na limit</a><a href="#hambing">Paano maghambing</a><a href="#faq">FAQ</a></nav>
+<nav class="toc" aria-label="Laman"><b>Laman ng gabay</b><a href="#bakit">Bakit mas mahal</a><a href="#kuwenta">Paano kuwentahin</a><a href="#limit">Legal na limit</a><a href="#hambing">Paano maghambing</a><a href="#faq">FAQ</a><a href="#sanggunian">Sanggunian</a></nav>
 <h2 id="bakit">Bakit mas mahal ang utang kaysa sa nakikita</h2>
 <ul>
 <li><b>Daily rate.</b> Ang 0.5% kada araw ay mga 15% kada buwan. Maliit tingnan dahil hinati sa araw.</li>
@@ -108,10 +110,11 @@ table.t th{background:var(--card)}
 <li><b>Ihambing ang tunay na interes kada buwan, hindi ang laki ng hulog.</b> Mas maliit ang hulog sa mas mahabang termino, pero kadalasang mas malaki ang kabuuang babayaran.</li>
 <li><b>Itanong kung may fee na ibabawas</b> at magkano talaga ang darating sa iyo.</li>
 <li><b>Tingnan ang multa sa late</b> at kung kailan ito nagsisimula.</li>
-<li><b>Subukan muna ang mas mura:</b> SSS salary loan, Pag-IBIG Multi-Purpose Loan, kooperatiba o bangko. Tingnan ang kasalukuyang rate sa sss.gov.ph at pagibigfund.gov.ph.</li>
+<li><b>Subukan muna ang mas mura:</b> <a href="/guides/sss-salary-loan/">SSS salary loan</a>, <a href="/guides/pag-ibig-multi-purpose-loan/">Pag-IBIG Multi-Purpose Loan</a>, kooperatiba o bangko. Tingnan ang kasalukuyang rate sa sss.gov.ph at pagibigfund.gov.ph.</li>
 </ul>
 <h2 id="faq">Mga madalas itanong</h2><h3>Magkano ang 0.2% kada araw sa isang buwan?</h3><p>Mga 6% kada buwan, bago pa isama ang mga fee. Kapag may fee na ibinawas, mas mataas pa ang tunay na interes.</p><h3>Kasama ba ang processing fee sa interes?</h3><p>Sa pagkuwenta ng tunay na interes, oo. Kasama ang lahat ng fee gaya ng processing at service fee sa 12% kada buwan na limit. Hindi kasama ang multa sa late.</p><h3>Sakop ba ng limit ang loan na ₱15,000?</h3><p>Hindi. Ang limit ng SEC MC 14-2025 ay para sa unsecured na loan na ₱10,000 pababa at hanggang 4 na buwan.</p><h3>Ano ang gagawin kung lampas sa limit ang singil?</h3><p>Itago ang kontrata, screenshot at resibo, at magreklamo sa SEC sa SEC iMessage portal o sa 1-4732.</p>
-<h2>Iba pang gabay</h2><ul><li><a href="/hiram/">Hiram: libreng calculator ng tunay na interes at plano sa pagbayad</a></li><li><a href="/guides/paano-malaman-kung-legit-ang-online-lending-app/">Paano malaman kung legit ang online lending app</a></li><li><a href="/guides/hinaharass-ng-online-lending-app/">Hinaharass ng online lending app? Ito ang karapatan mo at saan magrereklamo</a></li><li><a href="/guides/paano-makaalis-sa-utang-sa-online-loan/">Paano makaalis sa utang sa online lending apps: step-by-step na plano</a></li></ul>
+<h2 id="sanggunian">Mga sanggunian</h2><ol class="refs"><li><a href="https://manilastandard.net/business/314679282/sec-cuts-loan-interest-rate-cap-to-12.html" target="_blank" rel="noopener">Manila Standard (Dis. 2025): SEC cuts loan interest rate cap to 12%</a> <span class="note">· manilastandard.net</span></li><li><a href="https://www.philstar.com/business/2025/12/12/2493555/sec-lowers-interest-rate-cap-lending-firms" target="_blank" rel="noopener">Philstar (Dis. 2025): SEC lowers interest rate cap for lending firms</a> <span class="note">· philstar.com</span></li><li><a href="https://ndvlaw.com/ceilings-on-interest-rates-for-unsecured-loans-not-exceeding-p10000-an-explainer-on-the-recalibrated-ceilings-on-interest-rates-and-other-fees-charged-by-financing-companies-and-lending-companies-s/" target="_blank" rel="noopener">NDV Law: Explainer on SEC MC No. 14, s. 2025 (recalibrated interest ceilings)</a> <span class="note">· ndvlaw.com</span></li><li><a href="https://lpr.adb.org/sites/default/files/2024-04/philippines-2022-mc-no-03.pdf" target="_blank" rel="noopener">SEC MC No. 3, s. 2022: implementing BSP Circular 1133 (dating limit / earlier caps)</a> <span class="note">· lpr.adb.org</span></li><li><a href="https://imessage.sec.gov.ph/" target="_blank" rel="noopener">SEC iMessage portal (reklamo at tanong / complaints and inquiries)</a> <span class="note">· imessage.sec.gov.ph</span></li><li><a href="https://www.sss.gov.ph/salary-loan/" target="_blank" rel="noopener">SSS: Salary Loan (Circular No. 2025-004)</a> <span class="note">· sss.gov.ph</span></li><li><a href="https://www.gmanetwork.com/news/money/personalfinance/944607/pag-ibig-hikes-cash-loan-limit-to-90-of-savings/story/" target="_blank" rel="noopener">GMA News (Abr. 2025): Pag-IBIG hikes cash loan limit to 90% of savings</a> <span class="note">· gmanetwork.com</span></li></ol><p class="note">Sinuri noong 2026-12-13. Puwedeng magbago ang mga patakaran, kaya laging tingnan ang opisyal na website ng ahensya.</p>
+<h2>Iba pang gabay</h2><ul><li><a href="/hiram/">Hiram: libreng calculator ng tunay na interes at plano sa pagbayad</a></li><li><a href="/guides/paano-malaman-kung-legit-ang-online-lending-app/">Paano malaman kung legit ang online lending app</a></li><li><a href="/guides/hinaharass-ng-online-lending-app/">Hinaharass ng online lending app? Ito ang karapatan mo at saan magrereklamo</a></li><li><a href="/guides/paano-makaalis-sa-utang-sa-online-loan/">Paano makaalis sa utang sa online lending apps: step-by-step na plano</a></li><li><a href="/guides/sss-salary-loan/">SSS Salary Loan: magkano ang mahihiram, magkano ang hulog at paano mag-apply</a></li><li><a href="/guides/pag-ibig-multi-purpose-loan/">Pag-IBIG Multi-Purpose Loan: magkano ang mahihiram, hulog at paano mag-apply</a></li></ul>
 <p class="note" style="margin-top:32px">Gabay mula sa Dunong Asenso, libreng tools para sa negosyo, ipon at pera. Hindi ito legal na payo. Updated 2026-12-13.</p>
 </article>
 </main>

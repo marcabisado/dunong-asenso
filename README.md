@@ -8,7 +8,7 @@ Live at **https://asenso.dunong.org** · Part of [Dunong](https://dunong.org).
 | Path | App | What it does |
 |---|---|---|
 | `/tinda/` | **Tinda** | Free POS for sari-sari stores, carinderias, online sellers and other small businesses: fast selling with change, cash/GCash/Maya, customer credit (utang) with reminders, tingi and pack prices, stock and low-stock alerts, today's menu and servings for carinderias, expenses, profit report, daily cash count, receipts, CSV export, backup and restore. Cashiers with PINs and roles, shifts with blind cash counts, timecards, sales by cashier. Stock counts (full or partial), adjustments with reasons, stock history, stock value, suppliers, purchase orders, recipes with ingredient deduction, EAN-13 barcode labels. Open tickets (save, split, merge), add-ons (modifiers), split payment, refunds and returns, suki points, and import of items, stock and customers from Loyverse or CSV. Optional multi-phone sync. Tagalog and English. |
-| `/hiram/` | **Hiram** | Online loan calculator: the true monthly interest with fees taken out (by payments, or by stated rate and fees), a check against the SEC limits for loans of ₱10,000 or less up to 4 months (SEC MC 14, s. 2025, from April 1, 2026), and a payoff planner for several loans (most expensive or smallest first). Nothing is sent; the payoff list stays in localStorage. Tagalog and English. |
+| `/hiram/` | **Hiram** | Loan calculator: the true monthly interest with fees taken out (by payments, by stated rate and fees, or a diminishing-balance installment loan with an amortization table); SSS Salary Loan (SSS Circular 2025-004) and Pag-IBIG MPL (1.4583% a month, 90% of TAV) estimators; a check against the SEC limits for loans of ₱10,000 or less up to 4 months (SEC MC 14, s. 2025, from April 1, 2026), and a payoff planner for several loans (most expensive or smallest first). Nothing is sent; the payoff list stays in localStorage. Tagalog and English. |
 
 Tinda is a single HTML file with no account. All records are kept in the browser's IndexedDB
 on the user's own device. Stock is never stored as a bare number: it is the sum of the stock
@@ -39,7 +39,7 @@ and `tinda/manifest.webmanifest` lets it be installed on the home screen.
 
 ## Guides
 
-Topics: running a small store (Tinda), and online loans and debt (linked from Hiram).
+Topics: running a small store (Tinda), and online loans, SSS and Pag-IBIG loans, and debt (linked from Hiram). Every guide ends with a References list.
 
 Tagalog at `/guides/<slug>/`, English at `/guides/en/<slug>/`, linked with `hreflang`.
 Each page has Article, BreadcrumbList and FAQPage structured data.

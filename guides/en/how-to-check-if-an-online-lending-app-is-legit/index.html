@@ -20,7 +20,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Outfit,system
 a{color:var(--acd)}
 .hero{background:var(--mat);padding:20px max(5vw,16px) clamp(36px,5vw,64px)}
 .hero .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px;margin-bottom:clamp(20px,4vw,40px)}
-.hero .nav a{color:#f0f8ea;font-weight:600;text-decoration:none}.hero .nav a.made{font-weight:400;font-size:13px;opacity:.8}
+.hero .nav a{color:#f0f8ea;font-weight:600;text-decoration:none}.hero .nav a.made{font-weight:400;font-size:13px}
 .hero small{font-weight:600;font-size:15px;color:#f0f8ea;opacity:.85}
 h1{font-size:clamp(32px,5.2vw,52px);line-height:1.06;margin:6px 0 12px;font-weight:700;color:#f0f8ea;text-wrap:balance;max-width:20em}
 .hero p{margin:0;max-width:38em;color:#f0f8ea;font-size:18px}
@@ -48,6 +48,7 @@ ul,ol{padding-left:1.3em}li{margin:4px 0}
 .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.03em;padding:2px 9px;border-radius:999px;background:var(--mat);color:#f0f8ea;margin-bottom:8px}
 .tag.soon{background:var(--line);color:var(--soft)}
 footer.lfoot a{color:var(--acd)}
+ol.refs{font-size:15px}ol.refs li{margin:6px 0;overflow-wrap:anywhere}
 @media print{.hero .nav,.cta,.dfam,.lfoot{display:none!important}}
 </style>
 <style>
@@ -55,6 +56,7 @@ footer.lfoot a{color:var(--acd)}
 table.t{width:100%;border-collapse:collapse;margin:12px 0;font-size:16px}
 table.t th,table.t td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 table.t th{background:var(--card)}
+ol.refs{font-size:15px}ol.refs li{margin:6px 0;overflow-wrap:anywhere}
 .warn{border-left:4px solid #b3261e;background:var(--card);padding:12px 16px;border-radius:0 12px 12px 0;margin:14px 0}
 </style>
 <script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[hreflang]');if(a){try{localStorage.setItem('asenso-lang',a.getAttribute('hreflang')==='en'?'en':'tl')}catch(x){}}})</script>
@@ -68,7 +70,7 @@ table.t th{background:var(--card)}
 </header>
 <main>
 <article class="art">
-<nav class="toc" aria-label="Contents"><b>In this guide</b><a href="#legit">What legit means</a><a href="#steps">5 steps</a><a href="#redflags">Red flags</a><a href="#before">Before applying</a><a href="#scammed">If you were scammed</a><a href="#faq">FAQ</a></nav>
+<nav class="toc" aria-label="Contents"><b>In this guide</b><a href="#legit">What legit means</a><a href="#steps">5 steps</a><a href="#redflags">Red flags</a><a href="#before">Before applying</a><a href="#scammed">If you were scammed</a><a href="#faq">FAQ</a><a href="#references">References</a></nav>
 <h2 id="legit">What a "legit" lending app means</h2>
 <p>To lend money online in the Philippines, a company needs three things:</p>
 <ol>
@@ -102,7 +104,7 @@ table.t th{background:var(--card)}
 <ul>
 <li><b>Read the Disclosure Statement.</b> Before you agree, you should clearly know how much you will receive, how much you will pay back in total, and when.</li>
 <li><b>Work out the true interest</b> with <a href="/hiram/">Hiram</a>. It includes fees taken out of the loan.</li>
-<li><b>Compare with cheaper options.</b> An SSS salary loan, a Pag-IBIG Multi-Purpose Loan, a cooperative or a bank usually charges less than a lending app.</li>
+<li><b>Compare with cheaper options.</b> An <a href="/guides/en/sss-salary-loan-guide/">SSS salary loan</a>, a <a href="/guides/en/pag-ibig-multi-purpose-loan-guide/">Pag-IBIG Multi-Purpose Loan</a>, a cooperative or a bank usually charges less than a lending app.</li>
 <li><b>Ask yourself:</b> can I pay this on time without borrowing again?</li>
 </ul>
 
@@ -115,7 +117,8 @@ table.t th{background:var(--card)}
 <li><b>Protect your ID.</b> Change your e-wallet and email passwords, and watch for loans or accounts opened in your name.</li>
 </ul>
 <h2 id="faq">Frequently asked questions</h2><h3>Is it enough that the app is in the Play Store?</h3><p>No. Illegal apps sometimes get into app stores before they are removed. Still check the company and the app with the SEC.</p><h3>What is a Certificate of Authority (CA)?</h3><p>It is the SEC's permission for a corporation to operate as a lending or financing company. It is needed on top of being registered with the SEC.</p><h3>If an app is legit, can it charge any amount?</h3><p>No. For loans of ₱10,000 or less and up to 4 months, the SEC caps interest, fees and penalties from April 1, 2026. Read the guide on the true cost of online loans.</p><h3>Can I report an app that is not registered?</h3><p>Yes. Report it to the SEC and to the cybercrime agencies. Do not pay into any "agent's" personal account.</p>
-<h2>More guides</h2><ul><li><a href="/hiram/">Hiram: free true-interest calculator and payoff planner</a></li><li><a href="/guides/en/true-cost-of-online-loans/">The true cost of online loans: how to compute it and the legal limits</a></li><li><a href="/guides/en/online-lending-app-harassment-your-rights/">Harassed by an online lending app? Your rights and where to report</a></li><li><a href="/guides/en/how-to-get-out-of-online-loan-debt/">How to get out of online loan debt: a step-by-step plan</a></li></ul>
+<h2 id="references">References</h2><ol class="refs"><li><a href="https://sec.gov.ph/lending-companies-and-financing-companies-2/list-of-recorded-online-lending-platforms/" target="_blank" rel="noopener">SEC: List of Recorded Online Lending Platforms</a> <span class="note">· sec.gov.ph</span></li><li><a href="https://business.inquirer.net/593803/sec-warns-vs-supreme-money-quacks" target="_blank" rel="noopener">Inquirer: SEC warns vs &#x27;Supreme Money&#x27; quacks</a> <span class="note">· business.inquirer.net</span></li><li><a href="https://mb.com.ph/2026/04/27/sec-warns-on-firms-impersonating-lenders-to-peddle-loans" target="_blank" rel="noopener">Manila Bulletin (Abr. 2026): SEC warns on firms impersonating lenders</a> <span class="note">· mb.com.ph</span></li><li><a href="https://business.inquirer.net/581238/sec-govt-agencies-boost-crackdown-on-abusive-lending-practices" target="_blank" rel="noopener">Inquirer: SEC, gov&#x27;t agencies boost crackdown on abusive lending practices</a> <span class="note">· business.inquirer.net</span></li><li><a href="https://imessage.sec.gov.ph/" target="_blank" rel="noopener">SEC iMessage portal (reklamo at tanong / complaints and inquiries)</a> <span class="note">· imessage.sec.gov.ph</span></li><li><a href="https://sec.gov.ph/wp-content/uploads/2024/10/2024Advisory_Tagalog-_FINLEND.pdf" target="_blank" rel="noopener">SEC FINLEND advisory sa Tagalog (2024): reklamo sa OLA sa SEC iMessage</a> <span class="note">· sec.gov.ph</span></li><li><a href="https://manilastandard.net/business/314679282/sec-cuts-loan-interest-rate-cap-to-12.html" target="_blank" rel="noopener">Manila Standard (Dis. 2025): SEC cuts loan interest rate cap to 12%</a> <span class="note">· manilastandard.net</span></li></ol><p class="note">Checked on 2026-12-13. Rules can change, so always check the agency's official website.</p>
+<h2>More guides</h2><ul><li><a href="/hiram/">Hiram: free true-interest calculator and payoff planner</a></li><li><a href="/guides/en/true-cost-of-online-loans/">The true cost of online loans: how to compute it and the legal limits</a></li><li><a href="/guides/en/online-lending-app-harassment-your-rights/">Harassed by an online lending app? Your rights and where to report</a></li><li><a href="/guides/en/how-to-get-out-of-online-loan-debt/">How to get out of online loan debt: a step-by-step plan</a></li><li><a href="/guides/en/sss-salary-loan-guide/">SSS Salary Loan: how much you can borrow, the payments and how to apply</a></li><li><a href="/guides/en/pag-ibig-multi-purpose-loan-guide/">Pag-IBIG Multi-Purpose Loan: how much you can borrow, payments and how to apply</a></li></ul>
 <p class="note" style="margin-top:32px">A guide from Dunong Asenso, free tools for business, savings and money. This is not legal advice. Updated 2026-12-13.</p>
 </article>
 </main>

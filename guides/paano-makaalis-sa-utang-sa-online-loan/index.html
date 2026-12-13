@@ -20,7 +20,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Outfit,system
 a{color:var(--acd)}
 .hero{background:var(--mat);padding:20px max(5vw,16px) clamp(36px,5vw,64px)}
 .hero .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px;margin-bottom:clamp(20px,4vw,40px)}
-.hero .nav a{color:#f0f8ea;font-weight:600;text-decoration:none}.hero .nav a.made{font-weight:400;font-size:13px;opacity:.8}
+.hero .nav a{color:#f0f8ea;font-weight:600;text-decoration:none}.hero .nav a.made{font-weight:400;font-size:13px}
 .hero small{font-weight:600;font-size:15px;color:#f0f8ea;opacity:.85}
 h1{font-size:clamp(32px,5.2vw,52px);line-height:1.06;margin:6px 0 12px;font-weight:700;color:#f0f8ea;text-wrap:balance;max-width:20em}
 .hero p{margin:0;max-width:38em;color:#f0f8ea;font-size:18px}
@@ -48,6 +48,7 @@ ul,ol{padding-left:1.3em}li{margin:4px 0}
 .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.03em;padding:2px 9px;border-radius:999px;background:var(--mat);color:#f0f8ea;margin-bottom:8px}
 .tag.soon{background:var(--line);color:var(--soft)}
 footer.lfoot a{color:var(--acd)}
+ol.refs{font-size:15px}ol.refs li{margin:6px 0;overflow-wrap:anywhere}
 @media print{.hero .nav,.cta,.dfam,.lfoot{display:none!important}}
 </style>
 <style>
@@ -55,6 +56,7 @@ footer.lfoot a{color:var(--acd)}
 table.t{width:100%;border-collapse:collapse;margin:12px 0;font-size:16px}
 table.t th,table.t td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 table.t th{background:var(--card)}
+ol.refs{font-size:15px}ol.refs li{margin:6px 0;overflow-wrap:anywhere}
 .warn{border-left:4px solid #b3261e;background:var(--card);padding:12px 16px;border-radius:0 12px 12px 0;margin:14px 0}
 </style>
 <script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[hreflang]');if(a){try{localStorage.setItem('asenso-lang',a.getAttribute('hreflang')==='en'?'en':'tl')}catch(x){}}})</script>
@@ -68,7 +70,7 @@ table.t th{background:var(--card)}
 </header>
 <main>
 <article class="art">
-<nav class="toc" aria-label="Laman"><b>Laman ng gabay</b><a href="#ilista">Ilista lahat</a><a href="#tigil">Itigil ang reloan</a><a href="#unahin">Unahin ang pangangailangan</a><a href="#paraan">Pumili ng paraan</a><a href="#kausap">Kausapin ang lender</a><a href="#mura">Mas murang utang</a><a href="#tapos">Kapag bayad na</a><a href="#faq">FAQ</a></nav>
+<nav class="toc" aria-label="Laman"><b>Laman ng gabay</b><a href="#ilista">Ilista lahat</a><a href="#tigil">Itigil ang reloan</a><a href="#unahin">Unahin ang pangangailangan</a><a href="#paraan">Pumili ng paraan</a><a href="#kausap">Kausapin ang lender</a><a href="#mura">Mas murang utang</a><a href="#tapos">Kapag bayad na</a><a href="#faq">FAQ</a><a href="#sanggunian">Sanggunian</a></nav>
 <h2 id="ilista">1. Ilista ang lahat ng utang</h2>
 <p>Hindi mo malulutas ang hindi mo nakikita. Ilista ang bawat app o pinagkakautangan: <b>natitirang balanse, hulog, due date, at multa o dagdag na interes</b>. Isama pati ang utang sa kamag-anak at sa tindahan.</p>
 <p>Puwede mo itong ilagay sa <a href="/hiram/#plano">Plano sa pagbayad ng Hiram</a>. Nasa phone mo lang ito, walang ipinapadala kahit saan.</p>
@@ -97,7 +99,7 @@ table.t th{background:var(--card)}
 <div class="ex"><span class="lb">Halimbawang mensahe sa lender</span><p>Magandang araw po. Ako po si [pangalan], loan no. [numero]. Nahihirapan po akong bayaran nang buo ang due ko sa [petsa]. Kaya ko pong magbayad ng ₱[halaga] tuwing [a-15 at a-30]. Puwede po bang i-adjust ang schedule at alisin ang multa? Salamat po.</p></div>
 
 <h2 id="mura">6. Palitan ng mas murang utang, kung kaya</h2>
-<p>Kung kwalipikado ka, ang SSS salary loan, Pag-IBIG Multi-Purpose Loan, o loan sa kooperatiba ay kadalasang mas mababa ang interes kaysa sa lending app. Puwede itong gamitin para bayaran agad ang pinakamahal na utang. Gawin lang ito kung <b>mas mababa talaga ang kabuuang gastos</b> at kung titigil ka na sa pag-utang sa apps. Tingnan ang kasalukuyang patakaran sa sss.gov.ph at pagibigfund.gov.ph.</p>
+<p>Kung kwalipikado ka, ang <a href="/guides/sss-salary-loan/">SSS salary loan</a>, <a href="/guides/pag-ibig-multi-purpose-loan/">Pag-IBIG Multi-Purpose Loan</a>, o loan sa kooperatiba ay kadalasang mas mababa ang interes kaysa sa lending app. Puwede itong gamitin para bayaran agad ang pinakamahal na utang. Gawin lang ito kung <b>mas mababa talaga ang kabuuang gastos</b> at kung titigil ka na sa pag-utang sa apps. Tingnan ang kasalukuyang patakaran sa sss.gov.ph at pagibigfund.gov.ph.</p>
 
 <h2 id="tapos">7. Kapag bayad na</h2>
 <ul>
@@ -107,7 +109,8 @@ table.t th{background:var(--card)}
 </ul>
 <p>Kung hinaharass ka habang nagbabayad, basahin ang <a href="/guides/hinaharass-ng-online-lending-app/">gabay sa karapatan mo laban sa harassment</a>.</p>
 <h2 id="faq">Mga madalas itanong</h2><h3>Alin ang dapat kong unahin bayaran?</h3><p>Bayaran muna ang hulog ng lahat para iwas multa. Ang sobrang pera ay ilagay sa pinakamahal na utang, o sa pinakamaliit kung kailangan mo ng mabilis na panalo.</p><h3>Puwede ba akong humingi ng extension sa lending app?</h3><p>Oo. Humingi sa sulat bago ma-late at sabihin kung magkano at kailan ka makakabayad. Siguraduhing nakasulat ang napagkasunduan.</p><h3>Mabuti bang mag-loan sa SSS o Pag-IBIG para bayaran ang apps?</h3><p>Puwede, kung mas mababa ang kabuuang gastos at titigil ka na sa pag-utang sa apps. Kung uutang ka ulit sa apps pagkatapos, lalo lang lalaki ang utang.</p><h3>Paano kung hindi talaga kaya ng kita ko?</h3><p>Unahin ang pagkain, upa at pamasahe. Kausapin ang lahat ng lender para sa mas mahabang termino, at ireklamo sa SEC ang singil na lampas sa limit.</p>
-<h2>Iba pang gabay</h2><ul><li><a href="/hiram/">Hiram: libreng calculator ng tunay na interes at plano sa pagbayad</a></li><li><a href="/guides/tunay-na-interes-ng-online-loan/">Tunay na interes ng online loan: paano kuwentahin at ano ang legal na limit</a></li><li><a href="/guides/hinaharass-ng-online-lending-app/">Hinaharass ng online lending app? Ito ang karapatan mo at saan magrereklamo</a></li><li><a href="/guides/paano-malaman-kung-legit-ang-online-lending-app/">Paano malaman kung legit ang online lending app</a></li></ul>
+<h2 id="sanggunian">Mga sanggunian</h2><ol class="refs"><li><a href="https://mb.com.ph/2026/04/16/more-filipinos-are-borrowing-just-to-eatbsp" target="_blank" rel="noopener">Manila Bulletin (Abr. 2026): More Filipinos are borrowing just to eat — BSP</a> <span class="note">· mb.com.ph</span></li><li><a href="https://ndvlaw.com/ceilings-on-interest-rates-for-unsecured-loans-not-exceeding-p10000-an-explainer-on-the-recalibrated-ceilings-on-interest-rates-and-other-fees-charged-by-financing-companies-and-lending-companies-s/" target="_blank" rel="noopener">NDV Law: Explainer on SEC MC No. 14, s. 2025 (recalibrated interest ceilings)</a> <span class="note">· ndvlaw.com</span></li><li><a href="https://www.sss.gov.ph/salary-loan/" target="_blank" rel="noopener">SSS: Salary Loan (Circular No. 2025-004)</a> <span class="note">· sss.gov.ph</span></li><li><a href="https://www.gmanetwork.com/news/money/personalfinance/944607/pag-ibig-hikes-cash-loan-limit-to-90-of-savings/story/" target="_blank" rel="noopener">GMA News (Abr. 2025): Pag-IBIG hikes cash loan limit to 90% of savings</a> <span class="note">· gmanetwork.com</span></li><li><a href="https://imessage.sec.gov.ph/" target="_blank" rel="noopener">SEC iMessage portal (reklamo at tanong / complaints and inquiries)</a> <span class="note">· imessage.sec.gov.ph</span></li></ol><p class="note">Sinuri noong 2026-12-13. Puwedeng magbago ang mga patakaran, kaya laging tingnan ang opisyal na website ng ahensya.</p>
+<h2>Iba pang gabay</h2><ul><li><a href="/hiram/">Hiram: libreng calculator ng tunay na interes at plano sa pagbayad</a></li><li><a href="/guides/tunay-na-interes-ng-online-loan/">Tunay na interes ng online loan: paano kuwentahin at ano ang legal na limit</a></li><li><a href="/guides/hinaharass-ng-online-lending-app/">Hinaharass ng online lending app? Ito ang karapatan mo at saan magrereklamo</a></li><li><a href="/guides/paano-malaman-kung-legit-ang-online-lending-app/">Paano malaman kung legit ang online lending app</a></li><li><a href="/guides/sss-salary-loan/">SSS Salary Loan: magkano ang mahihiram, magkano ang hulog at paano mag-apply</a></li><li><a href="/guides/pag-ibig-multi-purpose-loan/">Pag-IBIG Multi-Purpose Loan: magkano ang mahihiram, hulog at paano mag-apply</a></li></ul>
 <p class="note" style="margin-top:32px">Gabay mula sa Dunong Asenso, libreng tools para sa negosyo, ipon at pera. Hindi ito legal na payo. Updated 2026-12-13.</p>
 </article>
 </main>

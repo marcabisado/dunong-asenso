@@ -20,7 +20,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Outfit,system
 a{color:var(--acd)}
 .hero{background:var(--mat);padding:20px max(5vw,16px) clamp(36px,5vw,64px)}
 .hero .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px;margin-bottom:clamp(20px,4vw,40px)}
-.hero .nav a{color:#f0f8ea;font-weight:600;text-decoration:none}.hero .nav a.made{font-weight:400;font-size:13px;opacity:.8}
+.hero .nav a{color:#f0f8ea;font-weight:600;text-decoration:none}.hero .nav a.made{font-weight:400;font-size:13px}
 .hero small{font-weight:600;font-size:15px;color:#f0f8ea;opacity:.85}
 h1{font-size:clamp(32px,5.2vw,52px);line-height:1.06;margin:6px 0 12px;font-weight:700;color:#f0f8ea;text-wrap:balance;max-width:20em}
 .hero p{margin:0;max-width:38em;color:#f0f8ea;font-size:18px}
@@ -48,6 +48,7 @@ ul,ol{padding-left:1.3em}li{margin:4px 0}
 .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.03em;padding:2px 9px;border-radius:999px;background:var(--mat);color:#f0f8ea;margin-bottom:8px}
 .tag.soon{background:var(--line);color:var(--soft)}
 footer.lfoot a{color:var(--acd)}
+ol.refs{font-size:15px}ol.refs li{margin:6px 0;overflow-wrap:anywhere}
 @media print{.hero .nav,.cta,.dfam,.lfoot{display:none!important}}
 </style>
 <style>
@@ -55,6 +56,7 @@ footer.lfoot a{color:var(--acd)}
 table.t{width:100%;border-collapse:collapse;margin:12px 0;font-size:16px}
 table.t th,table.t td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 table.t th{background:var(--card)}
+ol.refs{font-size:15px}ol.refs li{margin:6px 0;overflow-wrap:anywhere}
 .warn{border-left:4px solid #b3261e;background:var(--card);padding:12px 16px;border-radius:0 12px 12px 0;margin:14px 0}
 </style>
 <script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[hreflang]');if(a){try{localStorage.setItem('asenso-lang',a.getAttribute('hreflang')==='en'?'en':'tl')}catch(x){}}})</script>
@@ -68,7 +70,7 @@ table.t th{background:var(--card)}
 </header>
 <main>
 <article class="art">
-<nav class="toc" aria-label="Laman"><b>Laman ng gabay</b><a href="#legit">Ano ang legit</a><a href="#hakbang">5 hakbang</a><a href="#redflag">Red flags</a><a href="#bago">Bago mag-apply</a><a href="#naloko">Kung naloko</a><a href="#faq">FAQ</a></nav>
+<nav class="toc" aria-label="Laman"><b>Laman ng gabay</b><a href="#legit">Ano ang legit</a><a href="#hakbang">5 hakbang</a><a href="#redflag">Red flags</a><a href="#bago">Bago mag-apply</a><a href="#naloko">Kung naloko</a><a href="#faq">FAQ</a><a href="#sanggunian">Sanggunian</a></nav>
 <h2 id="legit">Ano ang ibig sabihin ng "legit" na lending app</h2>
 <p>Para makapagpautang online sa Pilipinas, kailangan ng tatlong bagay:</p>
 <ol>
@@ -102,7 +104,7 @@ table.t th{background:var(--card)}
 <ul>
 <li><b>Basahin ang Disclosure Statement.</b> Dapat malinaw sa iyo, bago ka pumayag, kung magkano ang matatanggap mo, magkano ang kabuuang babayaran, at kailan.</li>
 <li><b>Kuwentahin ang tunay na interes</b> gamit ang <a href="/hiram/">Hiram</a>. Kasama na rito ang mga fee na ibinabawas.</li>
-<li><b>Ihambing sa mas mura.</b> Ang SSS salary loan, Pag-IBIG Multi-Purpose Loan, kooperatiba at bangko ay kadalasang mas mababa ang interes kaysa sa lending app.</li>
+<li><b>Ihambing sa mas mura.</b> Ang <a href="/guides/sss-salary-loan/">SSS salary loan</a>, <a href="/guides/pag-ibig-multi-purpose-loan/">Pag-IBIG Multi-Purpose Loan</a>, kooperatiba at bangko ay kadalasang mas mababa ang interes kaysa sa lending app.</li>
 <li><b>Tanungin ang sarili:</b> kaya ko bang bayaran ito sa takdang araw nang hindi na uutang ulit?</li>
 </ul>
 
@@ -115,7 +117,8 @@ table.t th{background:var(--card)}
 <li><b>Ingatan ang ID mo.</b> Palitan ang password ng e-wallet at email, at bantayan kung may utang o account na binuksan gamit ang pangalan mo.</li>
 </ul>
 <h2 id="faq">Mga madalas itanong</h2><h3>Sapat na ba na nasa Play Store ang app?</h3><p>Hindi. May mga illegal na app na nakakapasok sa app store bago matanggal. I-check pa rin ang kumpanya at ang app sa SEC.</p><h3>Ano ang Certificate of Authority o CA?</h3><p>Ito ang pahintulot ng SEC sa isang korporasyon para maging lending o financing company. Kailangan ito bukod pa sa pagiging rehistrado sa SEC.</p><h3>Kung legit ang app, puwede ba silang maningil ng kahit magkano?</h3><p>Hindi. Para sa loan na ₱10,000 pababa at hanggang 4 na buwan, may limit ang SEC sa interes, fees at multa mula Abril 1, 2026. Basahin ang gabay sa tunay na interes.</p><h3>Puwede ba akong magreklamo kahit hindi rehistrado ang app?</h3><p>Oo. Ireport pa rin sa SEC at sa mga ahensya laban sa cybercrime. Huwag magbayad sa personal na account ng kahit sinong "agent".</p>
-<h2>Iba pang gabay</h2><ul><li><a href="/hiram/">Hiram: libreng calculator ng tunay na interes at plano sa pagbayad</a></li><li><a href="/guides/tunay-na-interes-ng-online-loan/">Tunay na interes ng online loan: paano kuwentahin at ano ang legal na limit</a></li><li><a href="/guides/hinaharass-ng-online-lending-app/">Hinaharass ng online lending app? Ito ang karapatan mo at saan magrereklamo</a></li><li><a href="/guides/paano-makaalis-sa-utang-sa-online-loan/">Paano makaalis sa utang sa online lending apps: step-by-step na plano</a></li></ul>
+<h2 id="sanggunian">Mga sanggunian</h2><ol class="refs"><li><a href="https://sec.gov.ph/lending-companies-and-financing-companies-2/list-of-recorded-online-lending-platforms/" target="_blank" rel="noopener">SEC: List of Recorded Online Lending Platforms</a> <span class="note">· sec.gov.ph</span></li><li><a href="https://business.inquirer.net/593803/sec-warns-vs-supreme-money-quacks" target="_blank" rel="noopener">Inquirer: SEC warns vs &#x27;Supreme Money&#x27; quacks</a> <span class="note">· business.inquirer.net</span></li><li><a href="https://mb.com.ph/2026/04/27/sec-warns-on-firms-impersonating-lenders-to-peddle-loans" target="_blank" rel="noopener">Manila Bulletin (Abr. 2026): SEC warns on firms impersonating lenders</a> <span class="note">· mb.com.ph</span></li><li><a href="https://business.inquirer.net/581238/sec-govt-agencies-boost-crackdown-on-abusive-lending-practices" target="_blank" rel="noopener">Inquirer: SEC, gov&#x27;t agencies boost crackdown on abusive lending practices</a> <span class="note">· business.inquirer.net</span></li><li><a href="https://imessage.sec.gov.ph/" target="_blank" rel="noopener">SEC iMessage portal (reklamo at tanong / complaints and inquiries)</a> <span class="note">· imessage.sec.gov.ph</span></li><li><a href="https://sec.gov.ph/wp-content/uploads/2024/10/2024Advisory_Tagalog-_FINLEND.pdf" target="_blank" rel="noopener">SEC FINLEND advisory sa Tagalog (2024): reklamo sa OLA sa SEC iMessage</a> <span class="note">· sec.gov.ph</span></li><li><a href="https://manilastandard.net/business/314679282/sec-cuts-loan-interest-rate-cap-to-12.html" target="_blank" rel="noopener">Manila Standard (Dis. 2025): SEC cuts loan interest rate cap to 12%</a> <span class="note">· manilastandard.net</span></li></ol><p class="note">Sinuri noong 2026-12-13. Puwedeng magbago ang mga patakaran, kaya laging tingnan ang opisyal na website ng ahensya.</p>
+<h2>Iba pang gabay</h2><ul><li><a href="/hiram/">Hiram: libreng calculator ng tunay na interes at plano sa pagbayad</a></li><li><a href="/guides/tunay-na-interes-ng-online-loan/">Tunay na interes ng online loan: paano kuwentahin at ano ang legal na limit</a></li><li><a href="/guides/hinaharass-ng-online-lending-app/">Hinaharass ng online lending app? Ito ang karapatan mo at saan magrereklamo</a></li><li><a href="/guides/paano-makaalis-sa-utang-sa-online-loan/">Paano makaalis sa utang sa online lending apps: step-by-step na plano</a></li><li><a href="/guides/sss-salary-loan/">SSS Salary Loan: magkano ang mahihiram, magkano ang hulog at paano mag-apply</a></li><li><a href="/guides/pag-ibig-multi-purpose-loan/">Pag-IBIG Multi-Purpose Loan: magkano ang mahihiram, hulog at paano mag-apply</a></li></ul>
 <p class="note" style="margin-top:32px">Gabay mula sa Dunong Asenso, libreng tools para sa negosyo, ipon at pera. Hindi ito legal na payo. Updated 2026-12-13.</p>
 </article>
 </main>
