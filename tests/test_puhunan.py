@@ -1,0 +1,184 @@
+"""Browser tests for Puhunan (/puhunan/). Run: tests/run_puhunan.sh
+Needs python3 with playwright, and Chrome or Playwright's Chromium."""
+import asyncio, json, os, sys, tempfile
+from playwright.async_api import async_playwright
+
+BASE = os.environ.get('BASE', 'http://127.0.0.1:8001')
+AXE = os.environ.get('AXE', '')
+ONLY = sys.argv[1] if len(sys.argv) > 1 else ''
+fails = []
+
+def check(cond, msg):
+    if not cond:
+        fails.append(msg); print('  FAIL', msg)
+
+async def fresh(ctx):
+    pg = await ctx.new_page()
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.on('dialog', lambda d: (errs.append('native dialog: ' + d.message), asyncio.ensure_future(d.dismiss())))
+    await pg.route('**/*', lambda r: r.abort() if ('cloudflareinsights' in r.request.url or 'fonts.g' in r.request.url) else r.continue_())
+    await pg.goto(BASE + '/puhunan/')
+    await pg.evaluate("localStorage.clear()")
+    await pg.reload()
+    pg.errs = errs
+    return pg
+
+async def t_units(ctx):
+    pg = await fresh(ctx)
+    r = await pg.evaluate("""()=>{const P=PUHUNAN;return {
+      a:[P.amt('1 1/2'),P.amt('3/4'),P.amt('1½'),P.amt('¾'),P.amt('2,5'),P.amt('x')],
+      flour:P.lineCost({qty:'1',unit:'kg',price:'60',gc:'120'},2.25,'tasa'),
+      tsp:P.convert({qty:'100',unit:'g',gc:'288'},1,'kutsarita'),
+      egg:P.lineCost({qty:'1',unit:'tray',price:'240',gp:'50'},100,'g'),
+      evapg:P.convert({qty:'370',unit:'ml',gc:'226'},113,'g'),
+      can:P.lineCost({qty:'390',unit:'g',price:'62'},0.5,'pk'),
+      noDensity:P.convert({qty:'1',unit:'kg'},1,'tasa'),
+      r1:[P.roundUp(98.5,1),P.roundUp(98.5,5),P.roundUp(10.001,0),P.roundUp(100,5)]}}""")
+    check(r['a'][:5] == [1.5, 0.75, 1.5, 0.75, 2.5], 'amount parsing %s' % r['a'])
+    check(r['a'][5] != r['a'][5] or r['a'][5] is None, 'bad amount is NaN')
+    check(abs(r['flour']['c'] - 16.2) < 1e-9, 'flour 2 1/4 cups = ₱16.20')
+    check(abs(r['tsp']['q'] - 6) < 1e-9, '1 tsp baking soda = 6 g')
+    check(abs(r['egg']['c'] - 16) < 1e-9, '100 g of egg = 2 eggs = ₱16')
+    check(abs(r['evapg']['q'] - 120) < 1e-6, '113 g evaporated milk = 120 ml')
+    check(abs(r['can']['c'] - 31) < 1e-9, '½ can = half the price')
+    check(r['noDensity'].get('err') == 'gc', 'cup without density asks for cup weight')
+    check(r['r1'] == [99, 100, 10.01, 100], 'rounding %s' % r['r1'])
+
+async def t_sample(ctx):
+    pg = await fresh(ctx)
+    await pg.click('#sample')
+    await pg.wait_for_timeout(200)
+    r = await pg.evaluate("()=>{const r=PUHUNAN.compute(PUHUNAN.state().prods[0]);return [r.total,r.cpu,r.cpc,r.sugg,r.profit,r.loads,r.mins,r.appNeed,r.be]}")
+    total, cpu, cpc, sugg, profit, loads, mins, app, be = r
+    check(abs(total - 707.98448) < 0.001, 'sample batch total %s' % total)
+    check(abs(cpu - 61.5639) < 0.001 and abs(cpc - 15.391) < 0.001, 'sample per pack/piece')
+    check(sugg == 99, 'sample suggested price ₱99')
+    check(loads == 4 and mins == 50, 'oven loads and minutes')
+    check(app == 132, 'delivery app price for same profit ₱132, got %s' % app)
+    check(abs(be - 466.6667 / 42.5081) < 0.01, 'break-even packs %s' % be)
+    txt = await pg.inner_text('#res')
+    check('₱61.56' in txt and '₱99.00' in txt, 'result shows cost and price')
+    check('Hindi puno' not in txt, 'full oven gives no oven tip')
+    # change ingredient price in the library: product updates and history is kept
+    await pg.click('#tab-i')
+    await pg.click('text=Butter')
+    await pg.fill('#dPrice', '160')
+    await pg.click('#dlgForm button[type=submit]')
+    r2 = await pg.evaluate("()=>{const s=PUHUNAN.state();const b=s.ings.find(i=>i.name==='Butter');return [PUHUNAN.compute(s.prods[0]).cpu,b.hist.length,b.hist[0].p]}")
+    check(r2[0] > cpu and r2[1] == 1 and r2[2] == '145', 'price change updates cost and keeps history %s' % r2)
+    check(not pg.errs, 'no page errors %s' % pg.errs)
+
+async def t_flow(ctx):
+    pg = await fresh(ctx)
+    # ingredient from preset
+    await pg.click('#tab-i'); await pg.click('#newi')
+    await pg.select_option('#dPre', label='Harina (all-purpose flour)')
+    check(await pg.input_value('#dQty') == '1' and await pg.input_value('#dGc') == '120', 'preset fills pack and cup weight')
+    await pg.fill('#dPrice', '60'); await pg.click('#dlgForm button[type=submit]')
+    # product
+    await pg.click('#tab-p'); await pg.click('#newp')
+    await pg.fill('[data-f=name]', 'Pandesal')
+    await pg.fill('[data-f=made]', '30'); await pg.fill('[data-f=rej]', '0')
+    await pg.select_option('[data-f=emode]', 'none')
+    await pg.click('[data-add=items]')
+    await pg.select_option('[data-row=items] [data-k=iid]', label='Harina (all-purpose flour) (1 kilo)')
+    await pg.fill('[data-row=items] [data-k=amt]', '500')
+    await pg.wait_for_timeout(100)
+    check((await pg.inner_text('[data-lc="0"]')).strip() == '₱30.00', 'line cost 500 g flour = ₱30')
+    await pg.fill('[data-f=waste]', '0'); await pg.fill('[data-f=pct]', '100')
+    r = await pg.evaluate("()=>{const r=PUHUNAN.compute(PUHUNAN.state().prods[0]);return [r.cpc,r.sugg]}")
+    check(abs(r[0] - 1) < 1e-9 and r[1] == 2, 'pandesal cost ₱1, price ₱2 %s' % r)
+    # new ingredient straight from the product row
+    await pg.click('[data-add=items]')
+    await pg.select_option('[data-row=items][data-i="1"] [data-k=iid]', '__new')
+    await pg.fill('#dName', 'Asukal'); await pg.fill('#dQty', '1'); await pg.select_option('#dUnit', 'kg'); await pg.fill('#dPrice', '80')
+    await pg.click('#dlgForm button[type=submit]')
+    sel = await pg.evaluate("()=>PUHUNAN.state().prods[0].items[1].iid")
+    check(bool(sel), 'new ingredient is picked in the row')
+    # persists after reload
+    await pg.wait_for_timeout(400); await pg.reload()
+    check('Pandesal' in await pg.inner_text('#plist'), 'product persists after reload')
+    # back button closes the editor
+    await pg.click('[data-open]'); await pg.go_back(); await pg.wait_for_timeout(100)
+    check(await pg.is_hidden('#ed'), 'back button closes the editor')
+    # language
+    await pg.click('.lgb[data-l=en]')
+    check('Products' in await pg.inner_text('#tab-p'), 'English labels')
+    await pg.click('.lgb[data-l=tl]')
+    check(not pg.errs, 'no page errors %s' % pg.errs)
+
+async def t_hostile(ctx):
+    pg = await fresh(ctx)
+    bad = '<img src=x onerror="window.__x=1">"\'&'
+    await pg.evaluate("""b=>{localStorage.setItem('puhunan-v1',JSON.stringify({v:1,set:{},ings:[{id:'i1',name:b,qty:'1',unit:'kg',price:'10',type:'ing',note:b,hist:[{p:b,d:b}]}],oh:[{id:'o1',name:b,amt:b,per:'m'}],prods:[{id:'p1',name:b,made:'10',rej:'0',perPack:'1',note:b,items:[{iid:'i1',amt:'1',unit:'pk'}],pack:[],other:[{name:b,amt:'1'}]}]}))}""", bad)
+    await pg.reload()
+    await pg.click('[data-open]'); await pg.wait_for_timeout(100)
+    for t in ['#tab-i', '#tab-o']:
+        await pg.click(t)
+    await pg.click('#tab-i'); await pg.click('[data-ied]')
+    await pg.wait_for_timeout(100)
+    x = await pg.evaluate("window.__x")
+    check(x is None, 'hostile text did not run')
+    check(not pg.errs, 'no page errors %s' % pg.errs)
+
+async def t_backup(ctx):
+    pg = await fresh(ctx)
+    await pg.click('#sample'); await pg.wait_for_timeout(300)
+    await pg.click('#tab-o')
+    async with pg.expect_download() as d:
+        await pg.click('#bk')
+    path = await (await d.value).path()
+    data = json.load(open(path))
+    check(len(data['prods']) == 1 and len(data['ings']) == 11, 'backup has products and ingredients')
+    async with pg.expect_download() as d2:
+        await pg.click('#xtinda')
+    csv = open(await (await d2.value).path(), encoding='utf-8-sig').read().splitlines()
+    check(csv[0] == '"Name","Category","Price","Cost","Stock","Low stock","Barcode","Unit"', 'Tinda CSV header %s' % csv[0])
+    check('"99"' in csv[1] and '"61.56"' in csv[1] and '"pack"' in csv[1], 'Tinda CSV row %s' % csv[1])
+    await pg.click('#wipe'); await pg.click('#cfOk')
+    check(await pg.evaluate("PUHUNAN.state().prods.length") == 0, 'delete all')
+    await pg.set_input_files('#rsf', path); await pg.click('#cfOk'); await pg.wait_for_timeout(200)
+    check(await pg.evaluate("PUHUNAN.state().prods.length") == 1, 'restore backup')
+    tmp = tempfile.NamedTemporaryFile('w', suffix='.json', delete=False); tmp.write('{"hello":1}'); tmp.close()
+    await pg.set_input_files('#rsf', tmp.name); await pg.wait_for_timeout(200)
+    check(await pg.evaluate("PUHUNAN.state().prods.length") == 1, 'bad backup is refused')
+    check(not pg.errs, 'no page errors %s' % pg.errs)
+
+async def t_layout(ctx):
+    pg = await fresh(ctx)
+    await pg.set_viewport_size({'width': 320, 'height': 700})
+    await pg.click('#sample'); await pg.wait_for_timeout(300)
+    for tab in ['#tab-p', '#tab-i', '#tab-o']:
+        if tab != '#tab-p':
+            await pg.click(tab)
+        w = await pg.evaluate("document.documentElement.scrollWidth")
+        check(w <= 320, 'no sideways scroll at 320px on %s (%s)' % (tab, w))
+    if AXE:
+        await pg.set_viewport_size({'width': 390, 'height': 800})
+        await pg.click('#tab-p'); await pg.click('[data-open]')
+        axe_src = open(AXE).read()
+        await pg.route('**/__axe.js', lambda r: r.fulfill(body=axe_src, content_type='application/javascript'))
+        await pg.add_script_tag(url=BASE + '/__axe.js')
+        res = await pg.evaluate("axe.run(document,{runOnly:['wcag2a','wcag2aa']}).then(r=>r.violations.map(v=>v.id+': '+v.nodes.length))")
+        check(not res, 'axe WCAG A/AA: %s' % res)
+
+async def main():
+    async with async_playwright() as p:
+        exe = '/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None
+        b = await p.chromium.launch(executable_path=exe) if exe else await p.chromium.launch()
+        for name, fn in [('units', t_units), ('sample', t_sample), ('flow', t_flow), ('hostile', t_hostile), ('backup', t_backup), ('layout', t_layout)]:
+            if ONLY and ONLY not in name:
+                continue
+            print('-', name)
+            ctx = await b.new_context(viewport={'width': 390, 'height': 800}, accept_downloads=True)
+            try:
+                await fn(ctx)
+            except Exception as e:
+                check(False, '%s crashed: %s' % (name, e))
+            await ctx.close()
+        await b.close()
+    print('FAILED %d' % len(fails) if fails else 'ALL PASSED')
+    sys.exit(1 if fails else 0)
+
+asyncio.run(main())

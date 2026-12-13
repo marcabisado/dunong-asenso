@@ -1,0 +1,29 @@
+name: Test Puhunan
+
+on:
+  push:
+    branches: [main]
+    paths: ['puhunan/**', 'tests/test_puhunan.py', 'tests/run_puhunan.sh', '.github/workflows/test-puhunan.yml']
+  pull_request:
+    paths: ['puhunan/**', 'tests/test_puhunan.py', 'tests/run_puhunan.sh']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install tools
+        run: |
+          pip install playwright
+          test -x /usr/bin/google-chrome || python -m playwright install chromium
+          npm i --prefix /tmp/axe axe-core@4
+      - name: Run browser tests
+        run: AXE=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/run_puhunan.sh

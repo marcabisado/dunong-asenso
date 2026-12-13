@@ -8,6 +8,7 @@ Live at **https://asenso.dunong.org** · Part of [Dunong](https://dunong.org).
 | Path | App | What it does |
 |---|---|---|
 | `/tinda/` | **Tinda** | Free POS for sari-sari stores, carinderias, online sellers and other small businesses: fast selling with change, cash/GCash/Maya, customer credit (utang) with reminders, tingi and pack prices, stock and low-stock alerts, today's menu and servings for carinderias, expenses, profit report, daily cash count, receipts, CSV export, backup and restore. Cashiers with PINs and roles, shifts with blind cash counts, timecards, sales by cashier. Stock counts (full or partial), adjustments with reasons, stock history, stock value, suppliers, purchase orders, recipes with ingredient deduction, EAN-13 barcode labels. Open tickets (save, split, merge), add-ons (modifiers), split payment, refunds and returns, suki points, and import of items, stock and customers from Loyverse or CSV. Optional multi-phone sync. Tagalog and English. |
+| `/puhunan/` | **Puhunan** | Product costing and pricing for home bakers and small food businesses: an ingredient and packaging list with pack sizes, prices and price history; recipes in grams, ml, cups, tablespoons, teaspoons, pieces or whole packs (½ can), converted with per-ingredient cup weights (King Arthur chart presets); yield and rejects, pieces per pack, packaging per piece/pack/batch, LPG or electric oven cost from minutes and loads, labor, other costs, and monthly overhead shared by batches. Shows cost per piece and pack, suggested price by markup or margin with sales deductions and rounding, reseller and delivery-app prices, monthly profit, break-even, a per-product savings guide, shopping list, printable DTI-style costing sheet, backup/restore, CSV and a Tinda import CSV. localStorage only. Tagalog and English. |
 | `/hiram/` | **Hiram** | Loan calculator: the true monthly interest with fees taken out (by payments, by stated rate and fees, or a diminishing-balance installment loan with an amortization table); SSS Salary and Calamity Loan and Pag-IBIG MPL and Calamity Loan estimators; a check against the SEC limits for loans of ₱10,000 or less up to 4 months (SEC MC 14, s. 2025, from April 1, 2026), and a payoff planner for several loans (most expensive or smallest first). Nothing is sent; the payoff list stays in localStorage. Tagalog and English. |
 
 Tinda is a single HTML file with no account. All records are kept in the browser's IndexedDB
@@ -26,6 +27,8 @@ with server-side owner checks, hostile-text probes on every screen, back-button 
 320 px, WCAG A/AA checks, and speed with 1,500 items and 30,000 sales. They also run on every push
 (`.github/workflows/test.yml`). Pass a word to run matching tests only: `tests/run.sh staff`.
 
+`tests/run_puhunan.sh` runs the Puhunan tests in `tests/test_puhunan.py` against a plain local server: unit conversions (cups, spoons, pieces, whole packs), the worked cookie example to the centavo, the add-ingredient and product flow, saving across reloads, the back button, hostile-text probes, backup/restore, the Tinda CSV, layout at 320 px and WCAG A/AA checks. They run on pushes that touch Puhunan (`.github/workflows/test-puhunan.yml`).
+
 ### Multi-phone sync (optional)
 
 `sync/` is a Cloudflare Worker with a D1 database. An owner puts a store online with a store PIN
@@ -43,7 +46,7 @@ Every rate Hiram uses lives in `hiram/rates.js`. `RATES.md` lists each value, it
 
 ## Guides
 
-Topics: running a small store (Tinda), and online loans, SSS and Pag-IBIG loans, and debt (linked from Hiram). Every guide ends with a References list.
+Topics: running a small store (Tinda), costing and pricing for food businesses (linked from Puhunan), and online loans, SSS and Pag-IBIG loans, and debt (linked from Hiram). Every guide ends with a References list.
 
 Tagalog at `/guides/<slug>/`, English at `/guides/en/<slug>/`, linked with `hreflang`.
 Each page has Article, BreadcrumbList and FAQPage structured data.

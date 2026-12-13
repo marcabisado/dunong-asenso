@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<!-- Made by Dunong (https://dunong.org). Free to use and share. Keep the visible "Made by Dunong" credit and do not sell it. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#1b6b3a">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to use Puhunan: a costing app for food businesses · Dunong Asenso</title>
+<meta name="description" content="A step-by-step guide to Puhunan, the free costing app from Dunong Asenso: enter ingredients and monthly costs, build a product, see the cost per piece and price, and export to Tinda.">
+<link rel="canonical" href="https://asenso.dunong.org/guides/en/how-to-use-puhunan/"><link rel="alternate" hreflang="fil" href="https://asenso.dunong.org/guides/paano-gamitin-ang-puhunan/"><link rel="alternate" hreflang="en" href="https://asenso.dunong.org/guides/en/how-to-use-puhunan/"><link rel="alternate" hreflang="x-default" href="https://asenso.dunong.org/guides/paano-gamitin-ang-puhunan/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Dunong Asenso">
+<meta property="og:title" content="How to use Puhunan: a costing app for food businesses"><meta property="og:description" content="A step-by-step guide to Puhunan, the free costing app from Dunong Asenso: enter ingredients and monthly costs, build a product, see the cost per piece and price, and export to Tinda."><meta property="og:url" content="https://asenso.dunong.org/guides/en/how-to-use-puhunan/">
+<meta property="og:image" content="https://asenso.dunong.org/og.png"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "How to use Puhunan: a costing app for food businesses", "description": "A step-by-step guide to Puhunan, the free costing app from Dunong Asenso: enter ingredients and monthly costs, build a product, see the cost per piece and price, and export to Tinda.", "url": "https://asenso.dunong.org/guides/en/how-to-use-puhunan/", "inLanguage": "en", "author": {"@type": "Organization", "name": "Dunong", "url": "https://dunong.org"}, "publisher": {"@type": "Organization", "name": "Dunong", "url": "https://dunong.org"}, "dateModified": "2026-12-14"}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Dunong Asenso", "item": "https://asenso.dunong.org/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://asenso.dunong.org/guides/en/"}, {"@type": "ListItem", "position": 3, "name": "How to use Puhunan: a costing app for food businesses", "item": "https://asenso.dunong.org/guides/en/how-to-use-puhunan/"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Puhunan free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, free and with no sign-up."}}, {"@type": "Question", "name": "Where is my data saved?", "acceptedAnswer": {"@type": "Answer", "text": "Only in your phone or computer's browser. Nothing is sent. Make a backup so you do not lose it."}}, {"@type": "Question", "name": "Does it work offline?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, after it has been opened once with internet. You can also add it to your home screen."}}, {"@type": "Question", "name": "Does it work for kakanin, dishes or drinks?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It works for any product with a recipe and batches: kakanin, dishes, bread, cakes, drinks and more."}}]}]</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Lora:ital@0;1&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e140b);--ink:light-dark(#16240f,#e9f2e3);--soft:light-dark(#5b6b52,#a7b89c);--line:light-dark(#dfe8d6,#2b3a23);--card:light-dark(#f6fbf2,#172012);--mat:light-dark(#1b6b3a,#15532d);--acd:light-dark(#1b6b3a,#7fd39b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acd)}
+.hero{background:var(--mat);padding:20px max(5vw,16px) clamp(36px,5vw,64px)}
+.hero .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px;margin-bottom:clamp(20px,4vw,40px)}
+.hero .nav a{color:#f0f8ea;font-weight:600;text-decoration:none}.hero .nav a.made{font-weight:400;font-size:13px}
+.hero small{font-weight:600;font-size:15px;color:#f0f8ea;opacity:.85}
+h1{font-size:clamp(32px,5.2vw,52px);line-height:1.06;margin:6px 0 12px;font-weight:700;color:#f0f8ea;text-wrap:balance;max-width:20em}
+.hero p{margin:0;max-width:38em;color:#f0f8ea;font-size:18px}
+.hero .lsw{font-size:14px;color:#f0f8ea}.hero .lsw b{font-weight:700}
+@media(prefers-color-scheme:dark){.hero .nav a,.hero small,.hero h1,.hero p,.hero .lsw{color:#f0f8ea}}
+main{padding:clamp(28px,4vw,48px) max(5vw,16px) 56px}
+.art{max-width:740px;margin:0 auto}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;margin:0 0 28px}
+.toc b{width:100%}
+h2{font-size:clamp(24px,3vw,30px);line-height:1.15;margin:40px 0 10px;text-wrap:balance}
+h3{font-size:19px;margin:24px 0 4px}
+ul,ol{padding-left:1.3em}li{margin:4px 0}
+.note{color:var(--soft);font-size:15px}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:34px 0;padding:20px 22px;border-radius:16px;background:var(--mat);color:#f0f8ea}
+.cta p{margin:0;flex:1 1 260px;color:#f0f8ea;font-weight:600}
+@media(prefers-color-scheme:dark){.cta,.cta p{color:#f0f8ea}}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;background:#1b6b3a;color:#ffffff;font-weight:600;text-decoration:none}.cta .btn{background:#f0f8ea;color:#0f3d21}
+.ex{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px 18px;margin:12px 0}
+.ex .lb{display:block;font-size:13px;font-weight:600;color:var(--soft);margin-bottom:4px}
+.ex p{margin:0 0 4px;font-family:Lora,Georgia,serif;font-size:18px;line-height:1.5}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;max-width:1000px;margin:0 auto}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;text-decoration:none;color:inherit}
+.card h2,.card h3{font-size:22px;margin:0 0 6px;line-height:1.2}.card p{margin:0;color:var(--soft);font-size:16px}.card span.go{display:inline-block;margin-top:12px;font-weight:600;color:var(--acd)}
+.card .ic{font-size:30px;display:block;margin-bottom:6px}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.03em;padding:2px 9px;border-radius:999px;background:var(--mat);color:#f0f8ea;margin-bottom:8px}
+.tag.soon{background:var(--line);color:var(--soft)}
+footer.lfoot a{color:var(--acd)}
+ol.refs{font-size:15px}ol.refs li{margin:6px 0;overflow-wrap:anywhere}
+@media print{.hero .nav,.cta,.dfam,.lfoot{display:none!important}}
+</style>
+<style>
+.hero .nav a.made{opacity:1}
+table.t{width:100%;border-collapse:collapse;margin:12px 0;font-size:16px}
+table.t th,table.t td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.t th{background:var(--card)}
+.tw{overflow-x:auto}
+.warn{border-left:4px solid #b3261e;background:var(--card);padding:12px 16px;border-radius:0 12px 12px 0;margin:14px 0}
+.tipb{border-left:4px solid #2f8f55;background:var(--card);padding:12px 16px;border-radius:0 12px 12px 0;margin:14px 0}
+ol.refs{font-size:15px}ol.refs li{margin:6px 0;overflow-wrap:anywhere}
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[hreflang]');if(a){try{localStorage.setItem('asenso-lang',a.getAttribute('hreflang')==='en'?'en':'tl')}catch(x){}}})</script>
+</head>
+<body>
+<!-- dunong-bar --><nav class="dbar" aria-label="Dunong"><style>.dbar{display:block;width:100%;box-sizing:border-box;background:#14386c;color:#fff;font:600 15px/1 Outfit,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:7px max(5vw,16px);position:relative;z-index:5;flex:none}.dbar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:9px;min-height:28px}.dbar a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}.dbar a:hover{text-decoration:underline;text-underline-offset:3px}.dbar a:focus-visible{outline:2px solid #40e0d0;outline-offset:3px;border-radius:4px}.dbar img{width:28px;height:28px;border-radius:7px;display:block}.dbar-sep{opacity:.5;font-weight:400}.dbar-s:before{content:'';width:10px;height:10px;border-radius:50%;background:var(--dbc);box-shadow:0 0 0 2px rgba(255,255,255,.25)}@media print{.dbar{display:none!important}}</style><div class="dbar-in"><a class="dbar-d" href="https://dunong.org/"><img src="https://dunong.org/assets/logo-96.png" alt="" width="28" height="28">Dunong</a><span class="dbar-sep" aria-hidden="true">/</span><a class="dbar-s" href="https://asenso.dunong.org/" style="--dbc:#1b6b3a">Asenso</a></div></nav><!-- /dunong-bar -->
+<header class="hero">
+ <div class="nav"><a href="/guides/en/">‹ Guides</a><span class="lsw"><a href="/guides/paano-gamitin-ang-puhunan/" hreflang="fil" lang="fil">Tagalog</a> · <b>English</b> · <a class="made" href="https://dunong.org" target="_blank" rel="noopener">Made by Dunong</a></span></div>
+ <small>Guide · Costing and pricing</small>
+ <h1>How to use Puhunan: a costing app for food businesses</h1>
+ <p>Puhunan is a free app to find the true cost of every piece or pack you make, and the right price. It works on your phone, needs no sign-up, and records stay on your phone.</p>
+</header>
+<main>
+<article class="art">
+<nav class="toc" aria-label="Contents"><b>In this guide</b><a href="#sangkap">1. Ingredients and packaging</a><a href="#buwanan">2. Monthly costs and rates</a><a href="#produkto">3. Products</a><a href="#resulta">4. Reading the results</a><a href="#data">5. Backup and Tinda</a><a href="#faq">FAQ</a><a href="#references">References</a></nav>
+<h2 id="sangkap">1. Enter ingredients and packaging</h2>
+<ul>
+<li>In the <b>Ingredients and packaging</b> tab, tap <b>+ Ingredient</b>.</li>
+<li>Pick from the list of common ingredients (e.g. flour, condensed milk, eggs) to fill in the usual pack size and the weight of 1 cup. Change them if yours differ.</li>
+<li>Enter the size of the pack you bought (e.g. 390 g, 1 tray) and the price.</li>
+<li>For packaging (pouches, boxes, stickers), tap <b>+ Packaging</b> and enter how many pieces come in one purchase.</li>
+<li>When a price changes, update it here. The old price is recorded and every product updates.</li>
+</ul>
+
+<h2 id="buwanan">2. Enter monthly costs and rates</h2>
+<ul>
+<li>In the <b>Monthly costs</b> tab, enter rent or a share of it, internet and load, permits (yearly), and equipment like the oven (price and months of use).</li>
+<li>Under <b>Rates</b>, enter the LPG tank price and how many hours it lasts, your electricity rate (Meralco is ₱15.59 in December 2026), and labor pay per hour.</li>
+<li>If a tax or fee is taken from every sale, enter the percentage.</li>
+</ul>
+<div class="cta"><p>Try Puhunan with the example chocolate chip cookies, then replace them with your own recipe and prices.</p><a class="btn" href="/puhunan/">Open Puhunan ›</a></div>
+<h2 id="produkto">3. Build a product</h2>
+<ol>
+<li>Name, pieces made per batch, rejects, pieces per pack, and batches a month.</li>
+<li>The ingredients for one batch. Use grams, cups, tablespoons, teaspoons, ml, pieces or "whole pack or can" (e.g. ½ can). You can type "1 1/2" or "¾".</li>
+<li>Packaging per piece, per pack or per batch.</li>
+<li>Gas or electricity: preheat minutes, minutes per load, and pieces that fit per load.</li>
+<li>Labor hours.</li>
+<li>Pricing method: markup or margin, and the percentage.</li>
+</ol>
+
+<h2 id="resulta">4. Reading the results</h2>
+<ul>
+<li><b>Cost per pack and per piece</b>, and where the money goes (ingredients, packaging, gas, labor, overhead).</li>
+<li><b>Suggested price</b> and profit, profit per batch and per month, and break-even.</li>
+<li><b>Reseller and delivery-app prices.</b></li>
+<li><b>Guide for this product</b>: the biggest cost, the effect of a 10% price rise, high rejects, an oven that is not full, and whether your cost rose since you set the price.</li>
+<li>A <b>shopping list</b> for several batches, and a printable <b>costing sheet</b> in the format taught in DTI seminars.</li>
+</ul>
+
+<h2 id="data">5. Backup and Tinda</h2>
+<ul>
+<li>Records stay on your phone. Tap <b>Backup</b> now and then and keep the file in Google Drive or Messenger. Use <b>Restore a backup</b> on a new phone.</li>
+<li><b>Export for Tinda</b> makes a CSV with the price and cost of each product that you can import into <a href="/tinda/">Tinda</a>, the free POS from Dunong Asenso.</li>
+</ul>
+
+<h2 id="faq">Frequently asked questions</h2><h3>Is Puhunan free?</h3><p>Yes, free and with no sign-up.</p><h3>Where is my data saved?</h3><p>Only in your phone or computer&#x27;s browser. Nothing is sent. Make a backup so you do not lose it.</p><h3>Does it work offline?</h3><p>Yes, after it has been opened once with internet. You can also add it to your home screen.</p><h3>Does it work for kakanin, dishes or drinks?</h3><p>Yes. It works for any product with a recipe and batches: kakanin, dishes, bread, cakes, drinks and more.</p>
+<h2 id="references">References</h2><ol class="refs"><li><a href="https://www.dailyguardian.com.ph/blog/dti-guimaras-pedo-hold-msme-pricing-training" target="_blank" rel="noopener">Daily Guardian (2025). &quot;DTI Guimaras, PEDO hold MSME pricing training&quot;: costing fundamentals, costing sheets and cost-plus pricing.</a> <span class="note">· dailyguardian.com.ph</span></li><li><a href="https://www.kingarthurbaking.com/learn/ingredient-weight-chart" target="_blank" rel="noopener">King Arthur Baking. Ingredient Weight Chart.</a> <span class="note">· kingarthurbaking.com</span></li><li><a href="https://www.gmanetwork.com/news/money/companies/1012332/meralco-hikes-power-rate-by-p0-393-per-kwh-in-december-2026/story/" target="_blank" rel="noopener">GMA News (December 2026). Meralco hikes power rate in December 2026: ₱15.5903 per kWh.</a> <span class="note">· gmanetwork.com</span></li><li><a href="https://www.sunstar.com.ph/manila/p60-minimum-wage-hike-takes-effect-in-metro-manila" target="_blank" rel="noopener">SunStar (September 2026). P60 minimum wage hike takes effect in Metro Manila: ₱755 a day (Wage Order NCR-28).</a> <span class="note">· sunstar.com.ph</span></li></ol><p class="note">Checked on 2026-12-14. Prices and rules change, so check the source before relying on a figure.</p>
+<h2>More guides</h2><ul><li><a href="/puhunan/">Puhunan: free costing and pricing app</a></li><li><a href="/guides/en/how-to-cost-a-food-product/">How to cost a food product: a guide based on DTI training</a></li><li><a href="/guides/en/markup-vs-margin-pricing-food-products/">Markup vs margin: how to price a food product</a></li><li><a href="/guides/en/baking-measurements-cups-to-grams/">Cups, spoons and grams: baking measurements and conversions</a></li><li><a href="/guides/en/lpg-and-electricity-cost-per-batch/">How much gas and electricity does each batch cost?</a></li><li><a href="/guides/en/how-to-lower-production-costs-small-food-business/">How to lower production costs in a small food business</a></li><li><a href="/guides/en/break-even-for-small-food-business/">Break-even: how many pieces do you need to sell?</a></li></ul>
+<p class="note" style="margin-top:32px">A guide from Dunong Asenso, free tools for business, savings and money. Figures are estimates; check current prices and rules. Not tax or legal advice. Updated 2026-12-14.</p>
+</article>
+</main>
+<footer class="lfoot" style="padding:22px max(4vw,16px);text-align:center;font-size:15px"><a href="/" style="font-weight:600">Dunong Asenso</a> · <a href="/guides/en/" style="font-weight:600">Guides</a> · <a href="/privacy/" style="font-weight:600">Privacy</a></footer>
+<!-- dunong-family --><nav class="dfam" aria-label="Dunong sites"><style>.dfam{border-top:1px solid rgba(127,140,150,.28);padding:22px max(5vw,16px) 26px;font:14px/1.45 system-ui,sans-serif;color:inherit}.dfam-in{max-width:980px;margin:0 auto}.dfam-h{margin:0 0 10px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;opacity:.72}.dfam-h a{color:inherit;font-weight:700}.dfam ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.dfam li>*{display:block;height:100%;box-sizing:border-box;padding:10px 12px;border:1px solid rgba(127,140,150,.28);border-left:4px solid var(--dfc);border-radius:10px;color:inherit;text-decoration:none}.dfam a.dfam-c:hover,.dfam a.dfam-c:focus-visible{background:rgba(127,140,150,.10)}.dfam b{display:block;font-size:15px}.dfam span{display:block;opacity:.75}.dfam em{font-style:normal;font-size:12px;opacity:.7}@media print{.dfam{display:none!important}}</style><div class="dfam-in"><p class="dfam-h">Bahagi ng <a href="https://dunong.org/">Dunong</a></p><ul><li style="--dfc:#ffb733"><a class="dfam-c" href="https://balita.dunong.org/"><b>☀️ Balitang Panalo</b><span>Good news para sa bawat Pilipino, araw-araw</span></a></li><li style="--dfc:#63cccb"><a class="dfam-c" href="https://basa.dunong.org/"><b>📖 Dunong Basa</b><span>Bible-based reading practice para sa mga bata</span></a></li><li style="--dfc:#e3c786"><a class="dfam-c" href="https://agapay.dunong.org/"><b>⭐ Dunong Agapay</b><span>Libreng tools para sa church, school at iba pang organization</span></a></li><li style="--dfc:#8fcf6a"><a class="dfam-c" href="https://laro.dunong.org/"><b>🎮 Dunong Laro</b><span>Libreng Bible games para sa mga bata at kabataan</span></a></li><li style="--dfc:#d9684f"><a class="dfam-c" href="https://bantay.dunong.org/"><b>🛡️ Dunong Bantay</b><span>Libreng gabay laban sa scam para sa bawat Pilipino</span></a></li><li style="--dfc:#1b6b3a"><a class="dfam-c" href="/" aria-current="page"><b>🌱 Dunong Asenso</b><span>Libreng tools para sa negosyo, ipon at pera</span><em>Nandito ka</em></a></li></ul></div></nav><!-- /dunong-family -->
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1165dacf41e048e7ae121510588b7a25"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<!-- Made by Dunong (https://dunong.org). Free to use and share. Keep the visible "Made by Dunong" credit and do not sell it. -->
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://dunong.org; connect-src 'self' https://cloudflareinsights.com https://*.cloudflareinsights.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#1b6b3a">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Puhunan · Libreng costing at presyo ng produkto para sa food business</title>
+<meta name="description" content="Libreng costing app para sa nagbe-bake at nagtitinda ng pagkain: gastos kada piraso at kada batch gamit ang tasa, kutsara, kilo at lata, kasama ang gas, kuryente, packaging at labor. Tamang presyo, markup at tubo.">
+<link rel="canonical" href="https://asenso.dunong.org/puhunan/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Dunong Asenso"><meta property="og:title" content="Puhunan · Magkano ba talaga ang gastos sa bawat piraso?"><meta property="og:description" content="Libreng costing app para sa nagbe-bake at nagtitinda ng pagkain: gastos kada piraso at kada batch, tamang presyo, markup at tubo."><meta property="og:url" content="https://asenso.dunong.org/puhunan/"><meta property="og:image" content="https://asenso.dunong.org/og.png"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Puhunan","url":"https://asenso.dunong.org/puhunan/","applicationCategory":"BusinessApplication","operatingSystem":"Any (web browser)","description":"Free product costing and pricing app for Filipino home bakers and small food businesses: cost per piece and per batch using cups, spoons, kilos and cans, with gas, electricity, packaging, labor and overhead, plus suggested prices, markup, margin and break-even.","inLanguage":["fil","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"PHP"},"publisher":{"@type":"Organization","name":"Dunong","url":"https://dunong.org"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Paano kuwentahin ang gastos kada piraso ng cookies?","acceptedAnswer":{"@type":"Answer","text":"Pagsamahin ang gastos ng buong batch: sangkap, packaging, gas o kuryente, oras ng paggawa at bahagi ng buwanang gastos. Hatiin sa bilang ng piraso na maibebenta, hindi kasama ang sira."}},{"@type":"Question","name":"Puwede ba ang tasa at kutsara kahit kilo ang bili ko?","acceptedAnswer":{"@type":"Answer","text":"Oo. Gumagamit ang Puhunan ng karaniwang timbang ng 1 tasa ng bawat sangkap, hal. 120 g ang harina at 198 g ang asukal na puti. Mas tama pa rin kung titimbangin mo."}},{"@type":"Question","name":"Ano ang pagkakaiba ng markup at margin?","acceptedAnswer":{"@type":"Answer","text":"Ang markup ay porsiyento ng gastos na idinadagdag. Ang margin ay porsiyento ng presyo na tubo. Ang 50% na markup ay 33% na margin lang."}},{"@type":"Question","name":"Naka-save ba o ipinapadala ang mga inilagay ko?","acceptedAnswer":{"@type":"Answer","text":"Walang ipinapadala. Naka-save lang ang lahat sa browser ng phone mo. Gumawa ng backup paminsan-minsan."}}]}]</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Lora:ital@0;1&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e140b);--ink:light-dark(#16240f,#e9f2e3);--soft:light-dark(#5b6b52,#a7b89c);--line:light-dark(#dfe8d6,#2b3a23);--card:light-dark(#f6fbf2,#172012);--mat:light-dark(#1b6b3a,#15532d);--acd:light-dark(#1b6b3a,#7fd39b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acd)}
+.hero{background:var(--mat);padding:20px max(5vw,16px) clamp(36px,5vw,64px)}
+.hero .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px;margin-bottom:clamp(20px,4vw,40px)}
+.hero .nav a{color:#f0f8ea;font-weight:600;text-decoration:none}.hero .nav a.made{font-weight:400;font-size:13px}
+.hero small{font-weight:600;font-size:15px;color:#f0f8ea;opacity:.85}
+h1{font-size:clamp(32px,5.2vw,52px);line-height:1.06;margin:6px 0 12px;font-weight:700;color:#f0f8ea;text-wrap:balance;max-width:20em}
+.hero p{margin:0;max-width:38em;color:#f0f8ea;font-size:18px}
+.hero .lsw{font-size:14px;color:#f0f8ea}
+main{padding:clamp(28px,4vw,48px) max(5vw,16px) 56px}
+.art{max-width:740px;margin:0 auto}
+h2{font-size:clamp(24px,3vw,30px);line-height:1.15;margin:40px 0 10px;text-wrap:balance}
+h3{font-size:19px;margin:24px 0 6px}
+ul,ol{padding-left:1.3em}li{margin:4px 0}
+.note{color:var(--soft);font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;max-width:1000px;margin:0 auto}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;text-decoration:none;color:inherit}
+.card h3{font-size:20px;margin:0;line-height:1.25}.card .ic{font-size:30px;display:block;margin-bottom:6px}
+footer.lfoot a{color:var(--acd)}
+.lsw .lgb{border:1px solid rgba(240,248,234,.55);background:transparent;border-radius:999px;padding:4px 12px;font:600 14px Outfit,system-ui,sans-serif;color:#f0f8ea;cursor:pointer}
+.lsw .lgb[aria-pressed=true]{background:#f0f8ea;color:#0f3d21}
+html[data-l=en] [data-ab=tl],html[data-l=tl] [data-ab=en],html:not([data-l]) [data-ab=en]{display:none}
+[hidden]{display:none!important}
+.tool{max-width:860px;margin:0 auto 40px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(14px,3vw,28px)}
+.tabs{display:flex;gap:6px;margin:0 0 18px;flex-wrap:wrap}
+.tabs button{flex:1 1 160px;min-height:48px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;font:600 16px Outfit,system-ui,sans-serif;cursor:pointer;padding:0 14px}
+.tabs button[aria-selected=true]{background:#1b6b3a;border-color:#1b6b3a;color:#fff}
+fieldset{border:1px solid var(--line);border-radius:16px;margin:0 0 16px;padding:12px clamp(12px,2.5vw,18px) 16px;background:var(--bg)}
+legend{font-weight:700;font-size:17px;padding:0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px 14px;margin:8px 0}
+.f{display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:600}
+.f.wide{grid-column:1/-1}
+.f small{font-weight:400;color:var(--soft);font-size:13px;line-height:1.4}
+input[type=text],select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:17px Outfit,system-ui,sans-serif;padding:8px 12px}
+fieldset input[type=text],fieldset select{background:var(--card)}
+textarea{min-height:80px;resize:vertical}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #2f8f55;outline-offset:2px}
+.hint{color:var(--soft);font-size:14px;margin:6px 0}
+.btn,.pri{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:999px;background:#1b6b3a;color:#fff;font:600 16px Outfit,system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.ghost,.add,.rm{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--acd);font:600 15px Outfit,system-ui,sans-serif;cursor:pointer;padding:0 16px}
+.ghost.danger{color:light-dark(#b3261e,#ff8a80)}
+.rm{padding:0;width:44px;flex:0 0 44px;color:var(--soft)}
+.add{margin:8px 0 4px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.btns.end{margin-top:18px}
+.bar1{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin:0 0 14px}
+.bar1 h2{margin:0;font-size:22px}
+.empty{border:1px dashed var(--line);border-radius:16px;padding:18px;background:var(--bg)}
+.empty p{margin:0 0 12px}
+.pcard{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:14px 16px;margin:0 0 10px;cursor:pointer;font:inherit}
+.pcard .pn{font-weight:700;font-size:18px}.pcard .pm{grid-column:1;color:var(--soft);font-size:15px}.pcard .pill{grid-column:2;grid-row:1/3;align-self:center}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:light-dark(#eaf6ee,#13281a);color:var(--acd)}.pill.warn{background:light-dark(#f7f3e3,#26230f);color:light-dark(#6b5d14,#e5d27a)}.pill.bad{background:light-dark(#fbeceb,#2d1513);color:light-dark(#b3261e,#ff8a80)}
+.irow{display:grid;grid-template-columns:1fr auto;gap:0 10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);padding:10px 4px;cursor:pointer;font:inherit}
+.irow .in{font-weight:600}.irow .is{text-align:right;font-size:15px}.irow .ip{grid-column:1/-1;color:var(--soft);font-size:14px}
+.up{color:light-dark(#b3261e,#ff8a80);font-weight:600}.down{color:var(--acd);font-weight:600}
+.lines{display:grid;gap:8px}
+.line{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,.9fr) minmax(0,1.2fr) minmax(0,1fr) 44px;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
+.line.two{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) 44px}
+.c-cost{font-weight:700;font-size:15px;align-self:center;padding-top:18px;text-align:right;color:var(--acd)}
+.c-cost.err{color:light-dark(#b3261e,#ff8a80);font-weight:600;font-size:13px;text-align:left;line-height:1.3}
+@media(max-width:620px){.line{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.line .c-name{grid-column:1/3}.line .c-amt{grid-column:1}.line .c-unit{grid-column:2}.line .c-cost{grid-column:1/3;padding-top:0;text-align:left}.line .rm{grid-column:3;grid-row:1}.line.two .c-amt{grid-column:1/3}}
+.ohrow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr) 44px;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
+@media(max-width:620px){.ohrow{grid-template-columns:1fr 1fr 44px}.ohrow>label:first-child,.ohrow>label:nth-of-type(4){grid-column:1/3}.ohrow .rm{grid-column:3;grid-row:1}}
+.res{margin-top:6px}
+.rcard{margin-top:14px;border-radius:16px;border:1px solid var(--line);background:var(--bg);padding:16px 18px}
+.lbl{margin:0;color:var(--soft);font-size:14px;font-weight:600}
+.big1{margin:2px 0;font-size:clamp(28px,5vw,36px);font-weight:700;line-height:1.15;color:var(--acd)}
+.sub1{margin:0 0 10px;color:var(--soft);font-size:15px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:16px}
+.row b{text-align:right;flex:0 1 auto}.row span{flex:1 1 auto;overflow-wrap:anywhere}.row.big b{color:var(--acd);font-size:18px}
+.pos{color:var(--acd)}.neg{color:light-dark(#b3261e,#ff8a80)}
+.bars{margin:10px 0 0;display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) 1fr auto;gap:10px;align-items:center;font-size:14px}
+.track{height:12px;border-radius:999px;background:var(--line);overflow:hidden}.track i{display:block;height:100%;border-radius:999px}
+.c1{background:#2f8f55}.c2{background:#8a7a2a}.c3{background:#c26a2d}.c4{background:#3b6fb6}.c5{background:#7a5aa8}.c6{background:#6b7d63}
+@media(max-width:420px){.bar{grid-template-columns:1fr auto}.bar .track{grid-column:1/-1;grid-row:2}}
+.verdict{margin-top:10px;border-radius:12px;padding:10px 14px;border-left:5px solid}
+.verdict p,.verdict ul{margin:0}.verdict ul{margin-top:4px}.verdict.ok{border-color:#2f8f55;background:light-dark(#eaf6ee,#13281a)}
+.verdict.bad{border-color:#b3261e;background:light-dark(#fbeceb,#2d1513)}.verdict.info{border-color:#8a7a2a;background:light-dark(#f7f3e3,#26230f)}
+.shop{margin-top:16px}
+.tw{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
+table.t th,table.t td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+table.t th{background:var(--card)}
+.stick{position:sticky;bottom:0;z-index:5;display:flex;justify-content:space-around;gap:6px;margin:14px -4px 0;padding:8px 10px;border-radius:14px;background:var(--mat);color:#f0f8ea;font-size:13px}
+.stick span{display:flex;flex-direction:column;align-items:center;line-height:1.25}
+.stick b{font-size:17px;color:#f0f8ea;white-space:nowrap}.stick b.neg{color:#ffd2cc}
+.edh{margin:0 0 12px}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);padding:0;width:min(560px,94vw);max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlgin{padding:18px clamp(14px,3vw,22px)}
+.dlgh{display:flex;justify-content:space-between;align-items:center;gap:10px}.dlgh h2{margin:0;font-size:22px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:10px 0;background:transparent}
+.seg legend{width:100%;margin-bottom:4px;padding:0}
+.seg label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer;font-weight:600;font-size:15px;flex:1 1 140px}
+.seg input{accent-color:#1b6b3a;width:18px;height:18px}
+details{margin:10px 0}summary{cursor:pointer;font-weight:600;color:var(--acd);min-height:32px}
+.prev{font-weight:700;color:var(--acd);margin:8px 0}
+.hist{margin:6px 0;font-size:15px}
+.toast{pointer-events:none;position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:84px;background:#16240f;color:#f0f8ea;padding:12px 18px;border-radius:12px;z-index:50;max-width:90vw;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.ohsum{margin:12px 0}
+#sheet{display:none}
+@media print{
+ body>*:not(#sheet){display:none!important}
+ #sheet{display:block;color:#000;font:12pt/1.4 Georgia,serif}
+ #sheet h1{color:#000;font-size:18pt;margin:0 0 4pt}
+ #sheet table{width:100%;border-collapse:collapse;margin:8pt 0}
+ #sheet td,#sheet th{border:1px solid #999;padding:3pt 6pt;text-align:left}
+ #sheet .n{text-align:right}#sheet .sh th{background:#eee}#sheet .st td{font-weight:700}
+ #sheet .sum{width:60%}#sheet .ft{font-size:9pt;color:#555}
+}
+</style>
+<script src="/puhunan/lang.js"></script>
+</head>
+<body>
+<!-- dunong-bar --><nav class="dbar" aria-label="Dunong"><style>.dbar{display:block;width:100%;box-sizing:border-box;background:#14386c;color:#fff;font:600 15px/1 Outfit,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:7px max(5vw,16px);position:relative;z-index:5;flex:none}.dbar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:9px;min-height:28px}.dbar a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}.dbar a:hover{text-decoration:underline;text-underline-offset:3px}.dbar a:focus-visible{outline:2px solid #40e0d0;outline-offset:3px;border-radius:4px}.dbar img{width:28px;height:28px;border-radius:7px;display:block}.dbar-sep{opacity:.5;font-weight:400}.dbar-s:before{content:'';width:10px;height:10px;border-radius:50%;background:var(--dbc);box-shadow:0 0 0 2px rgba(255,255,255,.25)}@media print{.dbar{display:none!important}}</style><div class="dbar-in"><a class="dbar-d" href="https://dunong.org/"><img src="https://dunong.org/assets/logo-96.png" alt="" width="28" height="28">Dunong</a><span class="dbar-sep" aria-hidden="true">/</span><a class="dbar-s" href="https://asenso.dunong.org/" style="--dbc:#1b6b3a">Asenso</a></div></nav><!-- /dunong-bar -->
+<header class="hero">
+ <div class="nav"><a href="/">‹ Dunong Asenso</a><span class="lsw"><button class="lgb" type="button" data-l="tl">Tagalog</button> <button class="lgb" type="button" data-l="en">English</button> · <a class="made" href="https://dunong.org" target="_blank" rel="noopener">Made by Dunong</a></span></div>
+ <small>🍪 Puhunan</small>
+ <h1 data-ab="tl">Magkano ba talaga ang gastos sa bawat piraso?</h1>
+ <h1 data-ab="en">What does each piece really cost you?</h1>
+ <p data-ab="tl">Libreng costing para sa nagbe-bake at nagtitinda ng pagkain. Gamitin ang tasa, kutsara, kilo o lata. Kasama ang gas, kuryente, packaging, oras mo at buwanang gastos, kaya tama ang presyo at tubo. Walang sign-up, walang ipinapadala.</p>
+ <p data-ab="en">Free costing for home bakers and food sellers. Use cups, spoons, kilos or cans. Gas, electricity, packaging, your time and monthly costs are all counted, so your price and profit are right. No sign-up, nothing is sent.</p>
+</header>
+<main>
+<section class="tool" aria-label="Puhunan">
+ <div class="tabs" role="tablist">
+  <button type="button" role="tab" id="tab-p" aria-controls="pp" aria-selected="true"><span data-ab="tl">Produkto</span><span data-ab="en">Products</span></button>
+  <button type="button" role="tab" id="tab-i" aria-controls="pi" aria-selected="false" tabindex="-1"><span data-ab="tl">Sangkap at packaging</span><span data-ab="en">Ingredients and packaging</span></button>
+  <button type="button" role="tab" id="tab-o" aria-controls="po" aria-selected="false" tabindex="-1"><span data-ab="tl">Buwanang gastos</span><span data-ab="en">Monthly costs</span></button>
+ </div>
+
+ <div id="pp" role="tabpanel" aria-labelledby="tab-p">
+  <div class="bar1" id="pbar"><h2 data-ab="tl">Mga produkto</h2><h2 data-ab="en">Products</h2><button type="button" class="pri" id="newp"><span data-ab="tl">+ Bagong produkto</span><span data-ab="en">+ New product</span></button></div>
+  <div id="plist"></div>
+  <div id="ed" hidden></div>
+  <div class="stick" id="stick" hidden></div>
+ </div>
+
+ <div id="pi" role="tabpanel" aria-labelledby="tab-i" hidden>
+  <p class="hint" style="margin-top:0"><span data-ab="tl">Ilagay ang bawat sangkap gaya ng pagkabili mo: laman ng pack at presyo. Kapag nagbago ang presyo, dito lang palitan at magbabago ang lahat ng produkto.</span><span data-ab="en">Enter each ingredient as you buy it: pack size and price. When a price changes, update it here and every product updates.</span></p>
+  <div class="btns"><button type="button" class="pri" id="newi"><span data-ab="tl">+ Sangkap</span><span data-ab="en">+ Ingredient</span></button><button type="button" class="ghost" id="newk">+ Packaging</button></div>
+  <div id="ilist"></div>
+ </div>
+
+ <div id="po" role="tabpanel" aria-labelledby="tab-o" hidden>
+  <h2 style="margin-top:0;font-size:22px" data-ab="tl">Buwanang gastos (overhead)</h2><h2 style="margin-top:0;font-size:22px" data-ab="en">Monthly costs (overhead)</h2>
+  <p class="hint"><span data-ab="tl">Mga gastos na binabayaran kahit walang ginagawa: renta o bahagi nito, internet at load, permit at lisensiya (kada taon), at ang pagkasira ng gamit gaya ng oven at mixer (presyo ÷ ilang buwan magagamit). Hinahati ito sa lahat ng batch na nagagawa mo kada buwan.</span><span data-ab="en">Costs you pay even when not producing: rent or a share of it, internet and load, permits and licenses (yearly), and wear on equipment like the oven and mixer (price ÷ months of use). They are shared across all the batches you make each month.</span></p>
+  <div id="ohlist"></div>
+  <button type="button" class="add" id="addoh"><span data-ab="tl">+ Buwanang gastos</span><span data-ab="en">+ Monthly cost</span></button>
+  <div class="ohsum" id="ohsum"></div>
+
+  <fieldset id="rates"><legend><span data-ab="tl">Mga rate</span><span data-ab="en">Rates</span></legend>
+   <div class="grid">
+    <label class="f"><span><span data-ab="tl">Presyo ng isang tangke ng LPG</span><span data-ab="en">Price of one LPG tank</span></span><input type="text" id="s-lpgPrice" inputmode="decimal" autocomplete="off" placeholder="₱"></label>
+    <label class="f"><span><span data-ab="tl">Ilang oras ng pagluluto bago maubos ang tangke</span><span data-ab="en">Hours of cooking before the tank runs out</span></span><input type="text" id="s-lpgHours" inputmode="decimal" autocomplete="off" placeholder="20"></label>
+    <label class="f"><span><span data-ab="tl">Kuryente kada kWh</span><span data-ab="en">Electricity per kWh</span></span><input type="text" id="s-kwh" inputmode="decimal" autocomplete="off" placeholder="15.59"><small data-ab="tl">Nasa bill mo. Meralco Disyembre 2026: ₱15.59.</small><small data-ab="en">On your bill. Meralco December 2026: ₱15.59.</small></label>
+    <label class="f"><span><span data-ab="tl">Bayad sa paggawa kada oras</span><span data-ab="en">Labor pay per hour</span></span><input type="text" id="s-labor" inputmode="decimal" autocomplete="off" placeholder="94.38"><small data-ab="tl">₱94.38 = ₱755 na minimum sa NCR ÷ 8 oras. Gamitin ang rate sa lugar mo.</small><small data-ab="en">₱94.38 = the ₱755 NCR minimum ÷ 8 hours. Use your area's rate.</small></label>
+    <label class="f"><span><span data-ab="tl">Bawas sa bawat benta (%)</span><span data-ab="en">Taken from each sale (%)</span></span><input type="text" id="s-fee" inputmode="decimal" autocomplete="off" placeholder="0"><small data-ab="tl">Hal. 3% percentage tax o 8% income tax option, o fee ng card.</small><small data-ab="en">E.g. 3% percentage tax or the 8% income tax option, or card fees.</small></label>
+    <label class="f"><span><span data-ab="tl">I-round up ang presyo sa</span><span data-ab="en">Round prices up to</span></span><select id="s-round"><option value="0">₱0.01</option><option value="0.25">₱0.25</option><option value="1">₱1</option><option value="5">₱5</option><option value="10">₱10</option></select></label>
+   </div>
+   <p class="hint" id="lpgHint"></p>
+  </fieldset>
+
+  <fieldset><legend><span data-ab="tl">Data</span><span data-ab="en">Data</span></legend>
+   <p class="hint" style="margin-top:0"><span data-ab="tl">Nasa phone mo lang ang records. Mag-backup paminsan-minsan at itago sa Google Drive o Messenger.</span><span data-ab="en">Records stay on your phone only. Back up now and then and keep it in Google Drive or Messenger.</span></p>
+   <div class="btns"><button type="button" class="ghost" id="bk"><span data-ab="tl">⬇️ Backup</span><span data-ab="en">⬇️ Backup</span></button><button type="button" class="ghost" id="rs"><span data-ab="tl">⬆️ Ibalik ang backup</span><span data-ab="en">⬆️ Restore a backup</span></button><input type="file" id="rsf" accept=".json,application/json" hidden><button type="button" class="ghost" id="xcsv"><span data-ab="tl">CSV ng lahat ng produkto</span><span data-ab="en">CSV of all products</span></button><button type="button" class="ghost" id="xtinda"><span data-ab="tl">🛒 I-export para sa Tinda</span><span data-ab="en">🛒 Export for Tinda</span></button><button type="button" class="ghost danger" id="wipe"><span data-ab="tl">Burahin lahat</span><span data-ab="en">Delete everything</span></button></div>
+  </fieldset>
+ </div>
+</section>
+
+<section class="art">
+ <div data-ab="tl">
+  <h2>Paano gamitin</h2>
+  <ol>
+   <li><b>Sangkap at packaging:</b> ilagay ang bawat binibili mo, ang laman ng pack (hal. 390 g na condensada, 1 tray na itlog) at ang presyo.</li>
+   <li><b>Buwanang gastos:</b> ilagay ang renta, internet, permit at ang oven o mixer. Ilagay din ang presyo ng LPG o ang rate ng kuryente.</li>
+   <li><b>Produkto:</b> ilagay ang recipe ng isang batch, ilang piraso ang nagagawa at ilan ang sira, ang packaging, ang minuto sa oven at ang oras ng paggawa.</li>
+   <li>Makikita agad ang gastos kada piraso at kada pack, ang mungkahing presyo, ang tubo, ang presyo para sa reseller at delivery app, at mga paraan para makatipid.</li>
+  </ol>
+  <p class="note">Batay ang paraan sa itinuturo sa costing seminars ng DTI at Negosyo Center: direktang materyales, direktang paggawa at overhead, saka ang patong. <a href="/guides/paano-mag-costing-ng-produktong-pagkain/">Basahin ang gabay</a>.</p>
+  <h2>Mga gabay sa costing at presyo</h2>
+ </div>
+ <div data-ab="en">
+  <h2>How to use it</h2>
+  <ol>
+   <li><b>Ingredients and packaging:</b> enter each thing you buy, its pack size (e.g. 390 g condensed milk, 1 tray of eggs) and the price.</li>
+   <li><b>Monthly costs:</b> enter rent, internet, permits and your oven or mixer. Also enter the LPG price or your electricity rate.</li>
+   <li><b>Products:</b> enter the recipe for one batch, how many pieces it makes and how many are rejects, the packaging, oven minutes and labor hours.</li>
+   <li>You see the cost per piece and per pack, a suggested price, your profit, reseller and delivery-app prices, and ways to save.</li>
+  </ol>
+  <p class="note">The method follows what DTI and Negosyo Center costing seminars teach: direct materials, direct labor and overhead, then the markup. <a href="/guides/en/how-to-cost-a-food-product/">Read the guide</a>.</p>
+  <h2>Guides on costing and pricing</h2>
+ </div>
+</section>
+<div class="cards" data-ab="tl"><a class="card" href="/guides/paano-gamitin-ang-puhunan/"><span class="ic">🍪</span><h3>Paano gamitin ang Puhunan: costing app para sa food business</h3></a><a class="card" href="/guides/paano-mag-costing-ng-produktong-pagkain/"><span class="ic">🧾</span><h3>Paano mag-costing ng produktong pagkain: gabay batay sa DTI</h3></a><a class="card" href="/guides/markup-vs-margin-presyo-ng-produkto/"><span class="ic">🏷️</span><h3>Markup vs margin: paano magpresyo ng produktong pagkain</h3></a><a class="card" href="/guides/sukat-at-conversion-sa-pagbe-bake/"><span class="ic">🥄</span><h3>Tasa, kutsara at gramo: sukat at conversion sa pagbe-bake</h3></a><a class="card" href="/guides/gastos-sa-lpg-at-kuryente-sa-pagluluto/"><span class="ic">🔥</span><h3>Magkano ang gas at kuryente sa bawat batch?</h3></a><a class="card" href="/guides/paano-tipirin-ang-production-ng-maliit-na-food-business/"><span class="ic">📉</span><h3>Paano tipirin ang production ng maliit na food business</h3></a><a class="card" href="/guides/break-even-ng-food-business/"><span class="ic">⚖️</span><h3>Break-even: ilang piraso ang kailangang maibenta?</h3></a></div>
+<div class="cards" data-ab="en"><a class="card" href="/guides/en/how-to-use-puhunan/"><span class="ic">🍪</span><h3>How to use Puhunan: a costing app for food businesses</h3></a><a class="card" href="/guides/en/how-to-cost-a-food-product/"><span class="ic">🧾</span><h3>How to cost a food product: a guide based on DTI training</h3></a><a class="card" href="/guides/en/markup-vs-margin-pricing-food-products/"><span class="ic">🏷️</span><h3>Markup vs margin: how to price a food product</h3></a><a class="card" href="/guides/en/baking-measurements-cups-to-grams/"><span class="ic">🥄</span><h3>Cups, spoons and grams: baking measurements and conversions</h3></a><a class="card" href="/guides/en/lpg-and-electricity-cost-per-batch/"><span class="ic">🔥</span><h3>How much gas and electricity does each batch cost?</h3></a><a class="card" href="/guides/en/how-to-lower-production-costs-small-food-business/"><span class="ic">📉</span><h3>How to lower production costs in a small food business</h3></a><a class="card" href="/guides/en/break-even-for-small-food-business/"><span class="ic">⚖️</span><h3>Break-even: how many pieces do you need to sell?</h3></a></div>
+<section class="art">
+ <h2 data-ab="tl">Mga madalas itanong</h2><h2 data-ab="en">Frequently asked questions</h2>
+ <h3 data-ab="tl">Paano kuwentahin ang gastos kada piraso ng cookies?</h3><p data-ab="tl">Pagsamahin ang gastos ng buong batch: sangkap, packaging, gas o kuryente, oras ng paggawa at bahagi ng buwanang gastos. Hatiin sa bilang ng piraso na maibebenta, hindi kasama ang sira.</p>
+ <h3 data-ab="en">How do I work out the cost per cookie?</h3><p data-ab="en">Add up the whole batch: ingredients, packaging, gas or electricity, labor and a share of monthly costs. Divide by the pieces you can sell, not counting rejects.</p>
+ <h3 data-ab="tl">Puwede ba ang tasa at kutsara kahit kilo ang bili ko?</h3><p data-ab="tl">Oo. Gumagamit ang Puhunan ng karaniwang timbang ng 1 tasa ng bawat sangkap, hal. 120 g ang harina at 198 g ang asukal na puti. Mas tama pa rin kung titimbangin mo.</p>
+ <h3 data-ab="en">Can I use cups and spoons if I buy by the kilo?</h3><p data-ab="en">Yes. Puhunan uses the usual weight of 1 cup of each ingredient, e.g. 120 g for flour and 198 g for white sugar. Weighing is still more accurate.</p>
+ <h3 data-ab="tl">Ano ang pagkakaiba ng markup at margin?</h3><p data-ab="tl">Ang markup ay porsiyento ng gastos na idinadagdag. Ang margin ay porsiyento ng presyo na tubo. Ang 50% na markup ay 33% na margin lang.</p>
+ <h3 data-ab="en">What is the difference between markup and margin?</h3><p data-ab="en">Markup is a percentage of cost added on top. Margin is the percentage of the price that is profit. A 50% markup is only a 33% margin.</p>
+ <h3 data-ab="tl">Naka-save ba o ipinapadala ang mga inilagay ko?</h3><p data-ab="tl">Walang ipinapadala. Naka-save lang ang lahat sa browser ng phone mo. Gumawa ng backup paminsan-minsan.</p>
+ <h3 data-ab="en">Is what I enter saved or sent anywhere?</h3><p data-ab="en">Nothing is sent. Everything is saved only in your phone's browser. Make a backup now and then.</p>
+ <p class="note" style="margin-top:28px" data-ab="tl">Tantiya ang resulta at nakadepende sa mga inilagay mo. Hindi ito payo sa buwis. Updated 2026-12-14.</p>
+ <p class="note" style="margin-top:28px" data-ab="en">Results are estimates and depend on what you enter. This is not tax advice. Updated 2026-12-14.</p>
+</section>
+</main>
+<footer class="lfoot" style="padding:22px max(4vw,16px);text-align:center;font-size:15px"><a href="/" style="font-weight:600">Dunong Asenso</a> · <a href="/tinda/" style="font-weight:600">Tinda</a> · <a href="/hiram/" style="font-weight:600">Hiram</a> · <a href="/guides/" style="font-weight:600" data-ab="tl">Mga gabay</a><a href="/guides/en/" style="font-weight:600" data-ab="en">Guides</a> · <a href="/privacy/" style="font-weight:600">Privacy</a></footer>
+<!-- dunong-family --><nav class="dfam" aria-label="Dunong sites"><style>.dfam{border-top:1px solid rgba(127,140,150,.28);padding:22px max(5vw,16px) 26px;font:14px/1.45 system-ui,sans-serif;color:inherit}.dfam-in{max-width:980px;margin:0 auto}.dfam-h{margin:0 0 10px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;opacity:.72}.dfam-h a{color:inherit;font-weight:700}.dfam ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.dfam li>*{display:block;height:100%;box-sizing:border-box;padding:10px 12px;border:1px solid rgba(127,140,150,.28);border-left:4px solid var(--dfc);border-radius:10px;color:inherit;text-decoration:none}.dfam a.dfam-c:hover,.dfam a.dfam-c:focus-visible{background:rgba(127,140,150,.10)}.dfam b{display:block;font-size:15px}.dfam span{display:block;opacity:.75}.dfam em{font-style:normal;font-size:12px;opacity:.7}@media print{.dfam{display:none!important}}</style><div class="dfam-in"><p class="dfam-h">Bahagi ng <a href="https://dunong.org/">Dunong</a></p><ul><li style="--dfc:#ffb733"><a class="dfam-c" href="https://balita.dunong.org/"><b>☀️ Balitang Panalo</b><span>Good news para sa bawat Pilipino, araw-araw</span></a></li><li style="--dfc:#63cccb"><a class="dfam-c" href="https://basa.dunong.org/"><b>📖 Dunong Basa</b><span>Bible-based reading practice para sa mga bata</span></a></li><li style="--dfc:#e3c786"><a class="dfam-c" href="https://agapay.dunong.org/"><b>⭐ Dunong Agapay</b><span>Libreng tools para sa church, school at iba pang organization</span></a></li><li style="--dfc:#8fcf6a"><a class="dfam-c" href="https://laro.dunong.org/"><b>🎮 Dunong Laro</b><span>Libreng Bible games para sa mga bata at kabataan</span></a></li><li style="--dfc:#d9684f"><a class="dfam-c" href="https://bantay.dunong.org/"><b>🛡️ Dunong Bantay</b><span>Libreng gabay laban sa scam para sa bawat Pilipino</span></a></li><li style="--dfc:#1b6b3a"><a class="dfam-c" href="/" aria-current="page"><b>🌱 Dunong Asenso</b><span>Libreng tools para sa negosyo, ipon at pera</span><em>Nandito ka</em></a></li></ul></div></nav><!-- /dunong-family -->
+<dialog id="dlg" aria-labelledby="dlgT"><form id="dlgForm" class="dlgin" novalidate><div class="dlgh"><h2 id="dlgT"></h2><button type="button" class="rm" id="dlgX" aria-label="Close">✕</button></div><div id="dlgBody"></div><div class="btns end"><button type="submit" class="pri"><span data-ab="tl">I-save</span><span data-ab="en">Save</span></button><button type="button" class="ghost danger" id="dlgDel" hidden><span data-ab="tl">Burahin</span><span data-ab="en">Delete</span></button></div></form></dialog>
+<dialog id="cf" aria-labelledby="cfMsg"><div class="dlgin"><p id="cfMsg" style="font-weight:600;margin-top:0"></p><div class="btns end"><button type="button" class="pri" id="cfOk"></button><button type="button" class="ghost" id="cfNo"></button></div></div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<div id="sheet"></div>
+<script src="/puhunan/app.js"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1165dacf41e048e7ae121510588b7a25"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
