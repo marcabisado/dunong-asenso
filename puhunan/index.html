@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Puhunan: Libreng costing at presyo ng produkto para sa food business</title>
-<meta name="description" content="Libreng costing app para sa nagbe-bake at nagtitinda ng pagkain: gastos kada piraso at kada batch gamit ang tasa, kutsara, kilo at lata, kasama ang gas, kuryente, packaging at labor. Tamang presyo, markup at tubo.">
+<meta name="description" content="Libreng costing app para sa nagbe-bake at nagtitinda ng pagkain: gastos kada piraso at kada batch gamit ang tasa, kutsara, kilo at lata, kasama ang gas…">
 <link rel="canonical" href="https://asenso.dunong.org/puhunan/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Dunong Asenso"><meta property="og:title" content="Puhunan: Magkano ba talaga ang gastos sa bawat piraso?"><meta property="og:description" content="Libreng costing app para sa nagbe-bake at nagtitinda ng pagkain: gastos kada piraso at kada batch, tamang presyo, markup at tubo."><meta property="og:url" content="https://asenso.dunong.org/puhunan/"><meta property="og:image" content="https://asenso.dunong.org/og.png"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Puhunan","url":"https://asenso.dunong.org/puhunan/","applicationCategory":"BusinessApplication","operatingSystem":"Any (web browser)","description":"Free product costing and pricing app for Filipino home bakers and small food businesses: cost per piece and per batch using cups, spoons, kilos and cans, with gas, electricity, packaging, labor and overhead, plus suggested prices, markup, margin and break-even.","inLanguage":["fil","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"PHP"},"publisher":{"@type":"Organization","name":"Dunong","url":"https://dunong.org"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Paano kuwentahin ang gastos kada piraso ng cookies?","acceptedAnswer":{"@type":"Answer","text":"Pagsamahin ang gastos ng buong batch: sangkap, packaging, gas o kuryente, oras ng paggawa at bahagi ng buwanang gastos. Hatiin sa bilang ng piraso na maibebenta, hindi kasama ang sira."}},{"@type":"Question","name":"Puwede ba ang tasa at kutsara kahit kilo ang bili ko?","acceptedAnswer":{"@type":"Answer","text":"Oo. Gumagamit ang Puhunan ng karaniwang timbang ng 1 tasa ng bawat sangkap, hal. 120 g ang harina at 198 g ang asukal na puti. Mas tama pa rin kung titimbangin mo."}},{"@type":"Question","name":"Ano ang pagkakaiba ng markup at margin?","acceptedAnswer":{"@type":"Answer","text":"Ang markup ay porsiyento ng gastos na idinadagdag. Ang margin ay porsiyento ng presyo na tubo. Ang 50% na markup ay 33% na margin lang."}},{"@type":"Question","name":"Naka-save ba o ipinapadala ang mga inilagay ko?","acceptedAnswer":{"@type":"Answer","text":"Walang ipinapadala. Naka-save lang ang lahat sa browser ng phone mo. Gumawa ng backup paminsan-minsan."}}]}]</script>
@@ -22,7 +22,8 @@ a{color:var(--acd)}
 .hero .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px;margin-bottom:clamp(20px,4vw,40px)}
 .hero .nav a{color:#f0f8ea;font-weight:600;text-decoration:none}.hero .nav a.made{font-weight:400;font-size:13px}
 .hero small{font-weight:600;font-size:15px;color:#f0f8ea;opacity:.85}
-h1{font-size:clamp(32px,5.2vw,52px);line-height:1.06;margin:6px 0 12px;font-weight:700;color:#f0f8ea;text-wrap:balance;max-width:20em}
+h1,
+.h1{font-size:clamp(32px,5.2vw,52px);line-height:1.06;margin:6px 0 12px;font-weight:700;color:#f0f8ea;text-wrap:balance;max-width:20em}
 .hero p{margin:0;max-width:38em;color:#f0f8ea;font-size:18px}
 .hero .lsw{font-size:14px;color:#f0f8ea}
 main{padding:clamp(28px,4vw,48px) max(5vw,16px) 56px}
@@ -124,7 +125,8 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;color:var(--acd);mi
 @media print{
  body>*:not(#sheet){display:none!important}
  #sheet{display:block;color:#000;font:12pt/1.4 Georgia,serif}
- #sheet h1{color:#000;font-size:18pt;margin:0 0 4pt}
+ #sheet h1,
+ #sheet .h1{color:#000;font-size:18pt;margin:0 0 4pt}
  #sheet table{width:100%;border-collapse:collapse;margin:8pt 0}
  #sheet td,#sheet th{border:1px solid #999;padding:3pt 6pt;text-align:left}
  #sheet .n{text-align:right}#sheet .sh th{background:#eee}#sheet .st td{font-weight:700}
@@ -132,14 +134,14 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;color:var(--acd);mi
 }
 </style>
 <script src="/puhunan/lang.js"></script>
-</head>
+<style>/*h1x*/:where(p.h1){display:block;margin-top:0;font-weight:700}</style></head>
 <body>
 <!-- dunong-bar --><nav class="dbar" aria-label="Dunong"><style>.dbar{display:block;width:100%;box-sizing:border-box;background:#14386c;color:#fff;font:600 15px/1 Outfit,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:7px max(5vw,16px);position:relative;z-index:5;flex:none}.dbar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:9px;min-height:28px}.dbar a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}.dbar a:hover{text-decoration:underline;text-underline-offset:3px}.dbar a:focus-visible{outline:2px solid #40e0d0;outline-offset:3px;border-radius:4px}.dbar img{width:28px;height:28px;border-radius:7px;display:block}.dbar-sep{opacity:.5;font-weight:400}.dbar-s:before{content:'';width:10px;height:10px;border-radius:50%;background:var(--dbc);box-shadow:0 0 0 2px rgba(255,255,255,.25)}@media print{.dbar{display:none!important}}</style><div class="dbar-in"><a class="dbar-d" href="https://dunong.org/"><img src="https://dunong.org/assets/logo-96.png" alt="" width="28" height="28">Dunong</a><span class="dbar-sep" aria-hidden="true">/</span><a class="dbar-s" href="https://asenso.dunong.org/" style="--dbc:#1b6b3a">Asenso</a></div></nav><!-- /dunong-bar -->
 <header class="hero">
  <div class="nav"><a href="/">‹ Dunong Asenso</a><span class="lsw"><button class="lgb" type="button" data-l="tl">Tagalog</button> <button class="lgb" type="button" data-l="en">English</button> · <a class="made" href="https://dunong.org" target="_blank" rel="noopener">Made by Dunong</a></span></div>
  <small>🍪 Puhunan</small>
  <h1 data-ab="tl">Magkano ba talaga ang gastos sa bawat piraso?</h1>
- <h1 data-ab="en">What does each piece really cost you?</h1>
+ <p class="h1" data-ab="en" role="heading" aria-level="1">What does each piece really cost you?</p>
  <p data-ab="tl">Libreng costing para sa nagbe-bake at nagtitinda ng pagkain. Gamitin ang tasa, kutsara, kilo o lata. Kasama ang gas, kuryente, packaging, oras mo at buwanang gastos, kaya tama ang presyo at tubo. Walang sign-up, walang ipinapadala.</p>
  <p data-ab="en">Free costing for home bakers and food sellers. Use cups, spoons, kilos or cans. Gas, electricity, packaging, your time and monthly costs are all counted, so your price and profit are right. No sign-up, nothing is sent.</p>
 </header>

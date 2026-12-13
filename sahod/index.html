@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.ico?v=dl" sizes="48x48"><link rel="icon" href="/favicon.svg?v=dl" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=dl"><meta name="theme-color" content="#1b6b3a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sahod: 13th month pay calculator, take-home pay, SSS, PhilHealth, Pag-IBIG at MP2</title>
-<meta name="description" content="Libreng salary calculator 2026: take-home pay pagkatapos ng SSS, PhilHealth, Pag-IBIG at tax, 13th month pay na may ₱90,000 tax exemption, contribution table, at kita sa Pag-IBIG MP2.">
+<meta name="description" content="Libreng salary calculator 2026: take-home pay pagkatapos ng SSS, PhilHealth, Pag-IBIG at tax, 13th month pay na may ₱90,000 tax exemption, contribution table…">
 <link rel="canonical" href="https://asenso.dunong.org/sahod/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Dunong Asenso"><meta property="og:title" content="Sahod: Magkano ang matatanggap mo?"><meta property="og:description" content="Libreng salary calculator 2026: take-home pay pagkatapos ng SSS, PhilHealth, Pag-IBIG at tax, 13th month pay na may ₱90,000 tax exemption, contribution table, at kita sa Pag-IBIG MP2."><meta property="og:url" content="https://asenso.dunong.org/sahod/"><meta property="og:image" content="https://asenso.dunong.org/og.png"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Sahod", "url": "https://asenso.dunong.org/sahod/", "applicationCategory": "FinanceApplication", "operatingSystem": "Any (web browser)", "description": "Free Philippine salary calculator: take-home pay after SSS, PhilHealth, Pag-IBIG and withholding tax, 13th month pay with the ₱90,000 tax exemption, 2026 contribution table, and Pag-IBIG MP2 dividends.", "inLanguage": ["fil", "en"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "PHP"}, "publisher": {"@type": "Organization", "name": "Dunong", "url": "https://dunong.org"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Paano kuwentahin ang 13th month pay?", "acceptedAnswer": {"@type": "Answer", "text": "Kabuuang basic salary na kinita mo ngayong taon, hatiin sa 12. Halimbawa, ₱120,000 na basic salary sa isang taon = ₱10,000 na 13th month pay. Dapat itong matanggap hanggang Disyembre 24."}}, {"@type": "Question", "name": "May tax ba ang 13th month pay?", "acceptedAnswer": {"@type": "Answer", "text": "Walang tax hanggang ₱90,000, kasama ang iba pang bonus gaya ng Christmas bonus. Ang sobra lang sa ₱90,000 ang may tax."}}, {"@type": "Question", "name": "Magkano ang kaltas sa SSS, PhilHealth at Pag-IBIG sa 2026?", "acceptedAnswer": {"@type": "Answer", "text": "SSS: 5% ng Monthly Salary Credit (₱5,000 hanggang ₱35,000). PhilHealth: 2.5% ng basic salary (₱10,000 hanggang ₱100,000). Pag-IBIG: 2% ng sahod, hanggang ₱200 kada buwan."}}, {"@type": "Question", "name": "Kailan ako magsisimulang magbayad ng income tax?", "acceptedAnswer": {"@type": "Answer", "text": "Kapag lumampas sa ₱20,833 kada buwan (₱250,000 kada taon) ang taxable na sahod mo, pagkatapos ibawas ang SSS, PhilHealth at Pag-IBIG. Exempt sa income tax ang minimum wage earner."}}, {"@type": "Question", "name": "Magkano ang kikitain ko sa MP2?", "acceptedAnswer": {"@type": "Answer", "text": "Depende sa dibidendo na idinedeklara ng Pag-IBIG taon-taon. Sa 7.12% na dibidendo para sa 2025, ang ₱1,000 kada buwan sa loob ng 5 taon ay magiging mga ₱71,842 kapag compounded."}}, {"@type": "Question", "name": "Naka-save ba o ipinapadala ang mga inilagay ko?", "acceptedAnswer": {"@type": "Answer", "text": "Hindi. Sa phone mo lang ginagawa ang kuwenta at walang naitatago."}}]}]</script>
@@ -21,10 +21,11 @@ a{color:var(--acd)}
 .hero .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px;margin-bottom:clamp(20px,4vw,40px)}
 .hero .nav a{color:#f0f8ea;font-weight:600;text-decoration:none}.hero .nav a.made{font-weight:400;font-size:13px}
 .hero small{font-weight:600;font-size:15px;color:#f0f8ea;opacity:.85}
-h1{font-size:clamp(32px,5.2vw,52px);line-height:1.06;margin:6px 0 12px;font-weight:700;color:#f0f8ea;text-wrap:balance;max-width:20em}
+h1,
+.h1{font-size:clamp(32px,5.2vw,52px);line-height:1.06;margin:6px 0 12px;font-weight:700;color:#f0f8ea;text-wrap:balance;max-width:20em}
 .hero p{margin:0;max-width:38em;color:#f0f8ea;font-size:18px}
 .hero .lsw{font-size:14px;color:#f0f8ea}.hero .lsw b{font-weight:700}
-@media(prefers-color-scheme:dark){.hero .nav a,.hero small,.hero h1,.hero p,.hero .lsw{color:#f0f8ea}}
+@media(prefers-color-scheme:dark){.hero .nav a,.hero small,.hero h1,.hero p,.hero .lsw,.hero .h1{color:#f0f8ea}}
 main{padding:clamp(28px,4vw,48px) max(5vw,16px) 56px}
 .art{max-width:740px;margin:0 auto}
 .toc{display:flex;flex-wrap:wrap;gap:6px 14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;margin:0 0 28px}
@@ -110,14 +111,14 @@ table.t tr.tot td{font-weight:700}
 details.more{margin-top:12px}details.more summary{cursor:pointer;font-weight:600;color:var(--acd);min-height:44px;display:flex;align-items:center}details.more ul{margin:4px 0 0;font-size:15px}
 </style>
 <script src="/sahod/lang.js"></script>
-</head>
+<style>/*h1x*/:where(p.h1){display:block;margin-top:0;font-weight:700}</style></head>
 <body>
 <!-- dunong-bar --><nav class="dbar" aria-label="Dunong"><style>.dbar{display:block;width:100%;box-sizing:border-box;background:#14386c;color:#fff;font:600 15px/1 Outfit,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:7px max(5vw,16px);position:relative;z-index:5;flex:none}.dbar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:9px;min-height:28px}.dbar a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}.dbar a:hover{text-decoration:underline;text-underline-offset:3px}.dbar a:focus-visible{outline:2px solid #40e0d0;outline-offset:3px;border-radius:4px}.dbar img{width:28px;height:28px;border-radius:7px;display:block}.dbar-sep{opacity:.5;font-weight:400}.dbar-s:before{content:'';width:10px;height:10px;border-radius:50%;background:var(--dbc);box-shadow:0 0 0 2px rgba(255,255,255,.25)}@media print{.dbar{display:none!important}}</style><div class="dbar-in"><a class="dbar-d" href="https://dunong.org/"><img src="https://dunong.org/assets/logo-96.png" alt="" width="28" height="28">Dunong</a><span class="dbar-sep" aria-hidden="true">/</span><a class="dbar-s" href="https://asenso.dunong.org/" style="--dbc:#1b6b3a">Asenso</a></div></nav><!-- /dunong-bar -->
 <header class="hero">
  <div class="nav"><a href="/">‹ Dunong Asenso</a><span class="lsw"><button class="lgb" type="button" data-l="tl">Tagalog</button> <button class="lgb" type="button" data-l="en">English</button> · <a class="made" href="https://dunong.org" target="_blank" rel="noopener">Made by Dunong</a></span></div>
  <small>💵 Sahod</small>
  <h1 data-ab="tl">Magkano ba talaga ang matatanggap mo?</h1>
- <h1 data-ab="en">How much will you actually take home?</h1>
+ <p class="h1" data-ab="en" role="heading" aria-level="1">How much will you actually take home?</p>
  <p data-ab="tl">Libreng salary calculator para sa 2026: take-home pay pagkatapos ng kaltas, 13th month pay, SSS, PhilHealth at Pag-IBIG contribution, at kita ng ipon sa Pag-IBIG MP2. Walang sign-up, walang ipinapadala.</p>
  <p data-ab="en">A free salary calculator for 2026: take-home pay after deductions, 13th month pay, SSS, PhilHealth and Pag-IBIG contributions, and what your Pag-IBIG MP2 savings can earn. No sign-up, nothing is sent.</p>
 </header>
