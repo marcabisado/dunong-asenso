@@ -7,7 +7,8 @@ const R=window.SAHOD_RATES;
 let lang=document.documentElement.dataset.l==='en'?'en':'tl';
 const L=(tl,en)=>lang==='en'?en:tl;
 
-function num(el){const v=parseFloat(String(el.value||'').replace(/[₱,\s]/g,''));return isFinite(v)?v:NaN}
+// Reads an amount: allows ₱, commas, spaces and a trailing k (20k = 20,000). Anything else, or a negative, is not a number.
+function num(el){const t=String(el.value||'').replace(/[₱,\s]/g,'');const m=/^(\d+\.?\d*|\.\d+)(k?)$/i.exec(t);if(!m)return NaN;const v=parseFloat(m[1])*(m[2]?1000:1);return isFinite(v)?v:NaN}
 function peso(x){return '₱'+(Math.round(x*100)/100).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function el(tag,attrs,text){const e=document.createElement(tag);if(attrs)for(const k in attrs){if(k==='class')e.className=attrs[k];else e.setAttribute(k,attrs[k])}if(text!=null)e.textContent=text;return e}
 function line(k,v,cls){const r=el('div',{class:'row'+(cls?' '+cls:'')});r.append(el('span',null,k),el('b',null,v));return r}
@@ -60,6 +61,7 @@ function net(){
   const out=$('nres');out.textContent='';
   const basic=num($('nbasic')),tAllow=num($('ntax'))||0,nAllow=num($('nnon'))||0,semi=$('nfreq').value==='semi',mwe=$('nmwe').checked;
   if(!(basic>0)){out.append(hint(L('Ilagay ang buwanang basic salary mo.','Enter your monthly basic salary.')));return}
+  if(basic<2000){out.append(el('p',{class:'warnp'},L('Mukhang arawang sahod ito, hindi buwanan. Ilagay ang sahod mo sa isang buwan: kung 6 na araw kada linggo ang pasok mo, mga 26 na araw iyon, kaya ','This looks like a daily wage, not a monthly salary. Enter your pay for a whole month: if you work 6 days a week, that is about 26 days, so ')+peso(basic)+' × 26 = '+peso(basic*26)+'.'));return}
   const sss=sssFor(basic+tAllow),ph=phFor(basic),pi=piFor(basic);
   const contrib=sss.ee+ph.ee+pi.ee;
   const taxable=Math.max(0,basic+tAllow-contrib);
@@ -104,9 +106,12 @@ function thirteenth(){
   tb.append(line(L('Kabuuang basic salary ngayong taon','Total basic salary this year'),peso(earned)),line(L('÷ 12','÷ 12'),peso(pay),'big'),
     line(L('Walang tax (hanggang ₱90,000 kasama ang ibang bonus)','Tax-free (up to ₱90,000 with other bonuses)'),peso(Math.min(pay,free))));
   if(taxablePart>0){
-    const annual=basic>0?basic*12:earned;
-    const rate=bracketRate(R.taxAnnual,annual);
-    tb.append(line(L('May tax na bahagi','Taxable part'),peso(taxablePart)),line(L('Tantiyang tax dito (','Estimated tax on it (')+Math.round(rate*100)+'%)',peso(taxablePart*rate)));
+    // Taxable pay for the year after SSS, PhilHealth and Pag-IBIG; the taxable part of the bonus is taxed on top of it.
+    const mo=total>0?earned/12:basic,n=total>0?12:months,c=sssFor(mo).ee+phFor(mo).ee+piFor(mo).ee;
+    const annual=Math.max(0,(mo-c)*n-(total>0?0:unpaid));
+    const tax=taxFrom(R.taxAnnual,annual+taxablePart)-taxFrom(R.taxAnnual,annual);
+    const rate=bracketRate(R.taxAnnual,annual+taxablePart);
+    tb.append(line(L('May tax na bahagi','Taxable part'),peso(taxablePart)),line(L('Tantiyang tax dito','Estimated tax on it')+(tax>0?' ('+Math.round(rate*100)+'%)':''),peso(tax)));
   }else tb.append(line(L('Tax sa 13th month pay mo','Tax on your 13th month pay'),'₱0.00'));
   card.append(tb);
   if(months<12&&!(total>0))card.append(hint(L('Prorated ito dahil '+months+' buwan ka lang nagtrabaho ngayong taon. May karapatan din sa prorated na 13th month pay ang nag-resign o tinanggal sa trabaho.','This is prorated because you worked '+months+' months this year. Employees who resigned or were let go also get a prorated 13th month pay.')));
@@ -145,8 +150,9 @@ function contrib(){
 // ---------- MP2 ----------
 function mp2(){
   const out=$('mres');out.textContent='';
-  const m=num($('mmonth'))||0,once=num($('monce'))||0,rate=(num($('mrate'))||0)/100,comp=$('mpay').value==='comp',Y=R.mp2.years;
+  const m=Math.max(0,num($('mmonth'))||0),once=Math.max(0,num($('monce'))||0),rate=(num($('mrate'))||0)/100,comp=$('mpay').value==='comp',Y=R.mp2.years;
   if(!(m>0||once>0)){out.append(hint(L('Ilagay kung magkano ang ihuhulog mo kada buwan, o isang bagsakan.','Enter how much you will save each month, or a one-time amount.')));return}
+  if(rate>0.2){out.append(el('p',{class:'warnp'},L('Mukhang mali ang dibidendo: '+(rate*100).toLocaleString('en-PH',{maximumFractionDigits:2})+'% kada taon. Nasa 5% hanggang 8% ito nitong mga nakaraang taon. Ang huling dineklara ay '+(R.mp2.rate*100).toFixed(2)+'%.','That dividend looks wrong: '+(rate*100).toLocaleString('en-PH',{maximumFractionDigits:2})+'% a year. It has been between 5% and 8% in recent years. The latest declared is '+(R.mp2.rate*100).toFixed(2)+'%.')));return}
   const warn=[];
   if(m>0&&m<R.mp2.min)warn.push(L('Ang pinakamababang hulog sa MP2 ay ₱500 bawat bayad.','The MP2 minimum is ₱500 per payment.'));
   if(once>0&&once<R.mp2.min)warn.push(L('Ang pinakamababang hulog sa MP2 ay ₱500 bawat bayad.','The MP2 minimum is ₱500 per payment.'));

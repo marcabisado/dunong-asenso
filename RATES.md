@@ -2,7 +2,7 @@
 
 Every number Hiram uses lives in `hiram/rates.js`; every payroll number Sahod uses lives in `sahod/rates.js`. The guides repeat some of them in text.
 When a rate changes, update `hiram/rates.js`, then every page listed for that rate, then the
-generator content if you use it, update the expected numbers in `tests/test_hiram.py` (it pins each rate to worked examples, so a rate change makes it fail on purpose), and set `checked` in `hiram/rates.js` / `sahod/rates.js` and "Updated"/"Checked on" dates on changed pages.
+generator content if you use it, update the expected numbers in `tests/test_hiram.py` and `tests/test_sahod.py` (it pins each rate to worked examples, so a rate change makes it fail on purpose), and set `checked` in `hiram/rates.js` / `sahod/rates.js` and "Updated"/"Checked on" dates on changed pages.
 
 Last full check: 2026-12-13
 

@@ -80,7 +80,7 @@ def build(head0, style, dfam, analytics):
               "publisher": {"@type": "Organization", "name": "Dunong", "url": "https://dunong.org"}}
     faq_html = "".join(f'<h3 data-ab="tl">{q}</h3><p data-ab="tl">{a}</p><h3 data-ab="en">{qe}</h3><p data-ab="en">{ae}</p>' for q, a, qe, ae in FAQ)
     csp = ("default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-           "font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com https://*.cloudflareinsights.com; "
+           "font-src https://fonts.gstatic.com; img-src 'self' data: https://dunong.org; connect-src 'self' https://cloudflareinsights.com https://*.cloudflareinsights.com; "
            "object-src 'none'; base-uri 'none'; form-action 'none'")
     title = "Hiram · Loan calculator: online loan, SSS at Pag-IBIG Salary at Calamity Loan"
     desc = "Libreng loan calculator: tunay na interes ng online loan kasama ang fees, hulog sa SSS Salary at Calamity Loan, Pag-IBIG Multi-Purpose at Calamity Loan, hulugan sa bangko, at plano para matapos ang utang."

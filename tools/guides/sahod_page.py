@@ -37,7 +37,7 @@ def build(head0, style, dfam, analytics):
     faq_html = "".join(f'<h3 data-ab="tl">{q}</h3><p data-ab="tl">{a}</p><h3 data-ab="en">{qe}</h3><p data-ab="en">{ae}</p>' for q, a, qe, ae in FAQ)
     cards = lambda gs, lg: f'<div class="cards" data-ab="{lg}">' + "".join(f'<a class="card" href="{h}"><span class="ic">{i}</span><h3>{t}</h3></a>' for i, h, t in gs) + '</div>'
     csp = ("default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-           "font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com https://*.cloudflareinsights.com; "
+           "font-src https://fonts.gstatic.com; img-src 'self' data: https://dunong.org; connect-src 'self' https://cloudflareinsights.com https://*.cloudflareinsights.com; "
            "object-src 'none'; base-uri 'none'; form-action 'none'")
     title = "Sahod · 13th month pay calculator, take-home pay, SSS, PhilHealth, Pag-IBIG at MP2"
     desc = "Libreng salary calculator 2026: take-home pay pagkatapos ng SSS, PhilHealth, Pag-IBIG at tax, 13th month pay na may ₱90,000 tax exemption, contribution table, at kita sa Pag-IBIG MP2."

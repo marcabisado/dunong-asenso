@@ -1,0 +1,29 @@
+name: Test Sahod
+
+on:
+  push:
+    branches: [main]
+    paths: ['sahod/**', 'tools/guides/sahod_page.py', 'tools/guides/hiram_page.py', 'tests/test_sahod.py', 'tests/run_sahod.sh', '.github/workflows/test-sahod.yml']
+  pull_request:
+    paths: ['sahod/**', 'tools/guides/sahod_page.py', 'tools/guides/hiram_page.py', 'tests/test_sahod.py', 'tests/run_sahod.sh']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install tools
+        run: |
+          pip install playwright
+          test -x /usr/bin/google-chrome || python -m playwright install chromium
+          npm i --prefix /tmp/axe axe-core@4
+      - name: Run browser tests
+        run: AXE=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/run_sahod.sh
