@@ -61,7 +61,7 @@ function net(){
   const out=$('nres');out.textContent='';
   const basic=num($('nbasic')),tAllow=num($('ntax'))||0,nAllow=num($('nnon'))||0,semi=$('nfreq').value==='semi',mwe=$('nmwe').checked;
   if(!(basic>0)){out.append(hint(L('Ilagay ang buwanang basic salary mo.','Enter your monthly basic salary.')));return}
-  if(basic<2000){out.append(el('p',{class:'warnp'},L('Mukhang arawang sahod ito, hindi buwanan. Ilagay ang sahod mo sa isang buwan: kung 6 na araw kada linggo ang pasok mo, mga 26 na araw iyon, kaya ','This looks like a daily wage, not a monthly salary. Enter your pay for a whole month: if you work 6 days a week, that is about 26 days, so ')+peso(basic)+' × 26 = '+peso(basic*26)+'.'));return}
+  if(basic<2000){out.append(el('p',{class:'warnp'},L('Mukhang arawang sahod ito, hindi buwanan. Ilagay ang sahod mo sa isang buwan. Kung 6 na araw kada linggo ang pasok mo: ','This looks like a daily wage, not a monthly salary. Enter your pay for a whole month. If you work 6 days a week: ')+peso(basic)+' × 313 ÷ 12 = '+peso(basic*313/12)+'. '));const g=el('a',{href:lang==='en'?'/guides/en/daily-rate-to-monthly-salary/':'/guides/arawang-sahod-sa-buwanang-sahod/'},L('Paano kuwentahin','How to work it out'));out.lastChild.append(g);return}
   const sss=sssFor(basic+tAllow),ph=phFor(basic),pi=piFor(basic);
   const contrib=sss.ee+ph.ee+pi.ee;
   const taxable=Math.max(0,basic+tAllow-contrib);

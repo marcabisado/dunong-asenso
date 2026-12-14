@@ -1625,3 +1625,125 @@ for g, a, b in ((G10_TL, "sickness, maternity at pension", f'sickness, <a href="
                 (G10_EN, "sickness, maternity and pension", f'sickness, <a href="/guides/en/{E12}/">maternity</a> and <a href="/guides/en/{E13}/">pension</a>')):
     assert a in g["body"]; g["body"] = g["body"].replace(a, b, 1)
 GUIDES += [(G12_TL, G12_EN), (G13_TL, G13_EN)]
+
+# ---------------- Daily wage to monthly salary (Sahod) ----------------
+S14, E14 = "arawang-sahod-sa-buwanang-sahod", "daily-rate-to-monthly-salary"
+T.update({S14: "Arawang sahod sa buwanang sahod: paano kuwentahin (313, 261 at 365)",
+          E14: "Daily rate to monthly salary: how to convert it (313, 261 and 365)"})
+REF.update(
+  dole_adv1=R("DOLE Bureau of Working Conditions: FAQs on Labor Standards, Estimated Equivalent Monthly Rate (Department Advisory No. 1, s. 2010)", "https://cda.gov.ph/wp-content/uploads/2019/07/coopsday-DOLE-BWC-FAQs-on-Labor-Standards.pdf"),
+  nwpc=R("National Wages and Productivity Commission: Daily minimum wage rates (NCR-28, effective September 26, 2026)", "https://nwpc.dole.gov.ph/"),
+  nwpc_matrix=R("NWPC: Latest wage orders issued by the Regional Boards, as of November 6, 2026", "https://nwpc.dole.gov.ph/wp-content/uploads/2026/11/Latest-Wage-Orders-Matrix-2026-2027-As-of-06-November-2026.pdf"),
+  dole_ncr28=R("DOLE (September 11, 2026): DOLE issues new NCR wage order (₱695 → ₱755)", "https://dole.gov.ph/news/dole-issues-new-ncr-wage-order/"),
+  pna_ncr28=R("Philippine News Agency (2026): 1.1M daily wage earners in NCR to get ₱60 increase on Sept. 26", "https://www.pna.gov.ph/articles/1283906"),
+  ra9504=R("RA 9504: income tax exemption ng minimum wage earner, kasama ang holiday pay, overtime, night differential at hazard pay (Official Gazette)", "https://mirror.officialgazette.gov.ph/2008/06/17/republic-act-no-9504/"),
+  bir_rr11=R("BIR RR 11-2018 digest: walang withholding tax sa statutory minimum wage / no withholding on the statutory minimum wage", "https://bir-cdn.bir.gov.ph/local/pdf/Digest%20RR%2011-2018.pdf"),
+)
+CONV_ROWS = [["₱500", "₱10,875.00", "₱13,041.67", "₱15,208.33"], ["₱600", "₱13,050.00", "₱15,650.00", "₱18,250.00"],
+             ["₱718", "₱15,616.50", "₱18,727.83", "₱21,839.17"], ["₱755", "₱16,421.25", "₱19,692.92", "₱22,964.58"], ["₱1,000", "₱21,750.00", "₱26,083.33", "₱30,416.67"]]
+TH_ROWS_TL = [["Buwanang katumbas", "₱19,692.92", "₱26,083.33"], ["SSS", "₱975.00", "₱1,300.00"], ["PhilHealth", "₱492.32", "₱652.08"], ["Pag-IBIG", "₱200.00", "₱200.00"],
+              ["Withholding tax", "₱0.00 (minimum wage)", "₱464.74"], ["<b>Take-home pay kada buwan</b>", "<b>₱18,025.60</b>", "<b>₱23,466.51</b>"]]
+TH_ROWS_EN = [["Monthly equivalent", "₱19,692.92", "₱26,083.33"], ["SSS", "₱975.00", "₱1,300.00"], ["PhilHealth", "₱492.32", "₱652.08"], ["Pag-IBIG", "₱200.00", "₱200.00"],
+              ["Withholding tax", "₱0.00 (minimum wage)", "₱464.74"], ["<b>Take-home pay per month</b>", "<b>₱18,025.60</b>", "<b>₱23,466.51</b>"]]
+_REFS14 = ("dole_adv1", "bwc_hb", "nwpc", "nwpc_matrix", "dole_ncr28", "pna_ncr28", "ra9504", "bir_rr11", "sss_table", "pia_ph", "dbm_pi")
+
+G14_TL = dict(slug=S14, title=T[S14], small="Gabay · Sahod",
+  desc="Paano gawing buwanang sahod ang arawang sahod: ang formula ng DOLE (× 313, 261 o 365 ÷ 12), halimbawa sa ₱755 na minimum wage sa NCR, take-home pay, at pabalik mula buwanan papuntang arawan.",
+  intro="Kada araw ang sahod mo, pero buwanan ang hinihingi ng loan form, ng calculator, o ng HR? Narito kung paano ito kuwentahin nang tama, gamit ang paraan ng DOLE.",
+  toc=[("formula", "Ang formula"), ("factor", "Aling factor ang sa iyo"), ("talaan", "Talaan"), ("minimum", "Minimum wage sa NCR"), ("takehome", "Take-home pay"), ("pabalik", "Buwanan papuntang arawan")],
+  body="""
+<h2 id="formula">Ang formula</h2>
+<div class="ex"><span class="lb">Buwanang katumbas</span><p>Arawang sahod × factor ÷ 12</p></div>
+<p>Ang <b>factor</b> ay ang bilang ng bayad na araw mo sa isang taon. Ito ang tinatawag ng DOLE na Estimated Equivalent Monthly Rate (EEMR).</p>
+
+<h2 id="factor">Aling factor ang sa iyo</h2>
+<ul>
+<li><b>313:</b> 6 na araw kada linggo ang pasok mo, at walang bayad ang rest day. Ito ang karaniwan sa daily-paid. Ang 313 ÷ 12 ay mga 26, kaya madalas sabihing "× 26 na araw".</li>
+<li><b>261:</b> 5 araw kada linggo ang pasok mo, at walang bayad ang Sabado at Linggo. Ang 261 ÷ 12 ay 21.75.</li>
+<li><b>365:</b> bayad ka sa bawat araw ng buwan, pati rest day at holiday. Ito ang factor para sa monthly-paid na empleyado.</li>
+</ul>
+<p>Kasama sa 313 at 261 ang bayad sa regular holidays, dahil may holiday pay ang daily-paid kahit hindi pumasok. Puwedeng ibang factor ang gamit ng kumpanya mo, kaya tingnan ang kontrata o itanong sa HR.</p>
+{{CTA}}
+<h2 id="talaan">Talaan: arawang sahod at buwanang katumbas</h2>
+""" + _tbl(["Arawang sahod", "× 261 ÷ 12 (5 araw)", "× 313 ÷ 12 (6 na araw)", "× 365 ÷ 12 (monthly-paid)"], CONV_ROWS) + """
+<h2 id="minimum">Minimum wage sa NCR</h2>
+<ul>
+<li>Mula <b>Setyembre 26, 2026</b> (Wage Order No. NCR-28): <b>₱755 kada araw</b> para sa non-agriculture, at <b>₱718</b> para sa agriculture, retail at service na may 15 empleyado pababa, at manufacturing na may mas kaunti sa 10 empleyado.</li>
+<li>Sa 6 na araw kada linggo, ang ₱755 ay mga <b>₱19,692.92 kada buwan</b>.</li>
+<li>May kaso pa sa korte ang naunang Wage Order No. NCR-27, na magtataas sana sa ₱780 sa Enero 2027. Hindi pa ito ipinatutupad habang wala pang desisyon.</li>
+<li>Iba ang minimum wage sa bawat rehiyon. Tingnan ang pinakabago sa website ng National Wages and Productivity Commission (nwpc.dole.gov.ph).</li>
+</ul>
+
+<h2 id="takehome">Magkano ang take-home pay</h2>
+""" + _tbl(["", "₱755 kada araw, 6 na araw", "₱1,000 kada araw, 6 na araw"], TH_ROWS_TL) + """
+<p class="note">Kung buong buwan ang pasok mo. Exempt sa income tax ang minimum wage earner, pati ang holiday pay, overtime, night differential at hazard pay nila. Kaya walang tax ang ₱755.</p>
+<p>Sa <a href="/sahod/">Sahod</a>, ilagay ang <b>buwanang katumbas</b>, hindi ang arawang sahod. Kung ₱755 ang ilalagay mo, sasabihin ng Sahod na mukhang arawang sahod ito.</p>
+
+<h2 id="pabalik">Buwanan papuntang arawan</h2>
+<div class="ex"><span class="lb">Arawang katumbas</span><p>Buwanang sahod × 12 ÷ factor</p></div>
+<div class="ex"><span class="lb">Halimbawa</span><p>₱18,000 kada buwan, 6 na araw kada linggo: ₱18,000 × 12 ÷ 313 = <b>₱690.10 kada araw</b>. Mas mababa ito sa ₱755 na minimum sa NCR.</p></div>
+<ul>
+<li>Kada oras: arawang sahod ÷ 8. Halimbawa, ₱755 ÷ 8 = ₱94.38 kada oras.</li>
+<li>Ginagamit ang arawang katumbas sa pagkuwenta ng overtime, holiday pay at kaltas sa absent.</li>
+<li>Kung mas mababa sa minimum wage ang sahod mo, puwede kang magtanong o magreklamo sa pinakamalapit na DOLE office.</li>
+</ul>
+""",
+  faq=[("Paano gawing buwanan ang arawang sahod?", "Arawang sahod × 313 ÷ 12 kung 6 na araw kada linggo ang pasok mo, × 261 ÷ 12 kung 5 araw, o × 365 ÷ 12 kung bayad pati rest day."),
+       ("Magkano kada buwan ang ₱755 na minimum wage sa NCR?", "Mga ₱19,692.92 kung 6 na araw kada linggo (₱755 × 313 ÷ 12). Mga ₱18,025.60 ang take-home pagkatapos ng SSS, PhilHealth at Pag-IBIG."),
+       ("Bakit 26 na araw at hindi 30?", "Dahil walang bayad ang rest day ng daily-paid na 6 na araw ang pasok. 313 na bayad na araw sa isang taon ÷ 12 = mga 26 kada buwan."),
+       ("May tax ba ang minimum wage earner?", "Wala. Exempt sa income tax ang statutory minimum wage, pati ang holiday pay, overtime, night differential at hazard pay.")],
+  related=[SAHOD_TL, (f"/guides/{S9}/", T[S9]), (f"/guides/{S10}/", T[S10]), (f"/guides/{S8}/", T[S8])],
+  refs=refs(*_REFS14))
+
+G14_EN = dict(slug=E14, title=T[E14], small="Guide · Pay",
+  desc="How to turn a daily rate into a monthly salary: DOLE's formula (× 313, 261 or 365 ÷ 12), the ₱755 NCR minimum wage as an example, take-home pay, and converting monthly back to daily.",
+  intro="You are paid by the day, but a loan form, a calculator or HR asks for a monthly salary? Here is how to work it out correctly, the way DOLE does.",
+  toc=[("formula", "The formula"), ("factor", "Which factor is yours"), ("table", "Table"), ("minimum", "NCR minimum wage"), ("takehome", "Take-home pay"), ("reverse", "Monthly to daily")],
+  body="""
+<h2 id="formula">The formula</h2>
+<div class="ex"><span class="lb">Monthly equivalent</span><p>Daily rate × factor ÷ 12</p></div>
+<p>The <b>factor</b> is the number of paid days in your year. DOLE calls the result the Estimated Equivalent Monthly Rate (EEMR).</p>
+
+<h2 id="factor">Which factor is yours</h2>
+<ul>
+<li><b>313:</b> you work 6 days a week and your rest day is unpaid. This is the usual one for daily-paid workers. 313 ÷ 12 is about 26, which is why people say "× 26 days".</li>
+<li><b>261:</b> you work 5 days a week and Saturdays and Sundays are unpaid. 261 ÷ 12 is 21.75.</li>
+<li><b>365:</b> you are paid for every day of the month, including rest days and holidays. This is the factor for monthly-paid employees.</li>
+</ul>
+<p>313 and 261 include the regular holidays, because daily-paid workers get holiday pay even when they don't work. Your company may use a different factor, so check your contract or ask HR.</p>
+{{CTA}}
+<h2 id="table">Table: daily rate and monthly equivalent</h2>
+""" + _tbl(["Daily rate", "× 261 ÷ 12 (5 days)", "× 313 ÷ 12 (6 days)", "× 365 ÷ 12 (monthly-paid)"], CONV_ROWS) + """
+<h2 id="minimum">NCR minimum wage</h2>
+<ul>
+<li>From <b>September 26, 2026</b> (Wage Order No. NCR-28): <b>₱755 a day</b> for non-agriculture, and <b>₱718</b> for agriculture, retail and service businesses with 15 or fewer workers, and manufacturing businesses with fewer than 10 workers.</li>
+<li>On a 6-day week, ₱755 is about <b>₱19,692.92 a month</b>.</li>
+<li>The earlier Wage Order No. NCR-27, which would have raised it to ₱780 in January 2027, is still being challenged in court. It is not being implemented while the case is pending.</li>
+<li>Each region has its own minimum wage. Check the latest on the National Wages and Productivity Commission website (nwpc.dole.gov.ph).</li>
+</ul>
+
+<h2 id="takehome">How much you take home</h2>
+""" + _tbl(["", "₱755 a day, 6 days", "₱1,000 a day, 6 days"], TH_ROWS_EN) + """
+<p class="note">For a full month of work. Minimum wage earners are exempt from income tax, including their holiday pay, overtime, night differential and hazard pay, so there is no tax on ₱755.</p>
+<p>In <a href="/sahod/">Sahod</a>, enter the <b>monthly equivalent</b>, not the daily rate. If you enter ₱755, Sahod will tell you it looks like a daily wage.</p>
+
+<h2 id="reverse">Monthly to daily</h2>
+<div class="ex"><span class="lb">Daily equivalent</span><p>Monthly salary × 12 ÷ factor</p></div>
+<div class="ex"><span class="lb">Example</span><p>₱18,000 a month, 6 days a week: ₱18,000 × 12 ÷ 313 = <b>₱690.10 a day</b>. That is below the ₱755 NCR minimum.</p></div>
+<ul>
+<li>Per hour: daily rate ÷ 8. For example, ₱755 ÷ 8 = ₱94.38 an hour.</li>
+<li>The daily equivalent is used to compute overtime, holiday pay and deductions for absences.</li>
+<li>If you are paid below the minimum wage, you can ask or file a complaint at the nearest DOLE office.</li>
+</ul>
+""",
+  faq=[("How do I convert a daily rate to a monthly salary?", "Daily rate × 313 ÷ 12 if you work 6 days a week, × 261 ÷ 12 for 5 days, or × 365 ÷ 12 if your rest days are paid."),
+       ("How much is the ₱755 NCR minimum wage per month?", "About ₱19,692.92 on a 6-day week (₱755 × 313 ÷ 12). Take-home is about ₱18,025.60 after SSS, PhilHealth and Pag-IBIG."),
+       ("Why 26 days and not 30?", "Because a daily-paid worker on a 6-day week is not paid for rest days. 313 paid days a year ÷ 12 = about 26 a month."),
+       ("Do minimum wage earners pay income tax?", "No. The statutory minimum wage is exempt from income tax, and so are holiday pay, overtime, night differential and hazard pay.")],
+  related=[SAHOD_EN, (f"/guides/en/{E9}/", T[E9]), (f"/guides/en/{E10}/", T[E10]), (f"/guides/en/{E8}/", T[E8])],
+  refs=refs(*_REFS14))
+G14_TL["body"] = G14_TL["body"].replace("{{CTA}}", SAH_TL(""))
+G14_EN["body"] = G14_EN["body"].replace("{{CTA}}", SAH_EN(""))
+G9_TL["related"].append((f"/guides/{S14}/", T[S14]))
+G9_EN["related"].append((f"/guides/en/{E14}/", T[E14]))
+GUIDES += [(G14_TL, G14_EN)]

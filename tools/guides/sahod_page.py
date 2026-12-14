@@ -19,11 +19,13 @@ FAQ = [
 GUIDES_TL = [("🎁", "/guides/paano-kuwentahin-ang-13th-month-pay/", "Paano kuwentahin ang 13th month pay"),
              ("🧾", "/guides/kaltas-sa-sahod/", "Kaltas sa sahod: bakit mas maliit ang natatanggap mo"),
              ("🏛️", "/guides/sss-philhealth-pag-ibig-contribution/", "SSS, PhilHealth at Pag-IBIG contribution 2026"),
-             ("🐷", "/guides/pag-ibig-mp2/", "Pag-IBIG MP2: magkano ang kikitain ng ipon mo")]
+             ("🐷", "/guides/pag-ibig-mp2/", "Pag-IBIG MP2: magkano ang kikitain ng ipon mo"),
+             ("📅", "/guides/arawang-sahod-sa-buwanang-sahod/", "Arawang sahod sa buwanang sahod: paano kuwentahin")]
 GUIDES_EN = [("🎁", "/guides/en/how-to-compute-13th-month-pay/", "How to compute 13th month pay"),
              ("🧾", "/guides/en/salary-deductions-and-take-home-pay/", "Salary deductions: why your take-home pay is smaller"),
              ("🏛️", "/guides/en/sss-philhealth-pag-ibig-contributions-2026/", "SSS, PhilHealth and Pag-IBIG contributions 2026"),
-             ("🐷", "/guides/en/pag-ibig-mp2-savings-guide/", "Pag-IBIG MP2: how much your savings can earn")]
+             ("🐷", "/guides/en/pag-ibig-mp2-savings-guide/", "Pag-IBIG MP2: how much your savings can earn"),
+             ("📅", "/guides/en/daily-rate-to-monthly-salary/", "Daily rate to monthly salary: how to convert it")]
 
 
 def build(head0, style, dfam, analytics):

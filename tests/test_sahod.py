@@ -348,6 +348,9 @@ async def t_intelligence(ctx):
     await fill(pg, {'nbasic': '695', 'ntax': '', 'nnon': ''}); r = await rows(pg, '#nres')
     check(not (num(r['BIG']) is not None and '-' in r['BIG']), 'no negative take-home for ₱695 (%s)' % r['BIG'])
     check(re.search(r'arawan|daily', r['TEXT'], re.I) is not None, 'a ₱695 "monthly" salary gets a note that it looks like a daily wage')
+    check('₱695.00 × 313 ÷ 12 = ₱18,127.92' in r['TEXT'], 'the note gives the monthly equivalent with DOLE\'s 313 factor (%r)' % r['TEXT'][:200])
+    href = await pg.get_attribute('#nres .warnp a', 'href')
+    check(href == '/guides/arawang-sahod-sa-buwanang-sahod/' and (await pg.request.get(BASE + href)).status == 200, 'the daily-wage note links to the daily-to-monthly guide (%s)' % href)
 
     # 13th month: prorating, overrides, limits
     await tab(pg, '13')
@@ -442,6 +445,28 @@ async def t_ui(ctx):
                     check(leak == 0, 'only %s text is visible (%s %s, %d %s elements showing)' % (lang, scheme, lang, leak, other))
                     check(await pg.evaluate("[...document.querySelectorAll('h1,[role=heading][aria-level=\"1\"]')].filter(e=>e.offsetParent!==null).length") == 1, 'exactly one main heading visible (%s %s)' % (scheme, lang))
                 await pg.close()
+    # the pay guides linked from Sahod: phone width, dark mode, accessibility
+    pg = await fresh(ctx)
+    guides = await pg.evaluate("[...new Set([...document.querySelectorAll('a[href^=\"/guides/\"]')].map(a=>a.getAttribute('href')))].filter(h=>h.split('/').filter(Boolean).length>1)")
+    await pg.close()
+    check(len(guides) >= 10, 'Sahod links to its guides in both languages (%d)' % len(guides))
+    for scheme in ['light', 'dark']:
+        gp = await ctx.new_page(); await gp.emulate_media(color_scheme=scheme); await gp.route('**/*', block)
+        await gp.set_viewport_size({'width': 320, 'height': 800})
+        errs = []; gp.on('pageerror', lambda e: errs.append(str(e)))
+        for h in guides:
+            await gp.goto(BASE + h)
+            w = await gp.evaluate("document.documentElement.scrollWidth")
+            check(w <= 320, 'guide %s has no sideways scroll at 320px, %s (%s)' % (h, scheme, w))
+            if AXE:
+                if not await gp.evaluate("!!window.axe"):
+                    src = open(AXE).read()
+                    await gp.route('**/__axe.js', lambda r: r.fulfill(body=src, content_type='application/javascript'))
+                    await gp.add_script_tag(url=BASE + '/__axe.js')
+                res = await gp.evaluate("axe.run(document,{runOnly:['wcag2a','wcag2aa']}).then(r=>r.violations.map(v=>v.id+': '+v.nodes.length))")
+                check(not res, 'axe WCAG A/AA on guide %s, %s: %s' % (h, scheme, res))
+        check(not errs, 'no page errors on the guides: %s' % errs[:2])
+        await gp.close()
     pg = await fresh(ctx)
     await pg.set_viewport_size({'width': 360, 'height': 800})
     # finger-sized controls and no iPhone zoom-on-focus
