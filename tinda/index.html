@@ -158,6 +158,7 @@ video.scan{width:100%;border-radius:14px;background:#000;max-height:50vh;object-
 .lbl b{font-size:9pt;line-height:1.1;text-align:center;max-height:2.2em;overflow:hidden}.lbl span{font-size:10pt;font-weight:800}.lbl svg{width:100%;height:auto;max-height:15mm}
 .labels.roll .lbl{width:54mm;height:32mm}
 @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;left:0;top:0;width:58mm;padding:0;border:0;font-size:11px}body.pl #printArea{width:auto}body.pl .lbl{border:0;break-inside:avoid}@page{margin:3mm}}
+.beta{display:inline-block;vertical-align:middle;font:700 11px/1 system-ui,sans-serif;letter-spacing:.06em;padding:4px 8px;border-radius:999px;background:#f2c14e;color:#2a2003;text-decoration:none;margin-left:6px}.top .beta{margin-left:0;flex:none}.welcome .bnote{font-size:14px;margin-top:10px}.welcome .bnote a{color:inherit}
 </style>
 </head>
 <body>
@@ -165,11 +166,13 @@ video.scan{width:100%;border-radius:14px;background:#000;max-height:50vh;object-
 <section class="welcome" id="welcome" hidden>
  <div class="hero">
   <div class="row" style="justify-content:space-between;margin-bottom:10px;font-size:14px"><a href="/" style="color:#f0f8ea;font-weight:700;text-decoration:none">‹ Dunong Asenso</a><span><button type="button" class="lg" data-setlang="tl">Tagalog</button> <button type="button" class="lg" data-setlang="en">English</button></span></div>
-  <h1>Tinda</h1>
+  <h1>Tinda <span class="beta">BETA</span></h1>
   <p class="sub" data-ab="tl">Ang libreng kaha at listahan ng tindahan mo</p>
   <p class="sub" data-ab="en">The free cash register and notebook for your store</p>
   <p data-ab="tl">Para sa sari-sari store, carinderia, online seller at iba pang maliit na negosyo. Walang sign-up, walang bayad, at gumagana kahit walang internet.</p>
   <p data-ab="en">For sari-sari stores, carinderias, online sellers and other small businesses. No sign-up, no fees, and it works even without internet.</p>
+  <p class="bnote" data-ab="tl"><b>Beta pa ang Tinda:</b> bago pa at patuloy naming inaayos. Mag-backup palagi, at <a href="https://dunong.org/feedback/?page=https%3A%2F%2Fasenso.dunong.org%2Ftinda%2F" target="_blank" rel="noopener">sabihin sa amin</a> kung may mali.</p>
+  <p class="bnote" data-ab="en"><b>Tinda is in beta:</b> it's new and we're still improving it. Back up often, and <a href="https://dunong.org/feedback/?page=https%3A%2F%2Fasenso.dunong.org%2Ftinda%2F" target="_blank" rel="noopener">tell us</a> if something is wrong.</p>
  </div>
  <div class="card">
   <ul class="feat" data-ab="tl">
@@ -220,7 +223,7 @@ video.scan{width:100%;border-radius:14px;background:#000;max-height:50vh;object-
 </section>
 
 <div id="app" hidden>
- <header class="top"><h1 id="bizName">Tinda</h1><span id="syncDot" hidden></span><button class="lg" id="userBtn" type="button" hidden></button><button class="lg" id="langBtn" type="button">EN</button></header>
+ <header class="top"><h1 id="bizName">Tinda</h1><a class="beta" href="https://dunong.org/feedback/?page=https%3A%2F%2Fasenso.dunong.org%2Ftinda%2F" target="_blank" rel="noopener" aria-label="Beta (feedback)">BETA</a><span id="syncDot" hidden></span><button class="lg" id="userBtn" type="button" hidden></button><button class="lg" id="langBtn" type="button">EN</button></header>
  <main id="view"></main>
  <div class="cartbar" id="cartbar" hidden><button type="button" id="cartBtn"></button></div>
  <nav class="tabs" id="tabs">

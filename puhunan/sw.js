@@ -1,5 +1,5 @@
 /* Puhunan offline cache. Made by Dunong (https://dunong.org). */
-const C='puhunan-v3';
+const C='puhunan-v4';
 const FILES=['/puhunan/','/puhunan/app.js','/puhunan/lang.js','/puhunan/manifest.webmanifest','/favicon.svg','/favicon.ico','/icon-192.png','/icon-512.png','/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('puhunan-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
