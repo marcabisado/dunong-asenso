@@ -4,7 +4,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SITE="$(mktemp -d)"; WEB=8000; API=8787
-cp -r "$ROOT/tinda" "$ROOT/guides" "$ROOT/index.html" "$SITE/" 2>/dev/null || true
+cp -r "$ROOT/tinda" "$ROOT/shared" "$ROOT/puhunan" "$ROOT/guides" "$ROOT/index.html" "$SITE/" 2>/dev/null || true
 cp "$ROOT"/favicon.* "$ROOT"/icon-*.png "$ROOT"/apple-touch-icon.png "$SITE/" 2>/dev/null || true
 cp "$ROOT/sync/node_modules/axe-core/axe.min.js" "$SITE/axe.js"
 sed -i "s#const SYNC_URL='[^']*';#const SYNC_URL='http://127.0.0.1:$API';#" "$SITE/tinda/app.js"

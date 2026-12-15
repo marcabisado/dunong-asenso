@@ -385,7 +385,137 @@ async def test_big_store_speed(new):
     assert t['tap'] < 30 and t['sell'] < 400 and t['report'] < 1500, t
 
 
-TESTS = [test_selling_and_stock, test_extras, test_staff_and_sync, test_old_pin_upgrades, test_hostile_text, test_navigation_and_layout, test_big_store_speed]
+PUH = URL.replace('/tinda/', '/puhunan/')
+
+
+async def backup_file(a, click_js="void doBackup()", password=""):
+    """Makes a backup in Tinda and returns (file name, parsed file)."""
+    async with a.p.expect_download() as d:
+        await a.ev(click_js); await a.wait(200)
+        await a.answer(password)
+        if password:
+            await a.answer(password)
+    dl = await d.value
+    return dl.suggested_filename, json.load(open(await dl.path()))
+
+
+async def restore_file(a, data, tmpname):
+    path = os.path.join('/tmp', tmpname)
+    json.dump(data, open(path, 'w'))
+    return path
+
+
+async def test_backup_safety(new):
+    """Backup reminder pop-up, status line, move-to-a-new-phone steps, and one backup file shared with Puhunan."""
+    D = 864e5
+    a = await new(pop=True)
+    # Puhunan is used on the same phone: its records go into Tinda's backup
+    await a.p.goto(PUH); await a.wait(300); await a.p.click('#sample'); await a.wait(300)
+    await a.p.click('[data-act=back]'); await a.wait(500)
+    await a.p.click('#safeBtns [data-sv="2"]'); await a.wait(150)  # Puhunan's own first notice: later
+    await a.setup(lang='tl')
+    await a.wait(1000)
+    assert await a.ev("document.querySelector('#sheet').hidden"), 'no pop-up before there are records'
+    assert not await a.p.query_selector('.bkst'), 'no status line before there are records'
+    await a.add_item('Kape', 12, stock=50)
+    await a.p.reload(); await a.wait(1200)
+    assert await a.p.query_selector('#bpB'), 'first notice pops up once there are records'
+    t = await a.ev("document.querySelector('#sheetIn').innerText")
+    assert 'Mahalaga' in t and 'nasa phone na ito lang' in t and 'Puhunan at Tinda' in t, t[:300]
+    await a.p.click('#bpL'); await a.wait(200)
+    pr = await a.ev("bkPrefs()")
+    assert pr.get('seen') and pr.get('snz', 0) > 0 and not pr.get('stop'), pr
+    assert 'Wala pang backup' in await a.ev("document.querySelector('.bkst').innerText"), 'status line on Sell'
+    await a.ev("go('credit')")
+    assert 'utang' in await a.ev("document.querySelector('.bkst').innerText"), 'status line on the credit list mentions utang'
+    await a.ev("go('sell')")
+    # due again after 3 days with sales; not over an unfinished sale
+    for _ in range(3):
+        await a.sell(['Kape']); await a.p.click('[data-recv]'); await a.p.click('#oDone'); await a.wait(300)
+    await a.ev("D=>{bkSetPrefs({seen:Date.now()-4*D,snz:0})}", D)
+    await a.ev("closeSheet();addToCart(P(st.products[0].id),unitsOf(st.products[0])[0]);bkCheck()"); await a.wait(200)
+    assert await a.ev("document.querySelector('#sheet').hidden"), 'no pop-up over an unfinished sale'
+    await a.ev("unloadCart();renderAll();bkCheck()"); await a.wait(200)
+    assert await a.p.query_selector('#bpB'), 'reminder pops up when due'
+    await a.p.check('#bpStop'); await a.p.click('#bpL'); await a.wait(200)
+    await a.ev("bkSetPrefs({snz:0});bkCheck()"); await a.wait(200)
+    assert await a.ev("document.querySelector('#sheet').hidden"), 'ticked: no more pop-ups'
+    assert await a.p.query_selector('.bkst'), 'ticked: status line still shown'
+    await a.p.click('.bkst [data-act=bkWhy]'); await a.wait(200)
+    assert await a.ev("document.querySelector('#bpStop').checked"), 'Why? opens the notice, box still ticked'
+    await a.p.click('#bpM'); await a.wait(200)
+    t = await a.ev("document.querySelector('#sheetIn').innerText")
+    assert 'lumipat' in t.lower() and 'I-restore' in t, t[:200]
+    await a.p.go_back(); await a.wait(400)
+    assert await a.p.query_selector('#bpB'), 'back returns from the move steps to the notice'
+    await a.ev("closeSheet()")
+    # one backup file with Tinda and Puhunan
+    name, f = await backup_file(a)
+    assert name.startswith('asenso-backup-') and f['app'] == 'dunong-asenso' and f['from'] == 'tinda', name
+    assert len(f['tinda']['products']) == 1 and len(f['tinda']['sales']) == 3 and len(f['puhunan']['prods']) == 1, 'both apps in the file'
+    assert 'sync' not in f['tinda']['settings'], 'no sync secrets in the file'
+    assert await a.ev("JSON.parse(localStorage.getItem('asenso-bk')).parts.sort().join()") == 'puhunan,tinda'
+    assert 'ngayon' in await a.ev("renderAll(),document.querySelector('.bkst').innerText"), 'status line after backup'
+    # Puhunan counts it as its own backup
+    await a.p.goto(PUH); await a.wait(800)
+    m = await a.ev("PUHUNAN.state().meta")
+    assert m['changes'] == '0' and m['bkAt'], m
+    # Puhunan's backup holds Tinda too, with an optional password
+    await a.p.click('#tab-o')
+    async with a.p.expect_download() as d:
+        await a.p.click('#bk'); await a.wait(400)
+        assert 'Tinda' in await a.p.inner_text('#safeBody'), 'asks about a password because Tinda records are included'
+        await a.p.fill('#pw1', 'lihim'); await a.p.fill('#pw2', 'lihim'); await a.p.click('#safeBtns [data-sv="0"]')
+    locked = json.load(open(await (await d.value).path()))
+    assert locked.get('enc') == 1 and locked['app'] == 'dunong-asenso' and 'Kape' not in json.dumps(locked), 'locked file'
+    assert await a.ev("(async()=>{const d=await AsensoSafe.unlock(arguments[0],'lihim');return d.tinda.products.length+','+d.puhunan.prods.length})()".replace('arguments[0]', json.dumps(locked))) == '1,1'
+    # reading Tinda from Puhunan never creates Tinda's database on a phone without Tinda
+    b = await new()
+    await b.p.goto(PUH); await b.wait(300)
+    assert await b.ev("AsensoSafe.readTinda().then(t=>t===null)"), 'no Tinda records'
+    assert await b.ev("indexedDB.databases?indexedDB.databases().then(l=>!l.some(x=>x.name==='dunong-tinda')):true"), 'Tinda database not created'
+    # new phone: restore the locked file in Tinda brings back Tinda and, when asked, Puhunan
+    path = await restore_file(b, locked, 'asenso-locked.json')
+    await b.p.goto(URL); await b.wait(300)
+    await b.p.click('[data-setlang=en]')
+    await b.ev("doRestore()"); await b.p.set_input_files('#fileIn', path); await b.wait(300)
+    await b.answer('lihim'); await b.wait(200)
+    await b.yes(); await b.wait(800)
+    assert 'Puhunan' in await b.ev("document.querySelector('#dlgT').textContent"), 'asks to restore Puhunan too'
+    await b.yes(); await b.wait(300)
+    assert await b.ev("st.products.length") == 1 and await b.ev("st.sales.length") == 3
+    await b.p.goto(PUH); await b.wait(500)
+    assert await b.ev("PUHUNAN.state().prods.length") == 1, 'Puhunan restored from Tinda'
+    # an older Tinda-only file still restores; a Puhunan-only file is offered to Puhunan
+    c = await new()
+    old = dict(f['tinda']); path = await restore_file(c, old, 'tinda-old.json')
+    await c.p.goto(URL); await c.wait(300)
+    await c.ev("doRestore()"); await c.p.set_input_files('#fileIn', path); await c.wait(300)
+    await c.yes(); await c.wait(800)
+    assert await c.ev("st.sales.length") == 3, 'older Tinda backup restores'
+    path = await restore_file(c, f['puhunan'], 'puhunan-old.json')
+    await c.ev("doRestore()"); await c.p.set_input_files('#fileIn', path); await c.wait(300)
+    assert 'Puhunan' in await c.ev("document.querySelector('#dlgT').textContent"), 'Puhunan-only file offered to Puhunan'
+    await c.yes(); await c.wait(200)
+    assert await c.ev("JSON.parse(localStorage.getItem('puhunan-v1')).prods.length") == 1 and await c.ev("st.sales.length") == 3
+    # cashiers cannot back up, so they get no pop-up or status line
+    await a.p.goto(URL); await a.wait(500)
+    assert await a.ev("can('staff')")
+    # layout at 320px and accessibility of the notice and the move steps
+    s = await new(width=320, height=640, pop=True)
+    await s.setup(lang='tl'); await s.add_item('Sardinas', 25)
+    for js in ["bkPopSheet('first')", "moveSheet()"]:
+        await s.ev(js); await s.wait(200)
+        r = await s.ev("({wide:document.documentElement.scrollWidth>innerWidth,clip:[...document.querySelectorAll('#sheetIn button')].filter(b=>b.scrollWidth>b.clientWidth+2).length})")
+        assert not r['wide'] and not r['clip'], (js, r)
+    await s.p.add_script_tag(url='http://127.0.0.1:8000/axe.js')
+    for js in ["bkPopSheet('first')", "moveSheet()", "closeSheet();go('credit')"]:
+        await s.ev(js); await s.wait(200)
+        r = await s.ev("axe.run(document,{runOnly:['wcag2a','wcag2aa']}).then(r=>r.violations.map(v=>[v.id,v.nodes.length,v.nodes[0].html.slice(0,90)]))")
+        assert not r, (js, r)
+
+
+TESTS = [test_selling_and_stock, test_extras, test_staff_and_sync, test_old_pin_upgrades, test_hostile_text, test_navigation_and_layout, test_big_store_speed, test_backup_safety]
 
 
 async def main():
@@ -398,8 +528,10 @@ async def main():
                 continue
             phones = []
 
-            async def new(width=400, height=820):
-                ctx = await browser.new_context(viewport={'width': width, 'height': height}, has_touch=True)
+            async def new(width=400, height=820, pop=False):
+                ctx = await browser.new_context(viewport={'width': width, 'height': height}, has_touch=True, accept_downloads=True)
+                if not pop:  # the backup pop-up is tested in test_backup_safety; elsewhere it starts seen and turned off
+                    await ctx.add_init_script("try{if(!localStorage.getItem('tinda-bkpop'))localStorage.setItem('tinda-bkpop',JSON.stringify({seen:1,stop:true}))}catch(e){}")
                 ph = Phone(await ctx.new_page(), 'ABCDEF'[len(phones)]); phones.append(ph); return ph
             try:
                 await t(new)

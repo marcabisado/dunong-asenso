@@ -3,9 +3,9 @@ name: Test Puhunan
 on:
   push:
     branches: [main]
-    paths: ['puhunan/**', 'tests/test_puhunan.py', 'tests/run_puhunan.sh', '.github/workflows/test-puhunan.yml']
+    paths: ['puhunan/**', 'shared/**', 'tests/test_puhunan.py', 'tests/run_puhunan.sh', '.github/workflows/test-puhunan.yml']
   pull_request:
-    paths: ['puhunan/**', 'tests/test_puhunan.py', 'tests/run_puhunan.sh']
+    paths: ['puhunan/**', 'shared/**', 'tests/test_puhunan.py', 'tests/run_puhunan.sh']
   workflow_dispatch:
 
 permissions:

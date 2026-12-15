@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<!-- Made by Dunong (https://dunong.org). Free to use and share. Keep the visible "Made by Dunong" credit and do not sell it. -->
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.ico?v=dl" sizes="48x48"><link rel="icon" href="/favicon.svg?v=dl" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=dl"><meta name="theme-color" content="#1b6b3a">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paano mag-backup ng Tinda at Puhunan at lumipat sa bagong phone</title>
+<meta name="description" content="Gabay sa pag-backup ng records sa Tinda at Puhunan: bakit nawawala ang data, saan itatago ang backup file, gaano kadalas, at paano ilipat sa bagong phone.">
+<link rel="canonical" href="https://asenso.dunong.org/guides/paano-mag-backup-at-lumipat-sa-bagong-phone/"><link rel="alternate" hreflang="fil" href="https://asenso.dunong.org/guides/paano-mag-backup-at-lumipat-sa-bagong-phone/"><link rel="alternate" hreflang="en" href="https://asenso.dunong.org/guides/en/back-up-and-move-to-a-new-phone/"><link rel="alternate" hreflang="x-default" href="https://asenso.dunong.org/guides/paano-mag-backup-at-lumipat-sa-bagong-phone/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Dunong Asenso">
+<meta property="og:title" content="Paano mag-backup ng Tinda at Puhunan at lumipat sa bagong phone"><meta property="og:description" content="Gabay sa pag-backup ng records sa Tinda at Puhunan: bakit nawawala ang data, saan itatago ang backup file, gaano kadalas, at paano ilipat sa bagong phone."><meta property="og:url" content="https://asenso.dunong.org/guides/paano-mag-backup-at-lumipat-sa-bagong-phone/">
+<meta property="og:image" content="https://asenso.dunong.org/og.png"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "Paano mag-backup ng Tinda at Puhunan at lumipat sa bagong phone", "description": "Gabay sa pag-backup ng records sa Tinda at Puhunan: bakit nawawala ang data, saan itatago ang backup file, gaano kadalas, at paano ilipat sa bagong phone.", "url": "https://asenso.dunong.org/guides/paano-mag-backup-at-lumipat-sa-bagong-phone/", "inLanguage": "fil", "author": {"@type": "Organization", "name": "Dunong", "url": "https://dunong.org"}, "publisher": {"@type": "Organization", "name": "Dunong", "url": "https://dunong.org"}, "dateModified": "2026-12-16"}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Dunong Asenso", "item": "https://asenso.dunong.org/"}, {"@type": "ListItem", "position": 2, "name": "Gabay", "item": "https://asenso.dunong.org/guides/"}, {"@type": "ListItem", "position": 3, "name": "Paano mag-backup ng Tinda at Puhunan at lumipat sa bagong phone", "item": "https://asenso.dunong.org/guides/paano-mag-backup-at-lumipat-sa-bagong-phone/"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Saan pinakamainam itago ang backup file?", "acceptedAnswer": {"@type": "Answer", "text": "Sa labas ng phone at sa dalawang lugar kung kaya: halimbawa ipadala sa sarili sa Messenger at i-save din sa Google Drive o email. Huwag lang sa Downloads ng parehong phone."}}, {"@type": "Question", "name": "Ligtas bang ipadala ang backup sa Messenger?", "acceptedAnswer": {"@type": "Answer", "text": "Ang file ay may listahan ng benta at utang. Kung may pangalan ng customer, lagyan ng password ang backup bago ipadala, at ipadala lang sa sarili mo o sa taong pinagkakatiwalaan mo."}}, {"@type": "Question", "name": "Bakit walang account o online backup ang libreng Tinda at Puhunan?", "acceptedAnswer": {"@type": "Answer", "text": "Para libre, walang sign-up at gumagana kahit walang internet, at para hindi lumalabas ng phone mo ang records ng tindahan mo. Ang kapalit, ikaw ang gagawa ng backup."}}, {"@type": "Question", "name": "Nakalimutan ko ang password ng backup. Mabubuksan pa ba?", "acceptedAnswer": {"@type": "Answer", "text": "Hindi. Walang paraan para buksan ang naka-password na backup kung wala ang password. Gumawa ng bagong backup mula sa phone na may records pa, at isulat ang bagong password sa ligtas na lugar."}}, {"@type": "Question", "name": "Kailangan ko bang mag-backup sa Tinda at sa Puhunan nang magkahiwalay?", "acceptedAnswer": {"@type": "Answer", "text": "Hindi na, kung iisang browser ang gamit mo sa dalawa. Ang backup mula sa alinman ay may laman ng dalawa, at bibilangin ito ng isa pang app bilang backup din niya."}}]}]</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Lora:ital@0;1&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e140b);--ink:light-dark(#16240f,#e9f2e3);--soft:light-dark(#5b6b52,#a7b89c);--line:light-dark(#dfe8d6,#2b3a23);--card:light-dark(#f6fbf2,#172012);--mat:light-dark(#1b6b3a,#15532d);--acd:light-dark(#1b6b3a,#7fd39b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acd)}
+.hero{background:var(--mat);padding:20px max(5vw,16px) clamp(36px,5vw,64px)}
+.hero .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px;margin-bottom:clamp(20px,4vw,40px)}
+.hero .nav a{color:#f0f8ea;font-weight:600;text-decoration:none}.hero .nav a.made{font-weight:400;font-size:13px}
+.hero small{font-weight:600;font-size:15px;color:#f0f8ea;opacity:.85}
+h1{font-size:clamp(32px,5.2vw,52px);line-height:1.06;margin:6px 0 12px;font-weight:700;color:#f0f8ea;text-wrap:balance;max-width:20em}
+.hero p{margin:0;max-width:38em;color:#f0f8ea;font-size:18px}
+.hero .lsw{font-size:14px;color:#f0f8ea}.hero .lsw b{font-weight:700}
+@media(prefers-color-scheme:dark){.hero .nav a,.hero small,.hero h1,.hero p,.hero .lsw{color:#f0f8ea}}
+main{padding:clamp(28px,4vw,48px) max(5vw,16px) 56px}
+.art{max-width:740px;margin:0 auto}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;margin:0 0 28px}
+.toc b{width:100%}
+h2{font-size:clamp(24px,3vw,30px);line-height:1.15;margin:40px 0 10px;text-wrap:balance}
+h3{font-size:19px;margin:24px 0 4px}
+ul,ol{padding-left:1.3em}li{margin:4px 0}
+.note{color:var(--soft);font-size:15px}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:34px 0;padding:20px 22px;border-radius:16px;background:var(--mat);color:#f0f8ea}
+.cta p{margin:0;flex:1 1 260px;color:#f0f8ea;font-weight:600}
+@media(prefers-color-scheme:dark){.cta,.cta p{color:#f0f8ea}}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;background:#1b6b3a;color:#ffffff;font-weight:600;text-decoration:none}.cta .btn{background:#f0f8ea;color:#0f3d21}
+.ex{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px 18px;margin:12px 0}
+.ex .lb{display:block;font-size:13px;font-weight:600;color:var(--soft);margin-bottom:4px}
+.ex p{margin:0 0 4px;font-family:Lora,Georgia,serif;font-size:18px;line-height:1.5}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;max-width:1000px;margin:0 auto}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;text-decoration:none;color:inherit}
+.card h2,.card h3{font-size:22px;margin:0 0 6px;line-height:1.2}.card p{margin:0;color:var(--soft);font-size:16px}.card span.go{display:inline-block;margin-top:12px;font-weight:600;color:var(--acd)}
+.card .ic{font-size:30px;display:block;margin-bottom:6px}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.03em;padding:2px 9px;border-radius:999px;background:var(--mat);color:#f0f8ea;margin-bottom:8px}
+.tag.soon{background:var(--line);color:var(--soft)}
+footer.lfoot a{color:var(--acd)}
+ol.refs{font-size:15px}ol.refs li{margin:6px 0;overflow-wrap:anywhere}
+@media print{.hero .nav,.cta,.dfam,.lfoot{display:none!important}}
+</style>
+<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[hreflang]');if(a){try{localStorage.setItem('asenso-lang',a.getAttribute('hreflang')==='en'?'en':'tl')}catch(x){}}})</script>
+</head>
+<body>
+<!-- dunong-bar --><nav class="dbar" aria-label="Dunong"><style>.dbar{display:block;width:100%;box-sizing:border-box;background:#14386c;color:#fff;font:600 15px/1 Outfit,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:7px max(5vw,16px);position:relative;z-index:5;flex:none}.dbar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:9px;min-height:28px}.dbar a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}.dbar a:hover{text-decoration:underline;text-underline-offset:3px}.dbar a:focus-visible{outline:2px solid #40e0d0;outline-offset:3px;border-radius:4px}.dbar img{width:28px;height:28px;border-radius:7px;display:block}.dbar-sep{opacity:.5;font-weight:400}.dbar-s:before{content:'';width:10px;height:10px;border-radius:50%;background:var(--dbc);box-shadow:0 0 0 2px rgba(255,255,255,.25)}@media print{.dbar{display:none!important}}</style><div class="dbar-in"><a class="dbar-d" href="https://dunong.org/"><img src="https://dunong.org/assets/logo-96.png" alt="" width="28" height="28">Dunong</a><span class="dbar-sep" aria-hidden="true">/</span><a class="dbar-s" href="https://asenso.dunong.org/" style="--dbc:#1b6b3a">Asenso</a></div></nav><!-- /dunong-bar -->
+<header class="hero">
+ <div class="nav"><a href="/guides/">‹ Mga gabay</a><span class="lsw"><b>Tagalog</b> · <a href="/guides/en/back-up-and-move-to-a-new-phone/" hreflang="en" lang="en">English</a> · <a class="made" href="https://dunong.org" target="_blank" rel="noopener">Made by Dunong</a></span></div>
+ <small>Gabay · Records at backup</small>
+ <h1>Paano mag-backup ng Tinda at Puhunan at lumipat sa bagong phone</h1>
+ <p>Libre at walang account ang Tinda at Puhunan, kaya nasa phone mo lang ang records mo: benta, utang, paninda, recipe at presyo. Maganda ito sa privacy, pero ikaw ang may hawak ng kopya. Narito kung paano hindi mawawala ang mga ito.</p>
+</header>
+<main>
+<article class="art">
+<nav class="toc" aria-label="Laman"><b>Laman ng gabay</b><a href="#bakit">Bakit kailangan</a><a href="#laman">Laman ng backup</a><a href="#paano">Paano mag-backup</a><a href="#dalas">Gaano kadalas</a><a href="#lipat">Lipat sa bagong phone</a><a href="#browser">Iisang browser</a><a href="#nawala">Kapag walang backup</a><a href="#faq">FAQ</a><a href="#sanggunian">Sanggunian</a></nav>
+
+<h2 id="bakit">Bakit kailangan ng backup</h2>
+<p>Walang account ang libreng Tinda at Puhunan. Hindi ipinapadala sa internet o sa Dunong ang records mo. Nasa browser lang ito ng phone mo. Kaya <b>kapag nawala ito, hindi na namin ito maibabalik</b>. Mawawala ang lahat kapag:</p>
+<ul>
+<li>nawala, nanakaw o nasira ang phone;</li>
+<li>na-clear ang browser data, history o cache (sa Chrome, kasama rito ang "site data" na tinitirhan ng records);</li>
+<li>na-reset o pinalitan ang phone;</li>
+<li>kusang nagbura ang phone o browser dahil puno na ang storage;</li>
+<li>sa iPhone: puwedeng burahin ng Safari ang data ng website kapag mga 7 araw itong hindi nabuksan. Hindi ito nangyayari sa app na nasa Home Screen, kaya ilagay ang Tinda at Puhunan sa Home Screen.</li>
+</ul>
+<p>Ang backup ay isang maliit na file na kopya ng lahat ng records mo. Kapag may backup ka sa labas ng phone, maibabalik mo ang lahat sa bago o na-reset na phone.</p>
+
+<h2 id="laman">Ano ang laman ng backup</h2>
+<p>Iisang file ang backup para sa Tinda at Puhunan kung pareho mong ginagamit sa iisang browser. Ang pangalan ng file ay nagsisimula sa <b>asenso-backup</b>.</p>
+<ul>
+<li><b>Tinda:</b> paninda, stock, benta, utang at bayad, suki, gastos, supplier, cashier at iba pa.</li>
+<li><b>Puhunan:</b> sangkap at packaging, presyo at kasaysayan ng presyo, produkto at recipe, buwanang gastos.</li>
+</ul>
+<p>Dahil may pangalan ng customer at listahan ng utang ang Tinda, puwede mong <b>lagyan ng password</b> ang backup. Kapag may password, walang makakabasa ng file kung wala ito. Hinihingi ng Data Privacy Act na ingatan nang makatwiran ang personal na impormasyon ng ibang tao, at ang password ay simpleng paraan para dito. Tandaan: kapag nakalimutan ang password, hindi na mabubuksan ang backup, kahit namin.</p>
+<div class="cta"><p>Buksan ang Tinda o Puhunan at gumawa ng backup ngayon. Iisang file lang para sa dalawa.</p><a class="btn" href="/tinda/">Buksan ang Tinda ›</a><a class="btn" href="/puhunan/">Buksan ang Puhunan ›</a></div>
+<h2 id="paano">Paano mag-backup</h2>
+<ol>
+<li><b>Sa Tinda:</b> pindutin ang <b>Iba pa › I-backup ang records</b>, o ang <b>💾 Backup</b> sa itaas ng Benta. Sa Puhunan: <b>Buwanang gastos › Data › Backup</b>, o ang <b>💾 Backup</b> sa itaas ng mga tab.</li>
+<li>Kung tatanungin, maglagay ng password (optional) at i-type ulit.</li>
+<li>Sa phone, lalabas ang share: piliin ang <b>Messenger</b> (ipadala sa sarili mo o sa pinagkakatiwalaang kapamilya), <b>Google Drive</b> o <b>email</b>. Kung na-download lang, ipadala ang file mula sa Downloads.</li>
+<li>Siguraduhing nasa <b>labas ng phone</b> ang kopya. Kung nasa phone lang ang file, mawawala rin ito kapag nawala ang phone.</li>
+</ol>
+
+<h2 id="dalas">Gaano kadalas mag-backup</h2>
+<ul>
+<li><b>Kada linggo</b> kung kaunti ang nagbabago, gaya ng presyo at recipe sa Puhunan.</li>
+<li><b>Araw-araw</b>, pagsara ng tindahan, kung marami kang benta o utang sa Tinda. Ang utang ng isang araw na walang backup ay utang na baka hindi mo na masingil.</li>
+<li>Bago magpaayos, magpalit o mag-reset ng phone, at bago mag-update ng phone.</li>
+</ul>
+<p>Para hindi makalimutan, may paalala ang Tinda (kapag mga 3 araw nang walang backup at may bagong benta o utang) at ang Puhunan (kapag mga 7 araw na). Puwede mong i-tick ang "Huwag nang ipaalala" para tumigil ang pop-up, pero makikita mo pa rin ang "Huling backup" sa loob ng app: berde kung bago pa, dilaw kung luma na, at pula kung wala o matagal nang walang backup.</p>
+
+<h2 id="lipat">Paano lumipat sa bagong phone</h2>
+<ol>
+<li><b>Sa lumang phone:</b> gumawa ng bagong backup at ipadala sa sarili mo sa Messenger, Google Drive o email.</li>
+<li><b>Sa bagong phone:</b> buksan ang <b>asenso.dunong.org/tinda/</b> o <b>/puhunan/</b> sa browser na lagi mong gagamitin, gaya ng Chrome. Kung ilalagay sa Home Screen, ilagay muna at doon na buksan.</li>
+<li><b>I-download ang backup file</b> mula sa Messenger, Drive o email.</li>
+<li><b>I-restore sa Tinda:</b> sa unang screen, pindutin ang "May backup ka galing sa ibang phone? I-restore dito", o <b>Iba pa › I-restore mula sa backup</b>. Piliin ang file at ilagay ang password kung mayroon. Kung may Puhunan din sa file, itatanong kung ibabalik din ito.</li>
+<li><b>Kung Puhunan lang ang gamit mo:</b> sa Puhunan, <b>Buwanang gastos › Data › Ibalik ang backup</b>. Puhunan lang ang naibabalik doon; ang Tinda ay sa Tinda ibinabalik.</li>
+<li><b>Suriin kung kumpleto:</b> bilang ng paninda, listahan ng utang, huling benta, mga produkto. Huwag munang burahin o i-reset ang lumang phone hangga't hindi kumpleto ang bago.</li>
+</ol>
+
+<h2 id="browser">Mahalaga: iisang browser lang</h2>
+<p>Bawat browser ay may sariling records. Magkahiwalay ang Chrome, ang browser sa loob ng Facebook o Messenger, at ang app sa Home Screen ng iPhone. Kung binuksan mo ang Tinda sa link sa Facebook, baka nasa browser ng Facebook ang records mo, hindi sa Chrome. Para iwas-gulo:</p>
+<ul>
+<li>Buksan ang Tinda at Puhunan sa iisang paraan lang, halimbawa laging sa Chrome o laging mula sa Home Screen.</li>
+<li>Kapag nagbukas ka ng link mula sa Facebook o Messenger, piliin ang "Open in Chrome" o "Open in browser".</li>
+<li>Kung parang nawala ang records, subukang buksan ang app sa ibang browser na ginamit mo dati bago mag-alala.</li>
+</ul>
+
+<h2 id="nawala">Kapag nawala ang phone at walang backup</h2>
+<p>Sa totoo lang, hindi na maibabalik ang records. Walang kopya sa internet. Ang magagawa:</p>
+<ul>
+<li>Isulat agad ang naaalala mong utang ng bawat suki habang sariwa pa, at kausapin sila nang mahinahon para magkasundo sa balanse.</li>
+<li>Ilagay muli ang paninda at presyo. Mas mabilis kung may lumang resibo o listahan ng supplier.</li>
+<li>Pagkatapos maayos ulit, gumawa agad ng backup at gawin itong ugali.</li>
+</ul>
+
+<h2 id="faq">Mga madalas itanong</h2>
+<h3>Saan pinakamainam itago ang backup file?</h3><p>Sa labas ng phone at sa dalawang lugar kung kaya: halimbawa ipadala sa sarili sa Messenger at i-save din sa Google Drive o email. Huwag lang sa Downloads ng parehong phone.</p><h3>Ligtas bang ipadala ang backup sa Messenger?</h3><p>Ang file ay may listahan ng benta at utang. Kung may pangalan ng customer, lagyan ng password ang backup bago ipadala, at ipadala lang sa sarili mo o sa taong pinagkakatiwalaan mo.</p><h3>Bakit walang account o online backup ang libreng Tinda at Puhunan?</h3><p>Para libre, walang sign-up at gumagana kahit walang internet, at para hindi lumalabas ng phone mo ang records ng tindahan mo. Ang kapalit, ikaw ang gagawa ng backup.</p><h3>Nakalimutan ko ang password ng backup. Mabubuksan pa ba?</h3><p>Hindi. Walang paraan para buksan ang naka-password na backup kung wala ang password. Gumawa ng bagong backup mula sa phone na may records pa, at isulat ang bagong password sa ligtas na lugar.</p><h3>Kailangan ko bang mag-backup sa Tinda at sa Puhunan nang magkahiwalay?</h3><p>Hindi na, kung iisang browser ang gamit mo sa dalawa. Ang backup mula sa alinman ay may laman ng dalawa, at bibilangin ito ng isa pang app bilang backup din niya.</p>
+<h2 id="sanggunian">Mga sanggunian</h2>
+<ol class="refs"><li><a href="https://privacy.gov.ph/data-privacy-act/" target="_blank" rel="noopener">RA 10173, Data Privacy Act of 2012, Seksiyon 20: seguridad ng personal na impormasyon (National Privacy Commission)</a> <span class="note">· privacy.gov.ph</span></li><li><a href="https://privacy.gov.ph/wp-content/uploads/2024/12/v12-19-2024_FAQ-NPC-Circular-2023-06_NNJ_JDN.pdf" target="_blank" rel="noopener">National Privacy Commission: FAQ sa NPC Circular 2023-06 (seguridad ng personal data at business continuity)</a> <span class="note">· privacy.gov.ph</span></li></ol><h3>Iba pang sanggunian (hindi mula sa gobyerno ng Pilipinas)</h3><p class="note">Walang ahensiya ng gobyerno ng Pilipinas na naglalarawan kung paano binubura ng browser ang data ng website, kaya ginamit ang opisyal na dokumento ng Google at Apple (WebKit) para rito.</p><ol class="refs" start="3"><li><a href="https://support.google.com/chrome/answer/2392709" target="_blank" rel="noopener">Google Chrome Help: Delete browsing data in Chrome (kasama ang site data na tulad ng IndexedDB at Web Storage)</a> <span class="note">· support.google.com</span></li><li><a href="https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/" target="_blank" rel="noopener">WebKit (Apple Safari): Full Third-Party Cookie Blocking and More, ang 7-day cap sa storage ng website</a> <span class="note">· webkit.org</span></li><li><a href="https://webkit.org/blog/14403/updates-to-storage-policy/" target="_blank" rel="noopener">WebKit (Apple Safari): Updates to Storage Policy, kailan binubura ang data ng website</a> <span class="note">· webkit.org</span></li><li><a href="https://www.cyber.gov.au/sites/default/files/2023-08/Easy-Steps-Filipino.pdf" target="_blank" rel="noopener">Australian Cyber Security Centre: Madadaling hakbang para sa cyber security, sa Filipino (kasama ang pag-backup)</a> <span class="note">· cyber.gov.au</span></li></ol>
+<h2>Iba pang gabay</h2><ul><li><a href="/guides/paano-gamitin-ang-dunong-tinda/">Paano gamitin ang Tinda: libreng POS para sa tindahan</a></li><li><a href="/guides/paano-gamitin-ang-puhunan/">Paano gamitin ang Puhunan: costing app para sa food business</a></li><li><a href="/guides/paano-maglista-ng-utang/">Paano maglista ng utang sa tindahan nang hindi nalulugi</a></li></ul>
+<p class="note" style="margin-top:32px">Gabay mula sa Dunong Asenso, libreng tools para sa negosyo, ipon at pera. Updated 2026-12-16.</p>
+</article>
+</main>
+<footer class="lfoot" style="padding:22px max(4vw,16px);text-align:center;font-size:15px"><a href="/" style="font-weight:600">Dunong Asenso</a> · <a href="/guides/" style="font-weight:600">Mga gabay</a> · <a href="/privacy/" style="font-weight:600">Privacy</a></footer>
+<!-- dunong-family --><nav class="dfam" aria-label="Dunong sites"><style>.dfam{border-top:1px solid rgba(127,140,150,.28);padding:22px max(5vw,16px) 26px;font:14px/1.45 system-ui,sans-serif;color:inherit}.dfam-in{max-width:980px;margin:0 auto}.dfam-h{margin:0 0 10px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;opacity:.72}.dfam-h a{color:inherit;font-weight:700}.dfam ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.dfam li>*{display:block;height:100%;box-sizing:border-box;padding:10px 12px;border:1px solid rgba(127,140,150,.28);border-left:4px solid var(--dfc);border-radius:10px;color:inherit;text-decoration:none}.dfam a.dfam-c:hover,.dfam a.dfam-c:focus-visible{background:rgba(127,140,150,.10)}.dfam b{display:block;font-size:15px}.dfam b img{width:20px;height:20px;border-radius:5px;vertical-align:-4px;margin-right:7px}.dfam span{display:block;opacity:.75}.dfam em{font-style:normal;font-size:12px;opacity:.7}.dfam-fb{margin:12px 0 0;font-size:13.5px;opacity:.85}.dfam-fb a{color:inherit;font-weight:700}@media print{.dfam{display:none!important}}</style><div class="dfam-in"><p class="dfam-h">Bahagi ng <a href="https://dunong.org/">Dunong</a></p><ul><li style="--dfc:#ffb733"><a class="dfam-c" href="https://balita.dunong.org/"><b><img src="https://dunong.org/assets/strands/balita-128.png" alt="" width="20" height="20">Balitang Panalo</b><span>Good news para sa bawat Pilipino, araw-araw</span></a></li><li style="--dfc:#63cccb"><a class="dfam-c" href="https://basa.dunong.org/"><b><img src="https://dunong.org/assets/strands/basa-128.png" alt="" width="20" height="20">Dunong Basa</b><span>Bible-based reading practice para sa mga bata</span></a></li><li style="--dfc:#e3c786"><a class="dfam-c" href="https://agapay.dunong.org/"><b><img src="https://dunong.org/assets/strands/agapay-128.png" alt="" width="20" height="20">Dunong Agapay</b><span>Libreng tools para sa church, school at iba pang organization</span></a></li><li style="--dfc:#8fcf6a"><a class="dfam-c" href="https://laro.dunong.org/"><b><img src="https://dunong.org/assets/strands/laro-128.png" alt="" width="20" height="20">Dunong Laro</b><span>Libreng Bible games para sa mga bata at kabataan</span></a></li><li style="--dfc:#d9684f"><a class="dfam-c" href="https://bantay.dunong.org/"><b><img src="https://dunong.org/assets/strands/bantay-128.png" alt="" width="20" height="20">Dunong Bantay</b><span>Libreng gabay laban sa scam para sa bawat Pilipino</span></a></li><li style="--dfc:#1b6b3a"><a class="dfam-c" href="/" aria-current="page"><b><img src="https://asenso.dunong.org/strand-128.png" alt="" width="20" height="20">Dunong Asenso</b><span>Libreng tools para sa negosyo, ipon at pera</span><em>Nandito ka</em></a></li></ul><p class="dfam-fb">May mali o suggestion? <a href="https://dunong.org/feedback/?page=https%3A%2F%2Fasenso.dunong.org%2Fguides%2Fpaano-maglista-ng-utang%2F">Sabihin sa amin ›</a></p></div></nav><!-- /dunong-family -->
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1165dacf41e048e7ae121510588b7a25"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

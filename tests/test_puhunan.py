@@ -12,7 +12,9 @@ def check(cond, msg):
     if not cond:
         fails.append(msg); print('  FAIL', msg)
 
-async def fresh(ctx):
+async def fresh(ctx, pop=False):
+    """A new page with empty records. Unless pop is True, the backup pop-up is marked as seen and turned off,
+    so tests about other things are not interrupted by it (t_safe tests the pop-up itself)."""
     pg = await ctx.new_page()
     errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
@@ -20,6 +22,8 @@ async def fresh(ctx):
     await pg.route('**/*', lambda r: r.abort() if ('cloudflareinsights' in r.request.url or 'fonts.g' in r.request.url) else r.continue_())
     await pg.goto(BASE + '/puhunan/')
     await pg.evaluate("localStorage.clear()")
+    if not pop:
+        await pg.evaluate("""localStorage.setItem('puhunan-v1',JSON.stringify({meta:{seen:'1',nopop:'1'}}))""")
     await pg.reload()
     pg.errs = errs
     return pg
@@ -111,7 +115,7 @@ async def t_flow(ctx):
 async def t_hostile(ctx):
     pg = await fresh(ctx)
     bad = '<img src=x onerror="window.__x=1">"\'&'
-    await pg.evaluate("""b=>{localStorage.setItem('puhunan-v1',JSON.stringify({v:1,set:{},ings:[{id:'i1',name:b,qty:'1',unit:'kg',price:'10',type:'ing',note:b,hist:[{p:b,d:b}]}],oh:[{id:'o1',name:b,amt:b,per:'m'}],prods:[{id:'p1',name:b,made:'10',rej:'0',perPack:'1',note:b,items:[{iid:'i1',amt:'1',unit:'pk'}],pack:[],other:[{name:b,amt:'1'}]}]}))}""", bad)
+    await pg.evaluate("""b=>{localStorage.setItem('puhunan-v1',JSON.stringify({v:1,set:{},meta:{seen:'1',nopop:'1'},ings:[{id:'i1',name:b,qty:'1',unit:'kg',price:'10',type:'ing',note:b,hist:[{p:b,d:b}]}],oh:[{id:'o1',name:b,amt:b,per:'m'}],prods:[{id:'p1',name:b,made:'10',rej:'0',perPack:'1',note:b,items:[{iid:'i1',amt:'1',unit:'pk'}],pack:[],other:[{name:b,amt:'1'}]}]}))}""", bad)
     await pg.reload()
     await pg.click('[data-open]'); await pg.wait_for_timeout(100)
     for t in ['#tab-i', '#tab-o']:
@@ -130,6 +134,8 @@ async def t_backup(ctx):
         await pg.click('#bk')
     path = await (await d.value).path()
     data = json.load(open(path))
+    check(data.get('app') == 'dunong-asenso' and data.get('tinda') is None, 'one backup file for both apps (no Tinda here)')
+    data = data['puhunan']
     check(len(data['prods']) == 1 and len(data['ings']) == 11, 'backup has products and ingredients')
     async with pg.expect_download() as d2:
         await pg.click('#xtinda')
@@ -143,6 +149,17 @@ async def t_backup(ctx):
     tmp = tempfile.NamedTemporaryFile('w', suffix='.json', delete=False); tmp.write('{"hello":1}'); tmp.close()
     await pg.set_input_files('#rsf', tmp.name); await pg.wait_for_timeout(200)
     check(await pg.evaluate("PUHUNAN.state().prods.length") == 1, 'bad backup is refused')
+    # an older Puhunan-only backup file still restores
+    old = tempfile.NamedTemporaryFile('w', suffix='.json', delete=False); json.dump(data, old); old.close()
+    await pg.click('#wipe'); await pg.click('#cfOk')
+    await pg.set_input_files('#rsf', old.name); await pg.click('#cfOk'); await pg.wait_for_timeout(200)
+    check(await pg.evaluate("PUHUNAN.state().prods.length") == 1, 'older Puhunan backup restores')
+    # a Tinda-only backup is not taken as Puhunan's, and says where to restore it
+    tin = tempfile.NamedTemporaryFile('w', suffix='.json', delete=False); json.dump({'app': 'dunong-tinda', 'v': 3, 'at': 1, 'products': [], 'sales': []}, tin); tin.close()
+    await pg.set_input_files('#rsf', tin.name); await pg.wait_for_timeout(300)
+    check(await pg.evaluate("document.getElementById('safe').open") and 'Tinda' in await pg.inner_text('#safeBody'), 'Tinda-only backup points to Tinda')
+    await pg.click('#safeX')
+    check(await pg.evaluate("PUHUNAN.state().prods.length") == 1, 'Tinda-only backup leaves Puhunan alone')
     check(not pg.errs, 'no page errors %s' % pg.errs)
 
 async def t_layout(ctx):
@@ -305,11 +322,74 @@ async def t_backupnag(ctx):
     check('Huling backup' in await pg.inner_text('#bkinfo'), 'last backup date shown')
     check(not pg.errs, 'no page errors %s' % pg.errs)
 
+async def t_safe(ctx):
+    pg = await fresh(ctx, pop=True)
+    D = 864e5
+    await pg.wait_for_timeout(800)
+    check(not await pg.evaluate("document.getElementById('safe').open"), 'no pop-up while there are no records')
+    check(await pg.is_hidden('#bkst'), 'no status line while there are no records')
+    await pg.click('#sample'); await pg.wait_for_timeout(300)
+    await pg.click('[data-act=back]'); await pg.wait_for_timeout(500)
+    check(await pg.evaluate("document.getElementById('safe').open"), 'first notice pops up after the first product')
+    check('Mahalaga' in await pg.inner_text('#safeT') and 'nasa phone na ito lang' in await pg.inner_text('#safeBody'), 'first notice explains the risk')
+    check(await pg.evaluate("document.documentElement.scrollWidth") <= 390, 'pop-up fits the screen')
+    await pg.click('#safeBtns [data-sv="2"]'); await pg.wait_for_timeout(200)
+    m = await pg.evaluate("PUHUNAN.state().meta")
+    check(m['seen'] != '' and int(m['snz']) > 0 and m['nopop'] == '', 'later: seen and snoozed for a day %s' % m)
+    check(await pg.is_visible('#bkst') and 'Wala pang backup' in await pg.inner_text('#bkst'), 'status line says there is no backup')
+    check('bad' in await pg.get_attribute('#bkst', 'class'), 'no backup is shown in red')
+    # a week later, with changes: the reminder comes back
+    await pg.evaluate("D=>{const m=PUHUNAN.state().meta;m.seen=String(Date.now()-8*D);m.snz='0';m.changes='5';PUHUNAN.checkPop()}", D); await pg.wait_for_timeout(300)
+    check(await pg.evaluate("document.getElementById('safe').open") and 'Wala ka pang backup' in await pg.inner_text('#safeT'), 'reminder pops up again when due')
+    # snoozed: not again the same day
+    await pg.click('#safeBtns [data-sv="2"]'); await pg.wait_for_timeout(200)
+    await pg.evaluate("PUHUNAN.checkPop()"); await pg.wait_for_timeout(300)
+    check(not await pg.evaluate("document.getElementById('safe').open"), 'later: no pop-up again the same day')
+    # "do not remind me" stops the pop-up but not the status line
+    await pg.evaluate("()=>{PUHUNAN.state().meta.snz='0';PUHUNAN.checkPop()}"); await pg.wait_for_timeout(300)
+    await pg.check('#nopop'); await pg.click('#safeBtns [data-sv="2"]'); await pg.wait_for_timeout(200)
+    await pg.evaluate("()=>{PUHUNAN.state().meta.snz='0';PUHUNAN.checkPop()}"); await pg.wait_for_timeout(300)
+    check(not await pg.evaluate("document.getElementById('safe').open"), 'ticked: no more pop-ups')
+    check(await pg.evaluate("PUHUNAN.state().meta.nopop") == '1' and await pg.is_visible('#bkbar') and await pg.is_hidden('#bkst'), 'ticked: the overdue note is still shown in the page')
+    # "Why?" opens it on request, with the box still ticked
+    await pg.click('#bkbar [data-bk=why]'); await pg.wait_for_timeout(300)
+    check(await pg.evaluate("document.getElementById('safe').open") and await pg.is_checked('#nopop'), 'Why? opens the notice')
+    await pg.click('#safeBtns [data-sv="1"]'); await pg.wait_for_timeout(300)
+    check('lumipat' in (await pg.inner_text('#safeT')).lower() and await pg.get_attribute('#safeBody a', 'href') == '/guides/paano-mag-backup-at-lumipat-sa-bagong-phone/', 'move steps link to the guide')
+    async with pg.expect_download() as d:
+        await pg.click('#safeBtns [data-sv="0"]')
+    dl = await d.value
+    data = json.load(open(await dl.path()))
+    check(dl.suggested_filename.startswith('asenso-backup-') and data['from'] == 'puhunan' and len(data['puhunan']['prods']) == 1, 'backup from the move steps')
+    await pg.wait_for_timeout(200)
+    st = await pg.inner_text('#bkst')
+    check('ngayon' in st and 'ok' in await pg.get_attribute('#bkst', 'class'), 'status line after backup: %s' % st)
+    check(await pg.evaluate("JSON.parse(localStorage.getItem('asenso-bk')).parts.join()") == 'puhunan', 'backup note for the other app')
+    # a backup made in Tinda that holds Puhunan counts as Puhunan's backup
+    await pg.evaluate("D=>{const m=PUHUNAN.state().meta;m.bkAt=String(Date.now()-9*D);m.lastBk='2026-01-01';m.changes='9';localStorage.setItem('asenso-bk',JSON.stringify({t:Date.now(),parts:['tinda','puhunan']}))}", D)
+    await pg.reload(); await pg.wait_for_timeout(900)
+    m = await pg.evaluate("PUHUNAN.state().meta")
+    check(m['changes'] == '0' and abs(int(m['bkAt']) - __import__('time').time() * 1000) < 60000, 'backup from Tinda counted %s' % m)
+    # the pop-up and the move steps fit at 320px and pass WCAG A/AA
+    await pg.set_viewport_size({'width': 320, 'height': 700})
+    await pg.click('#bkst [data-bk=why]'); await pg.wait_for_timeout(300)
+    check(await pg.evaluate("document.documentElement.scrollWidth") <= 320, 'pop-up at 320px')
+    if AXE:
+        axe_src = open(AXE).read()
+        await pg.route('**/__axe.js', lambda r: r.fulfill(body=axe_src, content_type='application/javascript'))
+        await pg.add_script_tag(url=BASE + '/__axe.js')
+        for name, js in [('pop-up', ''), ('move', "document.querySelector('#safeBtns [data-sv=\"1\"]').click()")]:
+            if js:
+                await pg.evaluate(js); await pg.wait_for_timeout(300)
+            res = await pg.evaluate("axe.run(document.getElementById('safe'),{runOnly:['wcag2a','wcag2aa']}).then(r=>r.violations.map(v=>v.id+': '+v.nodes.length))")
+            check(not res, 'axe on %s: %s' % (name, res))
+    check(not pg.errs, 'no page errors %s' % pg.errs)
+
 async def main():
     async with async_playwright() as p:
         exe = '/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None
         b = await p.chromium.launch(executable_path=exe) if exe else await p.chromium.launch()
-        for name, fn in [('units', t_units), ('sample', t_sample), ('flow', t_flow), ('hostile', t_hostile), ('backup', t_backup), ('layout', t_layout), ('breakeven', t_breakeven), ('subrecipe', t_subrecipe), ('overhead', t_overhead), ('checks', t_checks), ('backupnag', t_backupnag)]:
+        for name, fn in [('units', t_units), ('sample', t_sample), ('flow', t_flow), ('hostile', t_hostile), ('backup', t_backup), ('layout', t_layout), ('breakeven', t_breakeven), ('subrecipe', t_subrecipe), ('overhead', t_overhead), ('checks', t_checks), ('backupnag', t_backupnag), ('safe', t_safe)]:
             if ONLY and ONLY not in name:
                 continue
             print('-', name)

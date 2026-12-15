@@ -3,7 +3,7 @@ name: Test Tinda
 on:
   push:
     branches: [main]
-    paths: ['tinda/**', 'sync/**', 'tests/**', '.github/workflows/test.yml']
+    paths: ['tinda/**', 'shared/**', 'puhunan/**', 'sync/**', 'tests/**', '.github/workflows/test.yml']
   pull_request:
   workflow_dispatch:
 

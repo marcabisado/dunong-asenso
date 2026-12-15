@@ -7,8 +7,8 @@ Live at **https://asenso.dunong.org** · Part of [Dunong](https://dunong.org).
 
 | Path | App | What it does |
 |---|---|---|
-| `/tinda/` | **Tinda** (Beta) | Free POS for sari-sari stores, carinderias, online sellers and other small businesses: fast selling with change, cash/GCash/Maya, customer credit (utang) with reminders, tingi and pack prices, stock and low-stock alerts, today's menu and servings for carinderias, expenses, profit report, daily cash count, receipts, CSV export, backup and restore. Cashiers with PINs and roles, shifts with blind cash counts, timecards, sales by cashier. Stock counts (full or partial), adjustments with reasons, stock history, stock value, suppliers, purchase orders, recipes with ingredient deduction, EAN-13 barcode labels. Open tickets (save, split, merge), add-ons (modifiers), split payment, refunds and returns, suki points, and import of items, stock and customers from Loyverse or CSV. Optional multi-phone sync. Tagalog and English. |
-| `/puhunan/` | **Puhunan** (Beta) | Product costing and pricing for home bakers and small food businesses: an ingredient and packaging list with pack sizes, prices and price history; recipes in grams, ml, cups, tablespoons, teaspoons, pieces or whole packs (½ can), converted with per-ingredient cup weights (King Arthur chart presets); yield and rejects, pieces per pack, packaging per piece/pack/batch, LPG or electric oven cost from minutes and loads, labor, other costs, and monthly overhead shared by batches. Shows cost per piece and pack, suggested price by markup or margin with sales deductions and rounding, reseller and delivery-app prices, monthly profit, break-even, a per-product savings guide, sub-recipes (doughs, frostings, fillings used inside other products, expanded in the shopping list, loops caught), monthly overhead shared equally per batch, by oven minutes or by labor hours, "Check this" warnings for likely typos and for unweighed cup measures (with the cost range), a backup reminder after 7 days with changes (shares the file on phones), persistent-storage request and install prompt, a Break-even tab (whole-business break-even from the planned sales mix with sales a month and a day, sales for a target profit, safety margin, plus a quick calculator with start-up capital payback), shopping list, printable DTI-style costing sheet, backup/restore, CSV and a Tinda import CSV. localStorage only. Tagalog and English. |
+| `/tinda/` | **Tinda** (Beta) | Free POS for sari-sari stores, carinderias, online sellers and other small businesses: fast selling with change, cash/GCash/Maya, customer credit (utang) with reminders, tingi and pack prices, stock and low-stock alerts, today's menu and servings for carinderias, expenses, profit report, daily cash count, receipts, CSV export, backup and restore (one file shared with Puhunan, optional password), a backup reminder pop-up, an always-on "last backup" line and move-to-a-new-phone steps. Cashiers with PINs and roles, shifts with blind cash counts, timecards, sales by cashier. Stock counts (full or partial), adjustments with reasons, stock history, stock value, suppliers, purchase orders, recipes with ingredient deduction, EAN-13 barcode labels. Open tickets (save, split, merge), add-ons (modifiers), split payment, refunds and returns, suki points, and import of items, stock and customers from Loyverse or CSV. Optional multi-phone sync. Tagalog and English. |
+| `/puhunan/` | **Puhunan** (Beta) | Product costing and pricing for home bakers and small food businesses: an ingredient and packaging list with pack sizes, prices and price history; recipes in grams, ml, cups, tablespoons, teaspoons, pieces or whole packs (½ can), converted with per-ingredient cup weights (King Arthur chart presets); yield and rejects, pieces per pack, packaging per piece/pack/batch, LPG or electric oven cost from minutes and loads, labor, other costs, and monthly overhead shared by batches. Shows cost per piece and pack, suggested price by markup or margin with sales deductions and rounding, reseller and delivery-app prices, monthly profit, break-even, a per-product savings guide, sub-recipes (doughs, frostings, fillings used inside other products, expanded in the shopping list, loops caught), monthly overhead shared equally per batch, by oven minutes or by labor hours, "Check this" warnings for likely typos and for unweighed cup measures (with the cost range), a backup reminder pop-up and an always-on "last backup" line, one backup file shared with Tinda (password optional when Tinda records are included), move-to-a-new-phone steps, persistent-storage request and install prompt, a Break-even tab (whole-business break-even from the planned sales mix with sales a month and a day, sales for a target profit, safety margin, plus a quick calculator with start-up capital payback), shopping list, printable DTI-style costing sheet, backup/restore, CSV and a Tinda import CSV. localStorage only. Tagalog and English. |
 | `/hiram/` | **Hiram** | Loan calculator: the true monthly interest with fees taken out (by payments, by stated rate and fees, or a diminishing-balance installment loan with an amortization table); SSS Salary and Calamity Loan and Pag-IBIG MPL and Calamity Loan estimators; a comparison tab that ranks the loans you qualify for (SSS, Pag-IBIG, calamity loans, or an offer from an app, coop or bank) by true monthly rate; a check against the SEC limits for loans of ₱10,000 or less up to 4 months (SEC MC 14, s. 2025, from April 1, 2026), and a payoff planner for several loans (most expensive or smallest first). Nothing is sent; the payoff list stays in localStorage. Tagalog and English. |
 | `/sahod/` | **Sahod** | Salary calculator: take-home pay after SSS (incl. MPF), PhilHealth, Pag-IBIG and BIR withholding tax (TRAIN monthly table); 13th month pay (full or prorated) with the ₱90,000 tax-free cap; 2026 contribution table with employer shares; Pag-IBIG MP2 projection (compounded or yearly payout). Rates in `sahod/rates.js`. Nothing is sent or saved. Tagalog and English. |
 
@@ -20,15 +20,39 @@ history (`invlog`) and the stock moves saved inside each sale, so phones can mer
 Content Security Policy that forbids inline scripts, so text from imports, backups or other phones
 cannot run as code even if an escaping bug slips in.
 
+### Keeping records safe (Tinda and Puhunan)
+
+Neither app has an account, so records live only in the browser. `shared/asenso-safe.js` is loaded by
+both apps and holds the text and checks that protect them:
+
+- **One backup file for both apps** (`asenso-backup-….json`, `{app:'dunong-asenso', puhunan, tinda}`).
+  Each app reads the other's records read-only (Puhunan opens Tinda's IndexedDB without a version and
+  never creates it). An optional password locks the whole file (AES-GCM, PBKDF2; same lock as Tinda's
+  older password backups). Older Tinda-only and Puhunan-only files still restore.
+- **Restoring:** Tinda restores its part through its own save path and, when asked, puts the Puhunan
+  part back in `puhunan-v1` (Puhunan checks every field on load). Puhunan restores only its own part
+  and tells the person to restore Tinda in Tinda.
+- **Reminder pop-up:** a first notice once there are records, then again when the backup is old and
+  records changed (Tinda: 3 days and 3 new sales/credits/expenses; Puhunan: 7 days and 3 changes),
+  at most once a day ("Mamaya na"). "Huwag nang ipaalala" stops only the pop-up. Never shown over a
+  panel, a dialog, the lock screen or an unfinished sale; in Tinda only to the owner or manager.
+- **Always-on notes:** a "Huling backup" status line (green, yellow, red) on Tinda's Sell and Credit
+  screens and above Puhunan's tabs, risk notes on the first screens, in Puhunan's Data box and FAQ,
+  and "Lipat sa bagong phone" steps in both apps, linked to the guide.
+- A backup made in one app that holds the other's records is noted in localStorage `asenso-bk`, so
+  the other app counts it and does not nag. Tinda keeps its pop-up choices per phone in
+  `tinda-bkpop`; Puhunan keeps them in `puhunan-v1.meta` (`bkAt`, `seen`, `snz`, `nopop`).
+
 ### Tests
 
 `tests/run.sh` starts a local copy of the site and a local sync server, then runs the browser tests
 in `tests/test_tinda.py`: selling and stock, import, tickets, refunds, staff PINs, two-phone sync
 with server-side owner checks, hostile-text probes on every screen, back-button behaviour, layout at
-320 px, WCAG A/AA checks, and speed with 1,500 items and 30,000 sales. They also run on every push
+320 px, WCAG A/AA checks, speed with 1,500 items and 30,000 sales, and the backup reminder, status line,
+move-to-a-new-phone steps and the shared Tinda + Puhunan backup file (restored on a second phone, with a password). They also run on every push
 (`.github/workflows/test.yml`). Pass a word to run matching tests only: `tests/run.sh staff`.
 
-`tests/run_puhunan.sh` runs the Puhunan tests in `tests/test_puhunan.py` against a plain local server: unit conversions (cups, spoons, pieces, whole packs), the worked cookie example to the centavo, the add-ingredient and product flow, saving across reloads, the back button, hostile-text probes, backup/restore, the Tinda CSV, layout at 320 px and WCAG A/AA checks. They run on pushes that touch Puhunan (`.github/workflows/test-puhunan.yml`).
+`tests/run_puhunan.sh` runs the Puhunan tests in `tests/test_puhunan.py` against a plain local server: unit conversions (cups, spoons, pieces, whole packs), the worked cookie example to the centavo, the add-ingredient and product flow, saving across reloads, the back button, hostile-text probes, backup/restore (combined and older files), the Tinda CSV, the backup reminder pop-up and status line, layout at 320 px and WCAG A/AA checks. They run on pushes that touch Puhunan (`.github/workflows/test-puhunan.yml`).
 
 ### Multi-phone sync (optional)
 
@@ -51,6 +75,7 @@ and `tinda/manifest.webmanifest` lets it be installed on the home screen.
 
 - **Released:** Sahod and Hiram. Dunong Asenso is linked from the dunong.org home, About, Guides and Privacy pages (repo `marcabisado/dunong-hub`).
 - **Beta:** Tinda and Puhunan. A yellow BETA badge and a short "Beta pa ito" note with a feedback link appear on the Asenso home cards, each app's welcome/hero, and Tinda's app header. Remove them when the apps leave beta.
+- **Done for beta:** backup warnings (reminder pop-up with "Huwag nang ipaalala", always-on last-backup line, risk notes, "Lipat sa bagong phone" steps and guide), see "Keeping records safe" above. Still open: a trial with real stores.
 
 ## Loan rates
 
@@ -58,7 +83,7 @@ Every rate Hiram uses lives in `hiram/rates.js`, and every payroll rate Sahod us
 
 ## Guides
 
-Topics: running a small store (Tinda), costing and pricing for food businesses (linked from Puhunan), online loans, SSS and Pag-IBIG loans, and debt (linked from Hiram); and pay, 13th month pay, contributions and MP2 (linked from Sahod). Every guide ends with a References list.
+Topics: running a small store (Tinda), backing up Tinda and Puhunan and moving to a new phone (hand-written HTML, linked from both apps), costing and pricing for food businesses (linked from Puhunan), online loans, SSS and Pag-IBIG loans, and debt (linked from Hiram); and pay, 13th month pay, contributions and MP2 (linked from Sahod). Every guide ends with a References list.
 
 Tagalog at `/guides/<slug>/`, English at `/guides/en/<slug>/`, linked with `hreflang`.
 Each page has Article, BreadcrumbList and FAQPage structured data.

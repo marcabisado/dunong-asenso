@@ -4,6 +4,8 @@
 (function(){
 const $=id=>document.getElementById(id);
 const SK='puhunan-v1',LK='asenso-lang';
+const A=window.AsensoSafe||null;// shared backup text and checks (/shared/asenso-safe.js)
+let tindaHas=false;
 let lang=document.documentElement.dataset.l==='en'?'en':'tl';
 const L=(tl,en)=>lang==='en'?en:tl;
 
@@ -75,7 +77,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const today=()=>new Date().toISOString().slice(0,10);
 
 // ================= state =================
-function blank(){return{v:1,set:{lpgPrice:'',lpgHours:'',kwh:'15.59',labor:'94.38',round:'1',fee:'0',ohMode:'batch'},meta:{lastBk:'',changes:'0',snooze:''},ings:[],oh:[],prods:[],be:{days:'26',target:'',units:{},q:{fixed:'',price:'',vc:'',fee:'',days:'26',target:'',exp:'',cap:''}}}}
+function blank(){return{v:1,set:{lpgPrice:'',lpgHours:'',kwh:'15.59',labor:'94.38',round:'1',fee:'0',ohMode:'batch'},meta:{lastBk:'',changes:'0',snooze:'',bkAt:'',seen:'',snz:'',nopop:''},ings:[],oh:[],prods:[],be:{days:'26',target:'',units:{},q:{fixed:'',price:'',vc:'',fee:'',days:'26',target:'',exp:'',cap:''}}}}
 function load(){
   try{const raw=localStorage.getItem(SK);if(raw){const d=JSON.parse(raw);return clean(d)}}catch(e){}
   return blank();
@@ -379,7 +381,7 @@ function rateHints(){const tp=num(S.set.lpgPrice),th=num(S.set.lpgHours);$('lpgH
 
 // ================= product editor =================
 function openEditor(id,push){cur=id;$('plist').hidden=true;$('pbar').hidden=true;$('ed').hidden=false;renderEditor();if(push!==false)try{history.pushState({ed:id},'')}catch(e){}window.scrollTo(0,$('ed').getBoundingClientRect().top+window.scrollY-10);const n=$('ed').querySelector('[data-f=name]');if(n&&!n.value)n.focus()}
-function closeEditor(silent){cur=null;$('ed').hidden=true;$('ed').innerHTML='';$('plist').hidden=false;$('pbar').hidden=false;$('stick').hidden=true;renderProds();if(!silent&&history.state&&history.state.ed)history.back()}
+function closeEditor(silent){cur=null;$('ed').hidden=true;$('ed').innerHTML='';$('plist').hidden=false;$('pbar').hidden=false;$('stick').hidden=true;renderProds();if(!silent&&history.state&&history.state.ed)history.back();if(!silent)setTimeout(checkPop,300)}
 window.addEventListener('popstate',()=>{if(cur){cur=null;$('ed').hidden=true;$('ed').innerHTML='';$('plist').hidden=false;$('pbar').hidden=false;$('stick').hidden=true;renderProds()}});
 
 function ingOptions(sel,type,self){
@@ -619,11 +621,15 @@ $('bk').addEventListener('click',()=>doBackup());
 $('rs').addEventListener('click',()=>$('rsf').click());
 $('rsf').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
-  if(f.size>5e6){toast(L('Masyadong malaki ang file.','The file is too large.'));return}
+  if(f.size>80e6){toast(L('Masyadong malaki ang file.','The file is too large.'));return}
   let d;try{d=JSON.parse(await f.text())}catch(x){toast(L('Hindi mabasa ang file. Backup ba ito ng Puhunan?','Cannot read the file. Is it a Puhunan backup?'));return}
-  if(!d||!Array.isArray(d.prods)||!Array.isArray(d.ings)){toast(L('Hindi ito backup ng Puhunan.','This is not a Puhunan backup.'));return}
+  if(A&&A.isLocked(d)){const pw=await pwOpen();if(pw===null)return;try{d=await A.unlock(d,pw)}catch(x){toast(L('Mali ang password, o sira ang file.','Wrong password, or the file is damaged.'));return}}
+  const u=A?A.unpack(d):(d&&Array.isArray(d.prods)&&Array.isArray(d.ings)?{puhunan:d,tinda:null}:null);
+  if(!u||(!u.puhunan&&!u.tinda)){toast(L('Hindi ito backup ng Puhunan.','This is not a Puhunan backup.'));return}
+  if(!u.puhunan){await info(L('Tinda lang ang laman ng backup na ito','This backup holds Tinda only'),L('Walang Puhunan records sa file na ito. Para maibalik ang Tinda, buksan ang Tinda › Iba pa › I-restore mula sa backup at piliin ang parehong file.','There are no Puhunan records in this file. To restore Tinda, open Tinda › More › Restore from backup and choose the same file.'),true);return}
   if(!await ask(L('Papalitan nito ang lahat ng nasa Puhunan ngayon. Ituloy?','This replaces everything in Puhunan now. Continue?'),L('Palitan','Replace')))return;
-  S=clean(d);saveNow();if(cur)closeEditor(true);renderAll();toast(L('Naibalik ang backup.','Backup restored.'));
+  S=clean(u.puhunan);saveNow();if(cur)closeEditor(true);renderAll();toast(L('Naibalik ang backup.','Backup restored.'));
+  if(u.tinda)await info(L('May Tinda records din ang file','The file also has Tinda records'),L('Naibalik ang Puhunan. Para maibalik din ang Tinda, buksan ang Tinda › Iba pa › I-restore mula sa backup at piliin ang parehong file.','Puhunan is restored. To restore Tinda too, open Tinda › More › Restore from backup and choose the same file.'),true);
 });
 const csvq=v=>{let s=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
 const csv=rows=>'﻿'+rows.map(r=>r.map(csvq).join(',')).join('\r\n');
@@ -747,6 +753,7 @@ window.addEventListener('appinstalled',()=>{installEvt=null;bkInfo()});
 function bkInfo(){
   const box=$('bkinfo');if(!box)return;const d=S.meta.lastBk,n=daysSince(d);
   let h='<p>'+(d?L('Huling backup: ','Last backup: ')+esc(d)+' ('+(n===0?L('ngayon','today'):n+L(' araw na',' days ago'))+')':'⚠ '+L('Wala pang backup.','No backup yet.'))+'</p>';
+  if(tindaHas)h+='<p>✓ '+L('Kasama sa backup ang Tinda records sa browser na ito.','Backups include the Tinda records in this browser.')+'</p>';
   if(persisted===true)h+='<p>✓ '+L('Pinayagan ng browser na huwag burahin ang records kapag kulang ang storage.','The browser agreed not to clear the records when storage runs low.')+'</p>';
   if(standalone())h+='<p>✓ '+L('Naka-install sa home screen.','Installed on the home screen.')+'</p>';
   else if(installEvt)h+='<p><button type="button" class="ghost" id="inst">📲 '+L('I-install sa home screen','Install on the home screen')+'</button></p>';
@@ -756,21 +763,65 @@ function bkInfo(){
 function bkBar(){
   const b=$('bkbar');if(!b)return;
   const show=hasData()&&(+S.meta.changes||0)>=3&&daysSince(S.meta.lastBk)>=7&&S.meta.snooze!==today();
-  b.hidden=!show;if(!show){b.innerHTML='';return}
+  b.hidden=!show;const st=$('bkst');
+  if(st){const on=hasData()&&!show&&!!A;st.hidden=!on;if(on){const last=lastMs();st.className='bkst '+A.level(last,7);st.innerHTML='<span>'+esc(A.statusText(last,7))+'</span><button type="button" class="ghost" data-bk="now">💾 Backup</button><button type="button" class="lnk" data-bk="why">'+esc(A.L.why())+'</button>'}else st.innerHTML=''}
+  if(!show){b.innerHTML='';return}
   const d=S.meta.lastBk;
-  b.innerHTML='<p><b>'+(d?daysSince(d)+L(' araw na mula sa huling backup.',' days since your last backup.'):L('Wala pang backup ang records mo.','Your records have no backup yet.'))+'</b> '+L('Nasa phone mo lang ang mga ito. Kapag nabura ang browser data o nawala ang phone, mawawala rin ang lahat.','They are only on your phone. If browser data is cleared or the phone is lost, everything is gone.')+(isIOS&&!standalone()?' '+L('Sa iPhone, puwede ring burahin ng Safari kung mga 7 araw na hindi nabubuksan, maliban kung naka-add sa Home Screen.','On iPhone, Safari may also clear it after about 7 days without opening, unless it is added to the Home Screen.'):'')+'</p><div class="btns"><button type="button" class="pri" data-bk="now">⬇️ '+L('I-backup ngayon','Back up now')+'</button><button type="button" class="ghost" data-bk="later">'+L('Mamaya','Later')+'</button></div>';
+  b.innerHTML='<p><b>'+(d?daysSince(d)+L(' araw na mula sa huling backup.',' days since your last backup.'):L('Wala pang backup ang records mo.','Your records have no backup yet.'))+'</b> '+L('Nasa phone mo lang ang mga ito. Kapag nabura ang browser data o nawala ang phone, mawawala rin ang lahat.','They are only on your phone. If browser data is cleared or the phone is lost, everything is gone.')+(isIOS&&!standalone()?' '+L('Sa iPhone, puwede ring burahin ng Safari kung mga 7 araw na hindi nabubuksan, maliban kung naka-add sa Home Screen.','On iPhone, Safari may also clear it after about 7 days without opening, unless it is added to the Home Screen.'):'')+'</p><div class="btns"><button type="button" class="pri" data-bk="now">⬇️ '+L('I-backup ngayon','Back up now')+'</button><button type="button" class="ghost" data-bk="later">'+L('Mamaya','Later')+'</button><button type="button" class="lnk" data-bk="why">'+L('Bakit?','Why?')+'</button></div>';
 }
 async function doBackup(){
-  saveNow(true);const name='puhunan-backup-'+stamp()+'.json',text=JSON.stringify(S,null,1);let shared=false;
-  try{if(typeof File==='function'&&navigator.canShare&&window.matchMedia&&matchMedia('(pointer:coarse)').matches){const f=new File([text],name,{type:'application/json'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Puhunan backup'});shared=true}}}
+  saveNow(true);if(safeOpen())$('safe').close();
+  const tin=A?await A.readTinda():null;tindaHas=!!tin;let pw='';
+  if(tin){pw=await pwMake();if(pw===null)return}
+  const at=Date.now();let text=A?JSON.stringify(A.pack('puhunan',S,tin)):JSON.stringify(S);
+  if(pw){try{text=await A.lock(text,pw,at)}catch(x){toast(L('Hindi kayang lagyan ng password ng browser na ito ang backup. Subukan nang walang password.','This browser cannot lock the backup with a password. Try again without one.'));return}}
+  const name=A?A.fileName('',stamp()):'puhunan-backup-'+stamp()+'.json';let shared=false;
+  try{if(typeof File==='function'&&navigator.canShare&&window.matchMedia&&matchMedia('(pointer:coarse)').matches){const f=new File([text],name,{type:'application/json'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Asenso backup'});shared=true}}}
   catch(e){if(e&&e.name==='AbortError')return}
   if(!shared)dl(name,text,'application/json');
-  S.meta.lastBk=today();S.meta.changes='0';S.meta.snooze='';saveNow(true);bkBar();bkInfo();
-  toast(shared?L('Naipadala ang backup. Itago ito sa Google Drive o Messenger.','Backup shared. Keep it in Google Drive or Messenger.'):L('Na-download ang backup. Itago ito sa Google Drive o Messenger.','Backup downloaded. Keep it in Google Drive or Messenger.'));
+  S.meta.lastBk=today();S.meta.bkAt=String(at);S.meta.changes='0';S.meta.snooze='';S.meta.snz='';if(!S.meta.seen)S.meta.seen=String(at);saveNow(true);
+  if(A)A.noteBackup(tin?['puhunan','tinda']:['puhunan']);bkBar();bkInfo();
+  toast((tin?L('Kasama ang Tinda. ','Tinda included. '):'')+(shared?L('Naipadala ang backup. Itago ito sa Google Drive o Messenger, hindi lang sa phone.','Backup shared. Keep it in Google Drive or Messenger, not only on the phone.'):L('Na-download ang backup. Ipadala ito sa sarili sa Messenger, Google Drive o email.','Backup downloaded. Send it to yourself on Messenger, Google Drive or email.')));
 }
+// ---------- reminder pop-up, move-to-a-new-phone steps, small dialogs (text from /shared/asenso-safe.js) ----------
+const safeOpen=()=>$('safe').open;
+// The other app may have made a backup that holds Puhunan too: count it as Puhunan's backup.
+function takeShared(){if(!A)return;const sh=A.lastShared('puhunan');if(sh&&sh>(+S.meta.bkAt||0)){S.meta.bkAt=String(sh);S.meta.lastBk=new Date(sh).toISOString().slice(0,10);S.meta.changes='0';saveNow(true)}}
+function lastMs(){const own=+S.meta.bkAt||(S.meta.lastBk?Date.parse(S.meta.lastBk+'T00:00:00'):0)||0;return Math.max(own,A?A.lastShared('puhunan'):0)}
+// opens the shared dialog; buttons: [[label, value, primary]]; resolves with the value (null when closed)
+function safeDlg(title,body,buttons,onOpen){return new Promise(res=>{const d=$('safe');if(d.open)d.close();
+  $('safeT').textContent=title;$('safeBody').innerHTML=body;
+  $('safeBtns').innerHTML=buttons.map((b,i)=>'<button type="button" class="'+(b[2]?'pri':'ghost')+'" data-sv="'+i+'">'+esc(b[0])+'</button>').join('');
+  let val=null;const fin=()=>{d.onclose=null;$('safeBtns').onclick=null;$('safeX').onclick=null;res(val)};
+  $('safeBtns').onclick=e=>{const b=e.target.closest('[data-sv]');if(!b)return;const bt=buttons[+b.dataset.sv];if(bt[3]&&bt[3]()===false)return;val=bt[1];d.close()};
+  $('safeX').onclick=()=>d.close();d.onclose=fin;d.showModal();const pb=$('safeBtns').querySelector('.pri');if(pb)pb.focus();if(onOpen)onOpen(d)})}
+function info(title,text,toTinda){return safeDlg(title,'<p class="as-lead">'+esc(text)+'</p>',(toTinda?[[L('Buksan ang Tinda','Open Tinda'),'t',true]]:[]).concat([[L('Sige','OK'),'ok',!toTinda]])).then(v=>{if(v==='t')location.href='/tinda/'})}
+// asks for an optional password when the backup holds Tinda's customers and credit; '' = no password, null = cancelled
+function pwMake(){let pw='';return safeDlg(L('🔒 Password ng backup (optional)','🔒 Backup password (optional)'),
+  '<p class="as-lead">'+L('Kasama sa backup ang Tinda records mo: benta, utang at pangalan ng customer. Kapag may password, walang makakabasa ng file kung wala ito. Iwanang blangko kung ayaw ng password. <b>Kapag nakalimutan ang password, hindi na mabubuksan ang backup.</b>','The backup includes your Tinda records: sales, credit and customer names. With a password, nobody can read the file without it. Leave it blank for no password. <b>If you forget the password, the backup cannot be opened.</b>')+'</p>'
+  +'<label class="f"><span>'+L('Password','Password')+'</span><input type="password" id="pw1" maxlength="60" autocomplete="new-password"></label><label class="f"><span>'+L('I-type ulit','Type it again')+'</span><input type="password" id="pw2" maxlength="60" autocomplete="new-password"></label><p class="hint" id="pwE" role="alert"></p>',
+  [[L('Gumawa ng backup','Make backup'),'ok',true,()=>{const a=$('pw1').value,b=$('pw2').value;if(a!==b){$('pwE').textContent=L('Hindi magkapareho ang password.','The passwords do not match.');return false}pw=a}],[L('Huwag muna','Cancel'),null]],()=>$('pw1').focus()).then(v=>v===null?null:pw)}
+function pwOpen(){let pw='';return safeDlg(L('🔒 May password ang backup','🔒 This backup has a password'),'<label class="f"><span>'+L('Password ng backup','Backup password')+'</span><input type="password" id="pw1" maxlength="60" autocomplete="current-password"></label>',
+  [[L('Buksan','Open'),'ok',true,()=>{pw=$('pw1').value}],[L('Huwag','Cancel'),null]],()=>$('pw1').focus()).then(v=>v===null?null:pw)}
+async function showMove(){if(!A)return;const v=await safeDlg(A.L.moveTitle(),A.moveHTML('puhunan'),[[A.L.backupNow(),'bk',true],[L('Isara','Close'),null]]);if(v==='bk')doBackup()}
+// kind: 'first' (first notice), 'due' (backup is old) or 'info' (opened by the person)
+async function showPop(kind){if(!A)return;const m=S.meta,now=Date.now();
+  if(!m.seen){m.seen=String(now);saveNow(true)}
+  const tin=await A.readTinda();tindaHas=!!tin;const o={app:'puhunan',kind,last:lastMs(),other:tindaHas};
+  const body=A.popupHTML(o)+'<label class="as-stop"><input type="checkbox" id="nopop"'+(m.nopop==='1'?' checked':'')+'> <span>'+A.L.stop()+'</span></label>';
+  const v=await safeDlg(A.popupTitle(o),body,[[A.L.backupNow(),'bk',true,()=>{m.nopop=$('nopop').checked?'1':''}],[A.L.move(),'mv',false,()=>{m.nopop=$('nopop').checked?'1':''}],[A.L.later(),'later',false,()=>{m.nopop=$('nopop').checked?'1':''}]],d=>{const c=d.querySelector('#nopop');c.onchange=()=>{m.nopop=c.checked?'1':'';saveNow(true)}});
+  if(v!=='bk')m.snz=String(now+864e5);saveNow(true);bkBar();
+  if(v==='bk')doBackup();else if(v==='mv')showMove();
+}
+// shown at start, when coming back to the page, and after closing a product; never over another dialog
+function checkPop(){if(!A||!hasData()||safeOpen()||$('dlg').open||$('cf').open)return;takeShared();const m=S.meta;
+  const k=A.due({has:true,last:lastMs(),changes:+m.changes||0,days:7,min:3,snooze:+m.snz||0,stop:m.nopop==='1',seen:+m.seen||0});
+  if(k)showPop(k)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(checkPop,400)});
+window.addEventListener('storage',e=>{if(e.key==='asenso-bk'){takeShared();bkBar();bkInfo()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bk],#inst');if(!b)return;
   if(b.id==='inst'){if(installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;bkInfo()})}return}
-  if(b.dataset.bk==='now')doBackup();else{S.meta.snooze=today();saveNow(true);bkBar()}});
+  const k=b.dataset.bk;if(k==='now')doBackup();else if(k==='why')showPop('info');else if(k==='move')showMove();else{S.meta.snooze=today();saveNow(true);bkBar()}});
 
 // ================= costing sheet (print) =================
 function printSheet(p){
@@ -810,8 +861,9 @@ function loadSample(){
 }
 
 // test hook: pure costing functions, read-only
-window.PUHUNAN={amt,convert,lineCost,roundUp,compute:p=>compute(p),state:()=>S,bizBE:()=>bizBE(),quick:q=>quick(q)};
+window.PUHUNAN={amt,convert,lineCost,roundUp,compute:p=>compute(p),state:()=>S,bizBE:()=>bizBE(),quick:q=>quick(q),checkPop:()=>checkPop()};
 
-applyLang();
+takeShared();applyLang();if(hasData())setTimeout(checkPop,600);// only for records that were there when the page opened, never over a product just started
+if(A)A.readTinda().then(t=>{tindaHas=!!t;bkInfo()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();

@@ -145,8 +145,31 @@ function renderAll(){
 function renderCartBar(){const show=tab==='sell'&&cart.length>0;$('#cartbar').hidden=!show;if(show){const n=sum(cart,c=>c.qty);$('#cartBtn').innerHTML='<span>🧺 '+fq(n)+' '+tt(n===1?'item':'items','item')+'</span><span>'+peso(cartTotal())+' · '+tt('Pay','Bayaran')+' ›</span>'}}
 
 /* ========== SELL ========== */
-function backupBanner(){const last=st.settings.lastBackup||0;const n=st.sales.length;if(n<5)return'';if(Date.now()-last<7*864e5)return'';
- return'<div class="banner">💾 <span>'+tt('Back up your records so you won\'t lose them if your phone breaks.','I-backup ang records para hindi mawala kung masira ang phone.')+'</span><button class="btn sm" data-act="backup">'+tt('Back up','Backup')+'</button></div>'}
+/* ---------- keeping records safe: status line, reminder pop-up, moving to a new phone (text in /shared/asenso-safe.js) ---------- */
+const AS=window.AsensoSafe||null;
+/* A backup made in Puhunan holds Tinda's records too; it counts as Tinda's backup. */
+const bkLast=()=>Math.max(st.settings.lastBackup||0,AS?AS.lastShared('tinda'):0);
+const bkHas=()=>st.products.some(p=>!p.hide)||st.sales.length>0||st.customers.length>0;
+function bkChanges(){const l=bkLast();let n=0;['sales','credit','expenses','refunds'].forEach(k=>{const a=st[k];for(let i=a.length-1;i>=0&&a[i].t>l;i--)n++});return n}
+/* pop-up choices are kept per phone, outside the synced records */
+function bkPrefs(){try{const o=JSON.parse(localStorage.getItem('tinda-bkpop')||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}}
+function bkSetPrefs(o){try{localStorage.setItem('tinda-bkpop',JSON.stringify(Object.assign(bkPrefs(),o)))}catch(e){}}
+function backupBanner(utang){if(!AS||!can('staff')||!bkHas())return'';const l=bkLast();
+ return'<div class="bkst '+AS.level(l,3)+'"><span>'+esc(AS.statusText(l,3))+(utang?' '+esc(tt('Your credit list is only on this phone too.','Nasa phone na ito lang din ang listahan ng utang.')):'')+'</span><button class="btn sm" data-act="backup">💾 Backup</button><button class="lnk" data-act="bkWhy">'+esc(AS.L.why())+'</button></div>'}
+/* kind: 'first' (first notice), 'due' (backup is old) or 'info' (opened by the person) */
+function bkPopSheet(kind){if(!AS)return;const now=Date.now(),pr=bkPrefs();bkSetPrefs({seen:pr.seen||now,snz:now+864e5});
+ const o={app:'tinda',kind:kind||'info',last:bkLast(),utang:st.credit.length>0,other:!!AS.readPuhunan()};
+ openSheet('<div class="sh-h"><h2>'+esc(AS.popupTitle(o))+'</h2><button class="x" data-act="close">✕</button></div>'+AS.popupHTML(o)
+  +'<label class="as-stop"><input type="checkbox" id="bpStop"'+(pr.stop?' checked':'')+'> <span>'+esc(AS.L.stop())+'</span></label>'
+  +'<button class="btn full" id="bpB">'+esc(AS.L.backupNow())+'</button><button class="btn sec full" id="bpM" style="margin-top:8px">'+esc(AS.L.move())+'</button><button class="btn sec full" id="bpL" style="margin-top:8px">'+esc(AS.L.later())+'</button>',
+  el=>{el.querySelector('#bpStop').onchange=e=>bkSetPrefs({stop:e.target.checked});el.querySelector('#bpB').onclick=()=>{closeSheet();doBackup()};el.querySelector('#bpM').onclick=()=>moveSheet();el.querySelector('#bpL').onclick=()=>closeSheet();setTimeout(()=>{try{el.querySelector('#bpB').focus({preventScroll:true})}catch(e){}},30)})}
+function moveSheet(){if(!AS)return;openSheet('<div class="sh-h"><h2>'+esc(AS.L.moveTitle())+'</h2><button class="x" data-act="close">✕</button></div>'+AS.moveHTML('tinda')
+  +(can('staff')?'<button class="btn full" data-act="backup">'+esc(AS.L.backupNow())+'</button><button class="btn sec full" data-act="restore" style="margin-top:8px">📂 '+tt('Restore from backup','I-restore mula sa backup')+'</button>':''))}
+/* shown at start and when coming back to the app; never over a panel, a dialog, the lock screen or an unfinished sale */
+function bkCheck(){if(!AS||!st.settings.setup||!can('staff')||$('#app').hidden||!$('#lock').hidden||!$('#sheet').hidden||!$('#dlg').hidden||cart.length)return;
+ const pr=bkPrefs();const k=AS.due({has:bkHas(),last:bkLast(),changes:bkChanges(),days:3,min:3,snooze:+pr.snz||0,stop:!!pr.stop,seen:+pr.seen||0});if(k)bkPopSheet(k)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(bkCheck,500)});
+window.addEventListener('storage',e=>{if(e.key==='asenso-bk'&&st.settings.setup&&!$('#app').hidden&&(tab==='sell'||tab==='credit'||tab==='more'))renderAll()});
 function renderSell(){
  const v=$('#view');const prods=st.products.filter(p=>!p.hide&&!p.ing);
  if(!prods.length){v.innerHTML=iosBanner()+backupBanner()+'<div class="empty"><div class="em">'+(TYPES[st.settings.type]||TYPES.sari).em+'</div><h2>'+tt('Add your first items','Ilagay ang unang paninda')+'</h2><p>'+(isCar()?tt('Add your ulam, rice and drinks with their prices. Then tap them here to sell.','Ilagay ang mga ulam, kanin at inumin kasama ang presyo. Pindutin dito para magbenta.'):tt('Add what you sell with its price. Then tap items here to sell fast.','Ilagay ang paninda at presyo nito. Pindutin dito para mabilis magbenta.'))+'</p>'+(can('items')?'<button class="btn" data-act="newItem">+ '+tt('Add item','Magdagdag ng item')+'</button>':'<p>'+tt('Ask the owner or manager to add items.','Pakiusap sa may-ari o manager na maglagay ng paninda.')+'</p>')+'<p style="margin-top:14px"><button class="btn sec" data-act="custom">➕ '+tt('Sell a custom amount','Magbenta ng kahit anong halaga')+'</button></p></div>';return}
@@ -268,7 +291,7 @@ async function shareText(txt){try{if(navigator.share){await navigator.share({tex
 function renderCredit(){const v=$('#view');const q=creditQ.toLowerCase();
  const list=st.customers.map(c=>({c,b:balance(c.id),last:Math.max(0,...st.credit.filter(e=>e.cid===c.id).map(e=>e.t))})).filter(x=>!q||x.c.name.toLowerCase().includes(q)).sort((a,b)=>b.b-a.b||a.c.name.localeCompare(b.c.name));
  const owing=list.filter(x=>x.b>0).length;
- v.innerHTML='<h2>📒 '+tt('Credit list','Listahan ng utang')+'</h2><div class="stats"><div class="stat hl"><small>'+tt('Total owed to you','Kabuuang utang sa iyo')+'</small><b class="red">'+peso(totalCredit())+'</b></div><div class="stat"><small>'+tt('Customers with balance','Suki na may balanse')+'</small><b>'+owing+'</b></div></div>'
+ v.innerHTML='<h2>📒 '+tt('Credit list','Listahan ng utang')+'</h2>'+backupBanner(true)+'<div class="stats"><div class="stat hl"><small>'+tt('Total owed to you','Kabuuang utang sa iyo')+'</small><b class="red">'+peso(totalCredit())+'</b></div><div class="stat"><small>'+tt('Customers with balance','Suki na may balanse')+'</small><b>'+owing+'</b></div></div>'
  +'<div class="row" style="margin-bottom:10px"><input type="search" id="crQ" class="grow" placeholder="'+tt('Search name','Hanapin ang pangalan')+'" value="'+esc(creditQ)+'"><button class="btn" data-act="newCust">+ '+tt('Customer','Suki')+'</button></div>'
  +(list.length?'<div class="list">'+list.map(x=>'<button class="li" data-cust="'+x.c.id+'"><span class="em">👤</span><span class="mid"><b>'+esc(x.c.name)+'</b><small>'+(x.last?tt('Last: ','Huling galaw: ')+fdate(x.last):tt('No records yet','Wala pang record'))+(x.c.limit?' · limit '+peso(x.c.limit):'')+'</small></span><span class="amt '+(x.b>0?'red':'green')+'">'+(x.b>0?peso(x.b):tt('Paid','Bayad na'))+(x.c.limit&&x.b>x.c.limit?'<small>⚠ '+tt('over limit','lampas sa limit')+'</small>':'')+'</span></button>').join('')+'</div>'
   :'<div class="empty"><div class="em">📒</div><p>'+tt('No customers yet. Add a regular customer (suki) to start a credit list, or choose "Credit (utang)" when you checkout.','Wala pang suki. Magdagdag ng suki para magsimula ng listahan, o piliin ang "Utang" sa pagbayad.')+'</p></div>')
@@ -966,7 +989,8 @@ function renderMore(){const v=$('#view');const S=st.settings;const t0=startOfDay
  +grp(tt('Team and phones','Mga tao at phone'),[li('staff','👥',tt('Cashiers and PINs','Cashier at PIN'),staffOn()?st.staff.filter(s=>s.active!==false).length+' '+tt('people','tao'):tt('Off · give each person their own PIN','Naka-off · bigyan ng sariling PIN ang bawat isa'),can('staff')),
   li('timecards','⏱',tt('Work hours','Oras ng trabaho'),tt('Time in and time out records','Record ng time in at time out'),staffOn()&&can('report')&&!can('staff')),
   li('sync','🔄',tt('Use on many phones','Gamitin sa maraming phone'),sy&&sy.code?tt('Store ID: ','Store ID: ')+esc(sy.code)+(Sync.last?' · '+tt('synced ','na-sync ')+new Date(Sync.last).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'}):''):tt('Store name and PIN, shared by all your phones','Pangalan ng tindahan at PIN, para sa lahat ng phone mo'),can('staff'))])
- +grp(tt('Your records','Mga record mo'),[li('backup','💾',tt('Back up records','I-backup ang records'),S.lastBackup?tt('Last backup: ','Huling backup: ')+fdate(S.lastBackup):tt('Never backed up','Hindi pa nakaka-backup'),can('staff')),
+ +grp(tt('Your records','Mga record mo'),[li('backup','💾',tt('Back up records','I-backup ang records'),(bkLast()?tt('Last backup: ','Huling backup: ')+fdate(bkLast()):tt('Never backed up','Hindi pa nakaka-backup'))+(AS&&AS.readPuhunan()?' · '+tt('Puhunan included','kasama ang Puhunan'):''),can('staff')),
+  li('move','📱',tt('Move to a new phone','Lipat sa bagong phone'),tt('Steps to bring your records along','Paano dalhin ang records mo'),can('staff')),
   li('import','📥',tt('Import from Loyverse or CSV','Mag-import mula sa Loyverse o CSV'),tt('Bring in items, stock and customers','Ilipat ang paninda, stock at suki'),can('staff')),
   li('restore','📂',tt('Restore from backup','I-restore mula sa backup'),tt('Move records to a new phone','Ilipat sa bagong phone'),can('staff')),
   li('csv','⬇',tt('Download sales as CSV','I-download ang benta (CSV)'),tt('Open in Excel or Google Sheets','Buksan sa Excel o Google Sheets'),can('report'))])
@@ -1006,19 +1030,27 @@ function settingsSheet(){const S=st.settings;
 async function doBackup(){const pw=await askText(tt('Password for this backup (optional)','Password ng backup (optional)'),{msg:tt('The backup file holds all your records. With a password, nobody can read it without that password. Leave it blank for no password. If you forget the password, the backup cannot be opened.','Nasa backup file ang lahat ng records mo. Kapag may password, walang makakabasa nito kung wala ang password. Iwanang blangko kung ayaw ng password. Kapag nakalimutan ang password, hindi na mabubuksan ang backup.'),input:{type:'password',max:60},yes:tt('Make backup','Gumawa ng backup')});if(pw===null)return;
  if(pw&&await askText(tt('Type the password again','I-type ulit ang password'),{input:{type:'password',max:60}})!==pw){tell(tt('The passwords do not match.','Hindi magkapareho ang password.'));return}
  const data={app:'dunong-tinda',v:3,at:Date.now(),settings:Object.assign({},st.settings,{sync:undefined})};LISTS.concat(RECS).forEach(k=>data[k]=st[k]);
- const name='tinda-backup-'+(st.settings.name||'store').replace(/[^\w]+/g,'-').slice(0,30)+'-'+dayKey(Date.now())+'.json';let json=JSON.stringify(data);
- if(pw){try{json=await encryptBackup(json,pw,data.at)}catch(e){tell(tt('This browser cannot lock the backup with a password. Try again without one.','Hindi kayang lagyan ng password ng browser na ito ang backup. Subukan nang walang password.'));return}}
- st.settings.lastBackup=Date.now();await saveKV('settings',true);
+ /* one file for both apps: Puhunan's records on this phone go in too */
+ const puh=AS?AS.readPuhunan():null;
+ const name=AS?AS.fileName(st.settings.name||'store',dayKey(Date.now())):'tinda-backup-'+(st.settings.name||'store').replace(/[^\w]+/g,'-').slice(0,30)+'-'+dayKey(Date.now())+'.json';let json=JSON.stringify(AS?AS.pack('tinda',puh,data):data);
+ if(pw){try{json=AS?await AS.lock(json,pw,data.at):await encryptBackup(json,pw,data.at)}catch(e){tell(tt('This browser cannot lock the backup with a password. Try again without one.','Hindi kayang lagyan ng password ng browser na ito ang backup. Subukan nang walang password.'));return}}
+ st.settings.lastBackup=Date.now();await saveKV('settings',true);if(AS)AS.noteBackup(puh?['tinda','puhunan']:['tinda']);bkSetPrefs({snz:0});
  try{const f=new File([json],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})&&await ask(tt('Share the backup file (for example to Google Drive, Messenger or email)?','I-share ang backup file (halimbawa sa Google Drive, Messenger o email)?'),{yes:tt('Share','I-share'),no:tt('Just download','I-download lang')})){await navigator.share({files:[f],title:name});toast('✓ Backup');renderAll();return}}catch(e){if(e&&e.name==='AbortError'){renderAll();return}}
- dl(name,json,'application/json');toast(tt('Backup downloaded. Keep it somewhere safe, like Google Drive.','Na-download ang backup. Itago sa ligtas na lugar, gaya ng Google Drive.'));renderAll()}
+ dl(name,json,'application/json');toast((puh?tt('Puhunan included. ','Kasama ang Puhunan. '):'')+tt('Backup downloaded. Send it to yourself on Messenger, Google Drive or email.','Na-download ang backup. Ipadala ito sa sarili sa Messenger, Google Drive o email.'));renderAll()}
 function doRestore(){const f=$('#fileIn');f.value='';f.onchange=async()=>{const file=f.files[0];if(!file)return;let d;
-  try{d=JSON.parse(await file.text());if(!d||d.app!=='dunong-tinda')throw 0}catch(e){tell(tt('This file is not a Tinda backup.','Hindi ito backup ng Tinda.'));return}
+  try{d=JSON.parse(await file.text());if(!d||!(d.app==='dunong-tinda'||d.app==='dunong-asenso'||(AS&&AS.unpack(d))))throw 0}catch(e){tell(tt('This file is not a Tinda backup.','Hindi ito backup ng Tinda.'));return}
   if(d.enc){const pw=await askText(tt('Password of this backup','Password ng backup na ito'),{input:{type:'password',max:60}});if(pw==null)return;try{d=await decryptBackup(d,pw)}catch(e){tell(tt('Wrong password, or the file is damaged.','Mali ang password, o sira ang file.'));return}}
-  if(!Array.isArray(d.sales)||!Array.isArray(d.products)){tell(tt('This file is not a Tinda backup.','Hindi ito backup ng Tinda.'));return}
+  const u=AS?AS.unpack(d):(d&&d.app==='dunong-tinda'?{tinda:d,puhunan:null}:null);
+  if(u&&!u.tinda&&u.puhunan){if(await ask(tt('This backup holds Puhunan only. Restore it to Puhunan on this phone?','Puhunan lang ang laman ng backup na ito. Ibalik ito sa Puhunan sa phone na ito?')+(AS.readPuhunan()?' '+tt('This replaces what is in Puhunan now.','Papalitan nito ang nasa Puhunan ngayon.'):''),{danger:true}))restorePuhunan(u.puhunan);return}
+  d=u&&u.tinda;
+  if(!d||!Array.isArray(d.sales)||!Array.isArray(d.products)){tell(tt('This file is not a Tinda backup.','Hindi ito backup ng Tinda.'));return}
   if(!await ask(tt('Replace everything on this phone with this backup from ','Palitan ang lahat ng nasa phone ng backup na ito mula ')+fdate(d.at,true)+'?',{danger:true}))return;
   const keepSync=st.settings.sync;for(const x of STORES)await DB.clear(x);for(const k of ['settings'].concat(LISTS)){st[k]=d[k]&&typeof d[k]==='object'?d[k]:(k==='settings'?{}:[]);if(k!=='settings'&&!Array.isArray(st[k]))st[k]=[];await saveKV(k)}
   for(const x of RECS){st[x]=Array.isArray(d[x])?d[x].filter(r=>r&&typeof r==='object'&&typeof r.id==='string'):[];for(const r of st[x])await DB.put(x,r)}
-  if(keepSync)st.settings.sync=keepSync;else delete st.settings.sync;st.settings.setup=true;await saveKV('settings');await loadAll();setMe('');closeSheet();toast('✓ '+tt('Restored','Na-restore'));start()};f.click()}
+  if(keepSync)st.settings.sync=keepSync;else delete st.settings.sync;st.settings.setup=true;await saveKV('settings');await loadAll();setMe('');closeSheet();toast('✓ '+tt('Restored','Na-restore'));start();
+  if(u.puhunan&&await ask(tt('The backup also has Puhunan records. Restore them to Puhunan too?','May Puhunan records din ang backup. Ibalik din sa Puhunan?')+(AS.readPuhunan()?' '+tt('This replaces what is in Puhunan now.','Papalitan nito ang nasa Puhunan ngayon.'):'')))restorePuhunan(u.puhunan)};f.click()}
+/* Puhunan checks every field when it loads its records, so the saved copy is put back as it is. */
+function restorePuhunan(p){try{localStorage.setItem('puhunan-v1',JSON.stringify(p));toast('✓ '+tt('Puhunan restored','Naibalik ang Puhunan'))}catch(e){tell(tt('Could not restore Puhunan: the browser storage is full.','Hindi naibalik ang Puhunan: puno na ang storage ng browser.'))}}
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
 async function doInstall(){if(installEvt){installEvt.prompt();installEvt=null;return}
  openSheet('<div class="sh-h"><h2>📲 '+tt('Install','I-install')+'</h2><button class="x" data-act="close">✕</button></div><p><b>Android (Chrome):</b> '+tt('tap the ⋮ menu, then "Add to Home screen" or "Install app".','pindutin ang ⋮ menu, tapos "Add to Home screen" o "Install app".')+'</p><p><b>iPhone (Safari):</b> '+tt('tap Share ⬆, then "Add to Home Screen".','pindutin ang Share ⬆, tapos "Add to Home Screen".')+'</p><p class="hint">'+tt('After that, Tinda opens from your home screen and works without internet.','Pagkatapos, bubukas ang Tinda mula sa home screen at gagana kahit walang internet.')+'</p>')}
@@ -1027,7 +1059,7 @@ async function doInstall(){if(installEvt){installEvt.prompt();installEvt=null;re
 const VER='2026.12.14';
 /* Icons come from saved data, so only short plain emoji are ever put on screen. */
 const EM=(e,d)=>typeof e==='string'&&e.length>0&&e.length<=14&&!/[<>&"'`=\\\/\s]/.test(e)?e:(d==null?'🛒':d);
-const SHEET_FNS=['customSheet','checkoutSheet','receiptSheet','custForm','custSheet','remindSheet','entryForm','itemInfo','itemForm','restockForm','adjustForm','cookForm','countSheet','countView','invHistSheet','valuationSheet','suppliersSheet','supView','supForm','ordersSheet','orderForm','orderView','labelsSheet','userSheet','staffSheet','staffForm','timecardsSheet','shiftOpenSheet','shiftSheet','syncSheet','joinSheet','modPickSheet','modsSheet','modForm','ticketsSheet','mergeSheet','splitSheet','refundSheet','importSheet','importItemsPreview','importCustPreview','kahaSheet','historySheet','expensesSheet','calcSheet','settingsSheet','insightsSheet','backupSheet'];
+const SHEET_FNS=['customSheet','checkoutSheet','receiptSheet','custForm','custSheet','remindSheet','entryForm','itemInfo','itemForm','restockForm','adjustForm','cookForm','countSheet','countView','invHistSheet','valuationSheet','suppliersSheet','supView','supForm','ordersSheet','orderForm','orderView','labelsSheet','userSheet','staffSheet','staffForm','timecardsSheet','shiftOpenSheet','shiftSheet','syncSheet','joinSheet','modPickSheet','modsSheet','modForm','ticketsSheet','mergeSheet','splitSheet','refundSheet','importSheet','importItemsPreview','importCustPreview','kahaSheet','historySheet','expensesSheet','calcSheet','settingsSheet','insightsSheet','backupSheet','bkPopSheet','moveSheet'];
 let shStack=[],shCur=null,shOpened=false,shFocus=null;
 /* Each panel function is wrapped so the app knows which panel is open and can go back one step. */
 SHEET_FNS.forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(...a){const prev=shCur;shCur={fn:n,args:a};try{return f.apply(this,a)}finally{shCur=prev}}});
@@ -1147,7 +1179,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');
   else if(k==='insights')insightsSheet();else if(k==='payMore'){payMore=!payMore;checkoutSheet()}else if(k==='iosOk'){try{localStorage.setItem('tinda-ios',Date.now())}catch(e){}renderAll()}else if(k==='toolsT'){toolsOpen=!toolsOpen;renderItems()}
   else if(k==='tickets')ticketsSheet();else if(k==='ticketSave')ticketSave();else if(k==='ticketSplit')splitSheet();else if(k==='mods')modsSheet();else if(k==='import')importSheet();
   else if(k==='newCust')custForm(null,c=>{renderAll();custSheet(c.id)});else if(k==='newCustInline')custForm(null,c=>{order.cid=c.id;checkoutSheet()});
-  else if(k==='backup')doBackup();else if(k==='restore')doRestore();else if(k==='csv')downloadCSV();else if(k==='kaha'){if(staffOn())shiftSheet();else kahaSheet()}else if(k==='history')historySheet();
+  else if(k==='backup'){if(!$('#sheet').hidden)closeSheet();doBackup()}else if(k==='restore'){if(!$('#sheet').hidden)closeSheet();doRestore()}else if(k==='bkWhy')bkPopSheet('info');else if(k==='move')moveSheet();else if(k==='csv')downloadCSV();else if(k==='kaha'){if(staffOn())shiftSheet();else kahaSheet()}else if(k==='history')historySheet();
   else if(k==='count')countSheet();else if(k==='adjust')adjustForm();else if(k==='invhist')invHistSheet();else if(k==='valuation')valuationSheet();else if(k==='orders')ordersSheet();else if(k==='suppliers')suppliersSheet();else if(k==='labels')labelsSheet();else if(k==='staff')staffSheet();else if(k==='timecards')timecardsSheet();else if(k==='sync')syncSheet();else if(k==='expenses')expensesSheet();else if(k==='settings')settingsSheet();else if(k==='calc')calcSheet();else if(k==='install')doInstall();else if(k==='lock')lockNow();
   else if(k==='scanSell')scanBarcode(code=>{const p=st.products.find(x=>x.barcode===code&&!x.hide);if(p){addToCart(p,unitsOf(p)[0]);toast('✓ '+p.name)}else{toast(tt('No item with barcode ','Walang item na may barcode ')+code)}});
   return}
@@ -1175,7 +1207,7 @@ async function start(){applyAB();if(!SYNC_URL)document.querySelectorAll('[data-s
  $('#welcome').hidden=true;$('#app').hidden=false;
  if(isCar()&&st.products.some(p=>p.menu))sellCat='__menu';
  if(staffOn()&&!me()){showLock();return}
- $('#lock').hidden=true;renderAll();
+ $('#lock').hidden=true;renderAll();setTimeout(bkCheck,800);
  if(DB.mem)toast(tt('Private mode: records will NOT be saved.','Private mode: HINDI mase-save ang records.'));
 }
 (async()=>{applyAB();await DB.open();await loadAll();
