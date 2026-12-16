@@ -1261,27 +1261,34 @@ const VER='2026.12.14';
 /* Icons come from saved data, so only short plain emoji are ever put on screen. */
 const EM=(e,d)=>typeof e==='string'&&e.length>0&&e.length<=14&&!/[<>&"'`=\\\/\s]/.test(e)?e:(d==null?'🛒':d);
 const SHEET_FNS=['customSheet','checkoutSheet','receiptSheet','custForm','custSheet','remindSheet','entryForm','itemInfo','itemForm','restockForm','adjustForm','cookForm','countSheet','countView','invHistSheet','valuationSheet','suppliersSheet','supView','supForm','ordersSheet','orderForm','orderView','labelsSheet','userSheet','staffSheet','staffForm','timecardsSheet','shiftOpenSheet','shiftSheet','syncSheet','joinSheet','modPickSheet','modsSheet','modForm','ticketsSheet','mergeSheet','splitSheet','refundSheet','importSheet','importItemsPreview','importCustPreview','kahaSheet','historySheet','expensesSheet','calcSheet','settingsSheet','insightsSheet','backupSheet','bkPopSheet','moveSheet','pzSheet','varPickSheet','varSheet','catSheet'];
-let shStack=[],shCur=null,shOpened=false,shFocus=null;
+let shStack=[],shCur=null,shOpened=false,shFocus=null,shDirty=false,shDown=false;
 /* Each panel function is wrapped so the app knows which panel is open and can go back one step. */
 SHEET_FNS.forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(...a){const prev=shCur;shCur={fn:n,args:a};try{return f.apply(this,a)}finally{shCur=prev}}});
 function sheetReset(){shStack=[]}
 function openSheet(html,bind){const s=$('#sheet'),i=$('#sheetIn');const ent=shCur?{fn:shCur.fn,args:shCur.args}:{fn:null};
  if(s.hidden){shStack=[];shFocus=document.activeElement}
  const at=ent.fn?shStack.findIndex(x=>x.fn===ent.fn):-1;if(at>=0)shStack.length=at;shStack.push(ent);
- i.innerHTML=html;s.hidden=false;document.body.style.overflow='hidden';
+ i.innerHTML=html;shDirty=false;s.hidden=false;document.body.style.overflow='hidden';
  const h=i.querySelector('h2');if(h){h.id='shT';i.setAttribute('aria-labelledby','shT')}else i.removeAttribute('aria-labelledby');
  const x=i.querySelector('.sh-h .x[data-act=close]');if(x){const deep=shStack.filter(e=>e.fn).length>1;x.setAttribute('aria-label',deep?tt('Back','Bumalik'):tt('Close','Isara'));if(deep)x.textContent='‹'}
  if(bind)bind(i);i.scrollTop=0;shOpened=true;hOpen();
  if(!i.contains(document.activeElement))try{i.focus({preventScroll:true})}catch(e){}}
-function closeSheet(){const was=!$('#sheet').hidden;$('#sheet').hidden=true;$('#sheetIn').innerHTML='';document.body.style.overflow='';shStack=[];hClose();
+function closeSheet(){const was=!$('#sheet').hidden;$('#sheet').hidden=true;shDirty=false;$('#sheetIn').innerHTML='';document.body.style.overflow='';shStack=[];hClose();
  if(was){if(tab==='sell'&&!$('#app').hidden)renderSellGrid();try{if(shFocus&&document.contains(shFocus))shFocus.focus({preventScroll:true})}catch(e){}}}
 /* Go back one panel; close when there is nothing to go back to. */
 function sheetBack(){if($('#sheet').hidden)return;shStack.pop();
  while(shStack.length){const e=shStack.pop();if(!e.fn)continue;const keep=shStack.slice();shOpened=false;try{window[e.fn].apply(null,e.args)}catch(err){}
   if(shOpened)return;shStack=keep}
  closeSheet()}
-$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dlg').hidden&&!$('#sheet').hidden)sheetBack()});
+/* A tap on the dark area outside a panel closes it, but only when the press also started there.
+   Dragging to select text in a field and letting go outside the panel must not close it. */
+$('#sheetIn').addEventListener('input',e=>{if(e.target.type!=='search')shDirty=true});
+$('#sheet').addEventListener('pointerdown',e=>{shDown=e.target.id==='sheet'});
+$('#sheet').addEventListener('click',e=>{const out=e.target.id==='sheet'&&shDown;shDown=false;if(out)sheetAway(closeSheet)});
+/* Leaving by a tap outside or Escape asks first when something was typed, so an entry is not lost by accident. */
+function sheetAway(go){if(!shDirty){go();return}
+ ask(tt('Close without saving what you typed?','Isara nang hindi sine-save ang nilagay mo?'),{yes:tt('Close','Isara'),no:tt('Keep editing','Ituloy')}).then(y=>{if(y)go()})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dlg').hidden&&!$('#sheet').hidden)sheetAway(sheetBack)});
 
 /* In-app dialogs (instead of browser pop-ups). Each returns a promise. */
 function dlg(o){return new Promise(res=>{const d=$('#dlg');const prev=document.activeElement;const inp=o.input;
