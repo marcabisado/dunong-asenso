@@ -714,7 +714,8 @@ async def main():
                 print('PASS', t.__name__)
             except Exception as e:
                 failed += 1
-                print('FAIL', t.__name__, '-', str(e).split('\n')[0][:600])
+                at = [f.lineno for f in traceback.extract_tb(e.__traceback__) if f.filename == __file__]
+                print('FAIL', t.__name__, '-', str(e).split('\n')[0][:600], '(line %s)' % at[-1] if at else '')
                 if os.environ.get('TRACE'): traceback.print_exc()
             for ph in phones:
                 await ph.p.context.close()
