@@ -97,6 +97,9 @@ const recipeCost=p=>Math.round(sum(recipeOf(p),r=>(P(r.pid).cost||0)*r.qty));
 const vName=(g,v)=>String(g).trim()+' – '+String(v).trim();
 const sibs=p=>p&&p.vg?st.products.filter(x=>x.vg===p.vg):(p?[p]:[]);
 const gName=p=>p.vg&&p.vgn?p.vgn:p.name;
+/* A to Z by name, without minding capital letters or accents, and with numbers in order (Item 2 before Item 10) */
+const COLL=new Intl.Collator('fil',{sensitivity:'base',numeric:true});
+const byName=(a,b)=>COLL.compare(String(a==null?'':a).trim(),String(b==null?'':b).trim()),nameCmp=(a,b)=>byName(a.name,b.name);
 /* guess a variant name from an older item's name: "Halo-Halo Ube" in "Halo-Halo" is "Ube" */
 function vGuess(gn,name){const g=String(gn).trim().toLowerCase(),n=String(name).trim();if(g&&n.toLowerCase().startsWith(g))return n.slice(g.length).replace(/^[\s\-–—:(,/]+|[\s)]+$/g,'').slice(0,30);return''}
 
@@ -107,7 +110,7 @@ function vGuess(gn,name){const g=String(gn).trim().toLowerCase(),n=String(name).
 const catEq=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();
 function catList(){const own=Array.isArray(st.settings.cats)?st.settings.cats:(TYPES[st.settings.type]||TYPES.sari).cats;const out=[],seen=new Set();
  const add=c=>{c=String(c||'').trim();const k=c.toLowerCase();if(c&&!seen.has(k)){seen.add(k);out.push(c)}};
- own.forEach(add);st.products.map(p=>p.cat).filter(Boolean).sort((a,b)=>String(a).localeCompare(String(b))).forEach(add);return out}
+ own.forEach(add);st.products.map(p=>p.cat).filter(Boolean).sort(byName).forEach(add);return out}
 const catCount=c=>st.products.filter(p=>catEq(p.cat,c)).length;
 async function saveCats(list){st.settings.cats=list.slice(0,200);await saveKV('settings')}
 /* adds a new category to the owner's list; returns its name, or the existing one with the same name */
@@ -154,6 +157,7 @@ const cartTotal=()=>sum(cart,c=>c.price*c.qty);
 
 /* ========== Navigation ========== */
 let toolsOpen=false,payMore=false;
+let sellSort='az';try{if(localStorage.getItem('tinda-sellsort')==='top')sellSort='top'}catch(e){}
 let tab='sell',sellCat='',sellQ='',itemsFilter='all',itemsCat='',repByItem=false,repPeriod='today',creditQ='',repFrom=dayKey(Date.now()-6*864e5),repTo=dayKey(Date.now());
 function go(t){tab=t;renderAll();window.scrollTo(0,0)}
 function renderAll(){
@@ -202,17 +206,17 @@ function renderSell(){
  const hasBc='BarcodeDetector' in window;
  v.innerHTML=iosBanner()+backupBanner()+'<div class="row" style="margin-bottom:8px"><input type="search" id="sellQ" class="grow" placeholder="'+tt('Search or scan barcode','Hanapin o i-scan ang barcode')+'" value="'+esc(sellQ)+'" enterkeyhint="search" autocomplete="off">'+(hasBc?'<button class="btn sec" data-act="scanSell" aria-label="Scan" style="padding:0 14px">📷</button>':'')+'<button class="btn sec" data-act="tickets" aria-label="Open tickets" style="padding:0 12px">🧾'+(st.tickets.length?' '+st.tickets.length:'')+'</button></div>'
  +(TK(curTicket)?'<div class="banner" style="background:var(--tint);color:var(--ink)">🧾 <span><b>'+esc(TK(curTicket).name)+'</b> · '+tt('open ticket','open ticket')+'</span><button class="btn sm" data-act="ticketSave">'+tt('Save','I-save')+'</button></div>':'')
- +'<div class="chips" id="sellChips"><button class="chip" data-cat="" aria-pressed="'+(sellCat==='')+'">'+tt('All','Lahat')+'</button>'+(isCar()?'<button class="chip" data-cat="__menu" aria-pressed="'+(sellCat==='__menu')+'">🍲 '+tt('Today\'s menu','Menu ngayon')+'</button>':'')+cats.map(c=>'<button class="chip" data-cat="'+esc(c)+'" aria-pressed="'+(sellCat===c)+'">'+esc(c)+'</button>').join('')+'</div><div class="grid" id="sellGrid"></div>';
+ +'<div class="chips" id="sellChips"><button class="chip" data-cat="" aria-pressed="'+(sellCat==='')+'">'+tt('All','Lahat')+'</button>'+(isCar()?'<button class="chip" data-cat="__menu" aria-pressed="'+(sellCat==='__menu')+'">🍲 '+tt('Today\'s menu','Menu ngayon')+'</button>':'')+cats.map(c=>'<button class="chip" data-cat="'+esc(c)+'" aria-pressed="'+(sellCat===c)+'">'+esc(c)+'</button>').join('')+'<button class="chip" data-act="sellSort" id="sellSort">'+(sellSort==='top'?'🔥 '+tt('Order: best sellers','Ayos: pinakamabenta'):'🔤 '+tt('Order: A–Z','Ayos: A–Z'))+'</button></div><div class="grid" id="sellGrid"></div>';
  renderSellGrid();
  const q=$('#sellQ');q.addEventListener('input',()=>{sellQ=q.value;renderSellGrid()});
  q.addEventListener('keydown',e=>{if(e.key==='Enter'){const code=q.value.trim();const p=code&&st.products.find(x=>x.barcode&&x.barcode===code&&!x.hide&&!x.ing);if(p){addToCart(p,unitsOf(p)[0]);q.value='';sellQ='';renderSellGrid();toast('✓ '+p.name)}else{const list=sellEntries();if(list.length===1){tapEntry(list[0]);q.value='';sellQ='';renderSellGrid()}}}});
 }
-function filteredSell(){const q=sellQ.trim().toLowerCase();return st.products.filter(p=>!p.hide&&!p.ing&&(sellCat===''||(sellCat==='__menu'?p.menu:catEq(p.cat,sellCat)))&&(!q||p.name.toLowerCase().includes(q)||(p.barcode||'')===q)).sort((a,b)=>(b.sold||0)-(a.sold||0)||a.name.localeCompare(b.name))}
+function filteredSell(){const q=sellQ.trim().toLowerCase();return st.products.filter(p=>!p.hide&&!p.ing&&(sellCat===''||(sellCat==='__menu'?p.menu:catEq(p.cat,sellCat)))&&(!q||p.name.toLowerCase().includes(q)||(p.barcode||'')===q)).sort(nameCmp)}
 /* items to show in Sell, with the variants of one item together as one tile */
 function sellEntries(){const out=[],by={};
  filteredSell().forEach(p=>{if(p.vg){if(by[p.vg]){by[p.vg].ps.push(p);return}by[p.vg]={vg:p.vg,ps:[p]};out.push(by[p.vg])}else out.push({ps:[p]})});
  out.forEach(e=>{e.sold=sum(e.ps,p=>p.sold||0);e.name=e.ps.length>1?gName(e.ps[0]):e.ps[0].name});
- return out.sort((a,b)=>b.sold-a.sold||a.name.localeCompare(b.name))}
+ return out.sort((a,b)=>(sellSort==='top'?b.sold-a.sold:0)||byName(a.name,b.name))}
 function tapEntry(e){if(e.ps.length>1)varPickSheet(e.vg);else tapItem(e.ps[0])}
 function renderSellGrid(){const g=$('#sellGrid');if(!g)return;const list=sellEntries();
  const inCart=pid=>sum(cart.filter(c=>c.pid===pid),c=>c.qty);
@@ -245,7 +249,7 @@ function checkoutSheet(){if(!cart.length)return;
  const sub=cartTotal(),disc=toC(order.disc),fee=toC(order.fee);let total=Math.max(0,sub-disc+fee);
  const ptsBal=order.cid&&loyaltyOn()?Math.max(0,points(order.cid)):0;const pu=Math.min(toC(order.pts),ptsBal,total);total-=pu;
  const needCust=order.pay==='utang'||(order.pay==='split'&&(order.m1==='utang'||order.m2==='utang'));const a1=toC(order.a1);const tk=TK(curTicket);
- const recv=toC(order.recv);const custOpts=st.customers.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>'<option value="'+c.id+'"'+(order.cid===c.id?' selected':'')+'>'+esc(c.name)+(balance(c.id)>0?' ('+peso(balance(c.id))+')':'')+'</option>').join('');
+ const recv=toC(order.recv);const custOpts=st.customers.slice().sort(nameCmp).map(c=>'<option value="'+c.id+'"'+(order.cid===c.id?' selected':'')+'>'+esc(c.name)+(balance(c.id)>0?' ('+peso(balance(c.id))+')':'')+'</option>').join('');
  const quick=[...new Set([total,Math.ceil(total/2000)*2000,Math.ceil(total/5000)*5000,Math.ceil(total/10000)*10000,Math.ceil(total/20000)*20000,Math.ceil(total/50000)*50000,100000])].filter(x=>x>=total&&x>0).sort((a,b)=>a-b).slice(0,5);
  const h='<div class="sh-h"><h2>🧺 '+(tk?esc(tk.name):tt('Checkout','Bayaran'))+'</h2><button class="x" data-act="close">✕</button></div>'
  +cart.map((c,i)=>'<div class="cl"><span style="font-size:22px">'+EM(c.em)+'</span><div class="mid"><b>'+esc(c.name)+(c.label?' · '+esc(c.label):'')+'</b><small>'+peso(c.price)+' × '+fq(c.qty)+' = <b>'+peso(c.price*c.qty)+'</b></small></div><div class="qty"><button data-q="'+i+'" data-d="-1" aria-label="minus">−</button><input type="number" inputmode="decimal" value="'+c.qty+'" data-qi="'+i+'" aria-label="qty"><button data-q="'+i+'" data-d="1" aria-label="plus">+</button></div></div>').join('')
@@ -375,8 +379,8 @@ function renderItems(){const v=$('#view');const low=lowItems();const edit=can('i
  const base=list,cats=catList().filter(c=>base.some(p=>catEq(p.cat,c))),noCat=base.some(p=>!String(p.cat||'').trim());
  if(itemsCat&&!(itemsCat==='__none'?noCat:cats.some(c=>catEq(c,itemsCat))))itemsCat='';
  if(itemsCat)list=list.filter(p=>itemsCat==='__none'?!String(p.cat||'').trim():catEq(p.cat,itemsCat));
- const co=c=>{const i=catList().findIndex(x=>catEq(x,c));return i<0?1e9:i};
- list.sort((a,b)=>co(a.cat)-co(b.cat)||String(gName(a)).localeCompare(String(gName(b)))||String(a.vg||'').localeCompare(String(b.vg||''))||(a.vg?(a.t||0)-(b.t||0):a.name.localeCompare(b.name)));
+ /* A to Z by item name; the variants of one item stay together, in the order they were added */
+ list.sort((a,b)=>byName(gName(a),gName(b))||String(a.vg||'').localeCompare(String(b.vg||''))||(a.vg&&a.vg===b.vg?(a.t||0)-(b.t||0):nameCmp(a,b)));
  const stockVal=sum(st.products.filter(p=>p.track&&!p.hide&&p.cost&&p.stock>0),p=>p.cost*p.stock);
  const tools=[['count','🔢',tt('Stock count','Bilang ng stock'),'count'],['adjust','✂️',tt('Adjust stock','I-adjust ang stock'),'stock'],['invhist','📜',tt('Stock history','Kasaysayan ng stock'),'stock'],['valuation','💎',tt('Stock value','Halaga ng stock'),'report'],['orders','📝',tt('Purchase orders','Order sa supplier'),'orders'],['suppliers','🚚',tt('Suppliers','Supplier'),'suppliers'],['labels','🏷',tt('Barcode labels','Barcode label'),'labels'],['mods','🧩','Add-ons','items']].concat(pzFeed()?[['pzlink','🔗',tt('Link with Puhunan','Ikabit sa Puhunan'),'items']]:[]).filter(x=>can(x[3]));
  v.innerHTML='<div class="row" style="margin-bottom:10px"><h2 class="grow" style="margin:0">📦 '+tt('Items & stock','Paninda at stock')+'</h2>'+(edit?'<button class="btn" data-act="newItem">+ '+tt('Item','Item')+'</button>':'')+'</div>'
@@ -400,7 +404,7 @@ function bindMenuEditor(){$('#mnSave').onclick=async()=>{for(const c of document
 function itemInfo(p){openSheet('<div class="sh-h"><h2>'+EM(p.emoji,'')+' '+esc(p.name)+'</h2><button class="x" data-act="close">✕</button></div><div class="list">'+unitsOf(p).map(u=>'<div class="li"><span class="mid"><b>'+esc(u.label)+'</b></span><span class="amt">'+peso(u.price)+'</span></div>').join('')+'</div>'+(p.track?'<p>'+tt('In stock: ','Stock: ')+'<b>'+fq(p.stock||0)+' '+esc(p.base||'pc')+'</b></p>':'')+(p.barcode?'<p class="hint">Barcode: '+esc(p.barcode)+'</p>':''))}
 function itemForm(p){if(p&&!can('items')){itemInfo(p);return}const isNew=!p;p=p?JSON.parse(JSON.stringify(p)):{emoji:'🛒',cat:'',base:isCar()?'serving':'pc',price:0,cost:0,units:[],track:!isCar(),stock:0,low:isCar()?3:5,menu:isCar(),recipe:[]};p.recipe=p.recipe||[];
  const cats=catList();const isV=!isNew&&!!p.vg;const vs=isV?sibs(P(p.id)).sort((a,b)=>(a.t||0)-(b.t||0)):[];
- const ingOpts=sel=>'<option value="">'+tt('— choose —','— pumili —')+'</option>'+st.products.filter(x=>x.id!==p.id&&x.track&&!x.hide).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>'<option value="'+x.id+'"'+(x.id===sel?' selected':'')+'>'+esc(x.name)+' ('+esc(x.base||'pc')+')</option>').join('');
+ const ingOpts=sel=>'<option value="">'+tt('— choose —','— pumili —')+'</option>'+st.products.filter(x=>x.id!==p.id&&x.track&&!x.hide).sort(nameCmp).map(x=>'<option value="'+x.id+'"'+(x.id===sel?' selected':'')+'>'+esc(x.name)+' ('+esc(x.base||'pc')+')</option>').join('');
  const recRow=(r,i)=>'<div class="unit rec" data-rr="'+i+'"><label><small>'+tt('Ingredient','Sangkap')+'</small><select data-rf="pid">'+ingOpts(r.pid)+'</select></label><label><small>'+tt('Amount used','Gamit')+'</small><input type="number" inputmode="decimal" data-rf="qty" value="'+(r.qty||'')+'"></label><button type="button" class="x" data-rrx="'+i+'" aria-label="remove">✕</button></div>';
  const unitRow=(u,i)=>'<div class="unit" data-ur="'+i+'"><label><small>'+tt('Name (e.g. pack of 10)','Pangalan (hal. 1 pack)')+'</small><input type="text" data-uf="label" value="'+esc(u.label)+'" maxlength="30"></label><label><small>'+tt('Price','Presyo')+'</small><input type="number" inputmode="decimal" data-uf="price" value="'+inC(u.price)+'"></label><label><small>'+tt('Contains','Laman')+' ('+esc(p.base||'pc')+')</small><input type="number" inputmode="decimal" data-uf="qty" value="'+(u.qty||'')+'"></label><button type="button" class="x" data-urx="'+i+'" aria-label="remove">✕</button></div>';
  const pzf=pzFeed(),pzx=!isNew&&p.pz?pzOf(pzf,p.pz.id):null;let pzOff=false;
@@ -487,7 +491,7 @@ function varSheet(id){if(!can('items')){toast(tt('Only the owner or manager can 
  const fol=(x,k)=>!!(x&&x.pz&&x.pz[k]!==false&&pzOf(pzFeed(),x.pz.id));
  const draw=focusLast=>{
   const inGrp=new Set(rows.map(r=>r.id).filter(Boolean));
-  const cand=st.products.filter(x=>!x.vg&&!x.ing&&!x.hide&&!inGrp.has(x.id)).sort((a,b)=>(catEq(b.cat,tpl.cat)-catEq(a.cat,tpl.cat))||a.name.localeCompare(b.name));
+  const cand=st.products.filter(x=>!x.vg&&!x.ing&&!x.hide&&!inGrp.has(x.id)).sort((a,b)=>(catEq(b.cat,tpl.cat)-catEq(a.cat,tpl.cat))||nameCmp(a,b));
   const row=(r,i)=>{const x=r.id?P(r.id):null;const old=!!x&&(x.id===p0.id||!!(x.vg&&x.vg===p0.vg));const fp=fol(x,'p'),fc=fol(x,'c');
    return'<div class="unit vr" data-vr="'+i+'"><label><small>'+tt('Variant','Variant')+'</small><input type="text" data-vf="vn" value="'+esc(r.vn)+'" maxlength="30" placeholder="'+(i?tt('e.g. Choco','hal. Choco'):tt('e.g. Ube','hal. Ube'))+'"></label>'
    +'<label><small>'+tt('Price','Presyo')+'</small><input type="number" inputmode="decimal" data-vf="price" value="'+esc(r.price)+'"'+(fp?' readonly title="Puhunan"':'')+'></label>'
@@ -576,7 +580,7 @@ function pzSheet(){if(!can('items')){toast(tt('Only the owner or manager can lin
  const norm=t=>String(t||'').trim().toLowerCase().replace(/\s+/g,' ');
  const linked=id=>st.products.find(p=>p.pz&&p.pz.id===id)||null;
  const busy=p=>!!(p.pz&&pzOf(f,p.pz.id));
- const items=st.products.filter(p=>!p.ing).sort((a,b)=>a.name.localeCompare(b.name));
+ const items=st.products.filter(p=>!p.ing).sort(nameCmp);
  const guessed=new Set();
  const guess=x=>{const a=norm(x.name),b=norm(pzName(x));const g=items.find(p=>!p.pz&&!guessed.has(p.id)&&(norm(p.name)===a||norm(p.name)===b));if(g)guessed.add(g.id);return g||null};
  const pick=f.items.map(x=>{const cur=linked(x.id);const g=cur?null:guess(x);return{x,cur,sel:cur?cur.id:g?g.id:''}});
@@ -600,7 +604,7 @@ function pzSheet(){if(!can('items')){toast(tt('Only the owner or manager can lin
    await saveKV('products');closeSheet();renderAll();
    toast('✓ '+[linkedN?linkedN+' '+tt('linked','naka-link'):'',added?added+' '+tt('added','nadagdag'):'',removed?removed+' '+tt('unlinked','tinanggalan ng link'):''].filter(Boolean).join(' · ')||'✓ '+tt('Saved','Na-save'))}})}
 const SUP=id=>st.suppliers.find(s=>s.id===id);
-function supSelect(sel){return'<option value="">'+tt('— none —','— wala —')+'</option>'+st.suppliers.filter(s=>!s.del).sort((a,b)=>a.name.localeCompare(b.name)).map(s=>'<option value="'+s.id+'"'+(s.id===sel?' selected':'')+'>'+esc(s.name)+'</option>').join('')}
+function supSelect(sel){return'<option value="">'+tt('— none —','— wala —')+'</option>'+st.suppliers.filter(s=>!s.del).sort(nameCmp).map(s=>'<option value="'+s.id+'"'+(s.id===sel?' selected':'')+'>'+esc(s.name)+'</option>').join('')}
 function restockForm(p){if(!can('stock')){toast(tt('Only the owner or manager can restock.','May-ari o manager lang ang puwedeng mag-restock.'));return}
  openSheet('<div class="sh-h"><h2>📥 Restock: '+esc(p.name)+'</h2><button class="x" data-act="close">✕</button></div><p class="hint">'+tt('Now in stock: ','Stock ngayon: ')+fq(p.stock||0)+' '+esc(p.base||'pc')+'</p><label class="f"><span>'+tt('How many did you add? ','Ilan ang idinagdag? ')+'('+esc(p.base||'pc')+')</span><input type="number" inputmode="decimal" id="rsQ"></label><label class="f"><span>'+tt('Total amount paid (optional)','Kabuuang ibinayad (optional)')+'</span><input type="number" inputmode="decimal" id="rsC"></label>'
  +'<label class="f"><span>Supplier</span><div class="row"><select id="rsSup" class="grow">'+supSelect(p.sup)+'</select><button type="button" class="btn sec" id="rsNS" style="padding:0 14px">+ '+tt('New','Bago')+'</button></div></label>'
@@ -612,7 +616,7 @@ function restockForm(p){if(!can('stock')){toast(tt('Only the owner or manager ca
   await moveStock(p,n,'restock',{sup,paid:c});await saveKV('products');
   if(c>0&&el.querySelector('#rsE').checked){const e=stamp({id:uid(),t:Date.now(),cat:'Paninda / Restock',amt:c,note:p.name+' ×'+fq(n)+(sup&&SUP(sup)?' · '+SUP(sup).name:''),cash:true});st.expenses.push(e);await DB.put('expenses',e)}
   closeSheet();renderAll();toast('✓ '+tt('Stock added','Nadagdagan ang stock'))}})}
-function adjustForm(p){if(!can('stock'))return;const tracked=st.products.filter(x=>x.track&&!x.hide).sort((a,b)=>a.name.localeCompare(b.name));if(!tracked.length){toast(tt('No items count stock yet.','Wala pang item na may bilang ng stock.'));return}
+function adjustForm(p){if(!can('stock'))return;const tracked=st.products.filter(x=>x.track&&!x.hide).sort(nameCmp);if(!tracked.length){toast(tt('No items count stock yet.','Wala pang item na may bilang ng stock.'));return}
  let dir=-1,reason='damaged';
  openSheet('<div class="sh-h"><h2>✂️ '+tt('Adjust stock','I-adjust ang stock')+'</h2><button class="x" data-act="close">✕</button></div>'
  +'<label class="f"><span>Item</span><select id="ajP">'+tracked.map(x=>'<option value="'+x.id+'"'+(p&&x.id===p.id?' selected':'')+'>'+esc(x.name)+' ('+fq(x.stock||0)+' '+esc(x.base||'pc')+')</option>').join('')+'</select></label>'
@@ -633,7 +637,7 @@ function cookForm(p){if(!can('stock'))return;const rc=recipeOf(p);
    const ref=uid();for(const r of rc)await moveStock(P(r.pid),-r.qty*n,'produce',{ref,via:p.name});
    if(el.querySelector('#ckU').checked&&recipeCost(p))p.cost=recipeCost(p);await moveStock(p,n,'produce',{ref});await saveKV('products');closeSheet();renderAll();toast('✓ '+tt('Stock updated','Na-update ang stock'))}})}
 /* ----- Stock count (full or partial) ----- */
-function countSheet(){const tracked=st.products.filter(p=>p.track&&!p.hide).sort((a,b)=>(a.cat||'').localeCompare(b.cat||'')||a.name.localeCompare(b.name));
+function countSheet(){const tracked=st.products.filter(p=>p.track&&!p.hide).sort((a,b)=>byName(a.cat,b.cat)||nameCmp(a,b));
  if(!tracked.length){toast(tt('No items count stock yet.','Wala pang item na may bilang ng stock.'));return}
  const cats=[...new Set(tracked.map(p=>p.cat||tt('Other','Iba pa')))];let cat='',q='';const vals={};
  const showExp=can('stock');
@@ -658,7 +662,7 @@ function countView(c){const d=sum(c.items,i=>(i.cnt-i.exp)*(i.cost||0));const sh
  +(showExp?'<div class="stat hl" style="margin-bottom:10px"><small>'+tt('Difference at cost','Diperensya sa puhunan')+'</small><b class="'+(d<0?'red':'green')+'">'+(d>=0?'+':'')+peso(d)+'</b></div>':'')
  +'<div class="list">'+c.items.slice().sort((a,b)=>Math.abs(b.cnt-b.exp)-Math.abs(a.cnt-a.exp)).map(i=>'<div class="li"><span class="mid"><b>'+esc(i.name)+'</b><small>'+(showExp?tt('System ','Sa app ')+fq(i.exp)+' · ':'')+tt('counted ','binilang ')+fq(i.cnt)+'</small></span>'+(showExp?'<span class="amt '+(i.cnt<i.exp?'red':i.cnt>i.exp?'green':'soft')+'">'+(i.cnt===i.exp?'✓':(i.cnt>i.exp?'+':'')+fq(i.cnt-i.exp))+'</span>':'')+'</div>').join('')+'</div>')}
 /* ----- Inventory history ----- */
-function invHistSheet(pid,type){pid=pid||'';type=type||'';const all=stockEvents();const items=[...new Set(all.map(e=>e.pid))].map(id=>P(id)||{id,name:(all.find(e=>e.pid===id)||{}).name}).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+function invHistSheet(pid,type){pid=pid||'';type=type||'';const all=stockEvents();const items=[...new Set(all.map(e=>e.pid))].map(id=>P(id)||{id,name:(all.find(e=>e.pid===id)||{}).name}).sort(nameCmp);
  const list=all.filter(e=>(!pid||e.pid===pid)&&(!type||e.type===type)).slice().reverse();
  openSheet('<div class="sh-h"><h2>📜 '+tt('Stock history','Kasaysayan ng stock')+'</h2><button class="x" data-act="close">✕</button></div>'
  +'<div class="row"><select id="ihP" class="grow"><option value="">'+tt('All items','Lahat ng item')+'</option>'+items.map(p=>'<option value="'+p.id+'"'+(p.id===pid?' selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select><select id="ihT" class="grow"><option value="">'+tt('All changes','Lahat ng galaw')+'</option>'+Object.keys(INV_TYPES).map(k=>'<option value="'+k+'"'+(k===type?' selected':'')+'>'+tt(...INV_TYPES[k])+'</option>').join('')+'</select></div>'
@@ -678,7 +682,7 @@ function valuationSheet(){const list=st.products.filter(p=>p.track&&!p.hide&&(p.
 function csvOut(name,rows){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';dl(name+'-'+dayKey(Date.now())+'.csv','﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv')}
 
 /* ========== Suppliers and purchase orders ========== */
-function suppliersSheet(){const list=st.suppliers.filter(s=>!s.del).sort((a,b)=>a.name.localeCompare(b.name));
+function suppliersSheet(){const list=st.suppliers.filter(s=>!s.del).sort(nameCmp);
  const paid=id=>sum(st.invlog.filter(e=>e.type==='restock'&&e.sup===id),e=>e.paid||0);
  openSheet('<div class="sh-h"><h2>🚚 '+tt('Suppliers','Supplier')+'</h2><button class="x" data-act="close">✕</button></div><button class="btn full" id="spN">+ '+tt('Add supplier','Magdagdag ng supplier')+'</button>'
  +(list.length?'<div class="list" style="margin-top:10px">'+list.map(s=>'<button class="li" data-sp="'+s.id+'"><span class="em">🚚</span><span class="mid"><b>'+esc(s.name)+'</b><small>'+esc([s.phone,s.note,st.products.filter(p=>p.sup===s.id&&!p.hide).length+' item'].filter(Boolean).join(' · '))+'</small></span><span class="amt">'+peso(paid(s.id))+'<small>'+tt('bought','nabili')+'</small></span></button>').join('')+'</div>':'<p class="soft">'+tt('No suppliers yet. Add the stores, agents or palengke stalls you buy from.','Wala pang supplier. Idagdag ang tindahan, ahente o pwesto sa palengke na binibilhan mo.')+'</p>'),
@@ -698,7 +702,7 @@ function ordersSheet(){const list=st.orders.slice().sort((a,b)=>(a.status==='ope
  +(list.length?'<div class="list" style="margin-top:10px">'+list.slice(0,60).map(o=>'<button class="li" data-po="'+o.id+'"><span class="em">'+(o.status==='open'?'📝':o.status==='received'?'✅':'✖️')+'</span><span class="mid"><b>'+esc(o.supName||tt('No supplier','Walang supplier'))+'</b><small>'+fdate(o.t)+' · '+o.lines.length+' item · '+tt(...ORD[o.status])+'</small></span><span class="amt">'+peso(sum(o.lines,l=>(l.cost||0)*l.qty))+'</span></button>').join('')+'</div>':''),
  el=>{el.querySelector('#poN').onclick=()=>orderForm({});el.querySelectorAll('[data-po]').forEach(b=>b.onclick=()=>orderView(st.orders.find(o=>o.id===b.dataset.po)))})}
 function orderForm(o){const isNew=!o.id;o=JSON.parse(JSON.stringify(o));o.lines=o.lines||[];
- const items=st.products.filter(p=>p.track&&!p.hide).sort((a,b)=>a.name.localeCompare(b.name));
+ const items=st.products.filter(p=>p.track&&!p.hide).sort(nameCmp);
  const row=(l,i)=>'<div class="unit" data-ol="'+i+'" style="grid-template-columns:2fr .8fr 1fr 40px"><label><small>Item</small><select data-of="pid"><option value="">—</option>'+items.map(p=>'<option value="'+p.id+'"'+(p.id===l.pid?' selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></label><label><small>'+tt('Qty','Dami')+'</small><input type="number" inputmode="decimal" data-of="qty" value="'+(l.qty||'')+'"></label><label><small>'+tt('Cost each','Puhunan kada isa')+'</small><input type="number" inputmode="decimal" data-of="cost" value="'+inC(l.cost)+'"></label><button type="button" class="x" data-olx="'+i+'">✕</button></div>';
  openSheet('<div class="sh-h"><h2>📝 '+(isNew?tt('New order','Bagong order'):tt('Edit order','I-edit ang order'))+'</h2><button class="x" data-act="close">✕</button></div>'
  +'<label class="f"><span>Supplier</span><div class="row"><select id="ofS" class="grow">'+supSelect(o.sup)+'</select><button type="button" class="btn sec" id="ofNS" style="padding:0 14px">+ '+tt('New','Bago')+'</button></div></label>'
@@ -741,7 +745,7 @@ function ean13Svg(code){const c=eanNorm(code);if(!c)return'';const par=EAN_P[+c[
  const guard=i=>i<3||(i>=45&&i<50)||i>=92;let r='';for(let i=0;i<95;i++)if(bits[i]==='1')r+='<rect x="'+(i+11)+'" y="0" width="1" height="'+(guard(i)?54:48)+'"/>';
  const tx=(x,s)=>'<text x="'+x+'" y="62" font-size="10" font-family="monospace" text-anchor="middle">'+s+'</text>';
  return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 117 64" class="ean" shape-rendering="crispEdges"><rect width="117" height="64" fill="#fff"/><g fill="#000">'+r+'</g>'+tx(5,c[0])+tx(35,c.slice(1,7))+tx(81,c.slice(7))+'</svg>'}
-function labelsSheet(){const items=st.products.filter(p=>!p.hide&&!p.ing).sort((a,b)=>a.name.localeCompare(b.name));const pick={};let size='a4',q='';
+function labelsSheet(){const items=st.products.filter(p=>!p.hide&&!p.ing).sort(nameCmp);const pick={};let size='a4',q='';
  openSheet('<div class="sh-h"><h2>🏷 '+tt('Barcode labels','Barcode label')+'</h2><button class="x" data-act="close">✕</button></div><p class="hint">'+tt('Pick items and how many labels. Items without a barcode get a store code (starts with 20) that Tinda can scan.','Piliin ang item at ilang label. Ang walang barcode ay bibigyan ng code ng tindahan (nagsisimula sa 20) na kayang i-scan ng Tinda.')+'</p>'
  +'<div class="seg"><button data-sz="a4" aria-pressed="true">'+tt('A4 sticker sheet','A4 sticker sheet')+'</button><button data-sz="roll" aria-pressed="false">'+tt('58mm receipt printer','58mm na printer')+'</button></div>'
  +'<label class="chk"><input type="checkbox" id="lbP" checked> '+tt('Show price','Ipakita ang presyo')+'</label><input type="search" id="lbQ" placeholder="'+tt('Search item','Hanapin ang item')+'"><div class="list" id="lbL" style="margin-top:8px"></div><button class="btn full" id="lbGo">🖨 '+tt('Preview and print','Tingnan at i-print')+'</button>',
@@ -1373,7 +1377,7 @@ function iosBanner(){let off=0;try{off=+localStorage.getItem('tinda-ios')||0}cat
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');
  if(a){const k=a.dataset.act;e.preventDefault();
   if(k==='close')sheetBack();else if(k==='newItem')itemForm();else if(k==='custom')customSheet();else if(k==='clearCart'){ask(TK(curTicket)?tt('Close this ticket without saving the changes? The ticket stays in Open tickets.','Isara ang ticket nang hindi sine-save ang binago? Mananatili ito sa Open tickets.'):tt('Remove all items from this sale?','Alisin lahat ng item sa benta na ito?')).then(y=>{if(y){unloadCart();closeSheet();renderAll()}})}
-  else if(k==='insights')insightsSheet();else if(k==='payMore'){payMore=!payMore;checkoutSheet()}else if(k==='iosOk'){try{localStorage.setItem('tinda-ios',Date.now())}catch(e){}renderAll()}else if(k==='toolsT'){toolsOpen=!toolsOpen;renderItems()}
+  else if(k==='insights')insightsSheet();else if(k==='payMore'){payMore=!payMore;checkoutSheet()}else if(k==='iosOk'){try{localStorage.setItem('tinda-ios',Date.now())}catch(e){}renderAll()}else if(k==='toolsT'){toolsOpen=!toolsOpen;renderItems()}else if(k==='sellSort'){sellSort=sellSort==='top'?'az':'top';try{localStorage.setItem('tinda-sellsort',sellSort)}catch(e){}renderSell()}
   else if(k==='tickets')ticketsSheet();else if(k==='ticketSave')ticketSave();else if(k==='ticketSplit')splitSheet();else if(k==='mods')modsSheet();else if(k==='cats')catSheet();else if(k==='import')importSheet();else if(k==='pzlink')pzSheet();
   else if(k==='newCust')custForm(null,c=>{renderAll();custSheet(c.id)});else if(k==='newCustInline')custForm(null,c=>{order.cid=c.id;checkoutSheet()});
   else if(k==='backup'){if(!$('#sheet').hidden)closeSheet();doBackup()}else if(k==='restore'){if(!$('#sheet').hidden)closeSheet();doRestore()}else if(k==='bkWhy')bkPopSheet('info');else if(k==='move')moveSheet();else if(k==='csv')downloadCSV();else if(k==='kaha'){if(staffOn())shiftSheet();else kahaSheet()}else if(k==='history')historySheet();

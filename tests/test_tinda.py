@@ -750,7 +750,45 @@ async def test_change_picture_after_save(new):
     eq(await a.ev("st.products.filter(p=>p.vg).map(p=>p.emoji)"), ['🍮', '🍮'], 'variants kept after opening again')
 
 
-TESTS = [test_selling_and_stock, test_extras, test_staff_and_sync, test_old_pin_upgrades, test_hostile_text, test_navigation_and_layout, test_big_store_speed, test_backup_safety, test_puhunan_link, test_variants_and_categories, test_change_picture_after_save]
+async def test_items_sorted_az(new):
+    """Items show A to Z by name in Items, in Sell (unless the owner picks best sellers first) and in the item pickers."""
+    a = await new()
+    await a.setup()
+    for n in ['Zesto', 'banana cue', 'Item 10', 'Coke', 'Item 2']:
+        await a.add_item(n, 20)
+    await a.ev("""()=>{const t=Date.now();[['Ube',1],['Buko Pandan',2]].forEach(([v,k])=>st.products.push({id:'hh'+k,t:t+k,name:'Halo-Halo – '+v,vg:'g1',vgn:'Halo-Halo',vn:v,emoji:'🍧',cat:'Panghimagas',price:6500,cost:3000,base:'pc',units:[],track:false,stock:0,low:0,sold:0,recipe:[]}));
+      const P2=n=>st.products.find(p=>p.name===n);P2('Zesto').cat='Inumin';P2('Coke').cat='Inumin';P2('banana cue').cat='Snacks';P2('Zesto').sold=9;P2('Item 10').sold=5}""")
+    names = "sel=>[...document.querySelectorAll(sel)].map(b=>P(b.dataset.edit||b.dataset.item).name)"
+    tiles = "[...document.querySelectorAll('#sellGrid [data-item] .nm, #sellGrid [data-vg] .nm')].map(t=>t.textContent)"
+    # Items: A to Z across all categories, variants together in the order they were added
+    await a.ev("closeSheet();itemsCat='';go('items')")
+    eq(await a.ev(names, '#view [data-edit]'), ['banana cue', 'Coke', 'Halo-Halo – Ube', 'Halo-Halo – Buko Pandan', 'Item 2', 'Item 10', 'Zesto'], 'Items A to Z')
+    await a.p.click('[data-icat="Inumin"]'); await a.wait(100)
+    eq(await a.ev(names, '#view [data-edit]'), ['Coke', 'Zesto'], 'Items A to Z in a category')
+    # Sell: A to Z by default, even when some items sold more
+    await a.ev("go('sell')")
+    eq(await a.ev(tiles), ['banana cue', 'Coke', 'Halo-Halo', 'Item 2', 'Item 10', 'Zesto'], 'Sell A to Z')
+    await a.ev("sellCat='Inumin';renderSell()")
+    eq(await a.ev(tiles), ['Coke', 'Zesto'], 'Sell A to Z in a category')
+    await a.ev("sellCat='';renderSell()")
+    # the owner can switch Sell to best sellers first, and back
+    await a.p.click('#sellSort'); await a.wait(100)
+    eq(await a.ev(tiles), ['Zesto', 'Item 10', 'banana cue', 'Coke', 'Halo-Halo', 'Item 2'], 'best sellers first')
+    assert 'best sellers' in await a.p.inner_text('#sellSort')
+    await a.p.click('#sellSort'); await a.wait(100)
+    eq(await a.ev(tiles), ['banana cue', 'Coke', 'Halo-Halo', 'Item 2', 'Item 10', 'Zesto'], 'back to A to Z')
+    # pickers that list items
+    await a.ev("closeSheet();labelsSheet()"); await a.wait(150)
+    eq(await a.ev("[...document.querySelectorAll('#lbL [data-lb]')].map(i=>P(i.dataset.lb).name)"),
+       ['banana cue', 'Coke', 'Halo-Halo – Buko Pandan', 'Halo-Halo – Ube', 'Item 2', 'Item 10', 'Zesto'], 'labels picker A to Z')
+    # the choice stays after the app is opened again
+    await a.ev("closeSheet();go('sell')"); await a.p.click('#sellSort'); await a.wait(100)
+    await a.p.reload(); await a.wait(600)
+    await a.ev("closeSheet();go('sell')")
+    assert 'best sellers' in await a.p.inner_text('#sellSort'), 'choice kept'
+
+
+TESTS = [test_selling_and_stock, test_extras, test_staff_and_sync, test_old_pin_upgrades, test_hostile_text, test_navigation_and_layout, test_big_store_speed, test_backup_safety, test_puhunan_link, test_variants_and_categories, test_change_picture_after_save, test_items_sorted_az]
 
 
 async def main():
