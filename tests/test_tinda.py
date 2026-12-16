@@ -694,9 +694,14 @@ async def test_change_picture_after_save(new):
     a = await new()
     await a.setup()
 
-    async def pick(e):
-        await a.p.click('#itE button:text-is("%s")' % e); await a.wait(100)
-        eq(await a.ev("document.querySelector('#itE [aria-pressed=true]').textContent"), e, 'picked ' + e)
+    async def pick(e, where='#itE'):
+        sel = '%s button:text-is("%s")' % (where, e)
+        diag = await a.ev("""s=>{const b=document.querySelector(s.split(' ')[0]);if(!b)return 'no grid';const x=[...b.querySelectorAll('button')].find(z=>z.textContent===s.split('"')[1]);if(!x)return 'no button';x.scrollIntoView({block:'center'});const r=x.getBoundingClientRect();const t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return JSON.stringify({r:[r.x,r.y,r.width,r.height],top:t?(t.tagName+'#'+t.id+'.'+t.className+':'+(t.textContent||'').slice(0,30)):null,same:t===x})}""", sel)
+        try:
+            await a.p.click(sel, timeout=4000); await a.wait(100)
+        except Exception as ex:
+            raise AssertionError('cannot tap %s: %s | %s' % (e, diag, str(ex).replace(chr(10), ' ')[:400]))
+        eq(await a.ev("w=>document.querySelector(w+' [aria-pressed=true]').textContent", where), e, 'picked ' + e)
 
     async def items_row(pid):
         await a.ev("closeSheet();go('items')"); await a.wait(100)
@@ -739,7 +744,7 @@ async def test_change_picture_after_save(new):
     # from the Variants panel (the item's own row in Items)
     await a.ev("go('items')"); await a.wait(100)
     await a.p.click('#view [data-vgrp]'); await a.wait(200)
-    await pick('🍮'); await a.p.click('#vsS'); await a.wait(300)
+    await pick('🍮', '#vsE'); await a.p.click('#vsS'); await a.wait(300)
     eq(await a.ev("st.products.filter(p=>p.vg).map(p=>p.emoji)"), ['🍮', '🍮'], 'changed from the Variants panel')
     await a.p.reload(); await a.wait(600)
     eq(await a.ev("st.products.filter(p=>p.vg).map(p=>p.emoji)"), ['🍮', '🍮'], 'variants kept after opening again')
