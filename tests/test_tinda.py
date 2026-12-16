@@ -673,7 +673,7 @@ async def test_variants_and_categories(new):
     # CSV with a Variant column groups the rows of one name
     csv = os.path.join(os.path.dirname(os.path.abspath(__file__)), '_variants.csv')
     with open(csv, 'w', encoding='utf-8') as f:
-        f.write('Name,Variant,Category,Price,Cost,Stock\\nMilk Tea,Wintermelon,Inumin,49,20,\\nMilk Tea,Okinawa,Inumin,55,22,\\nTubig,,Inumin,15,8,\\n')
+        f.write('Name,Variant,Category,Price,Cost,Stock\nMilk Tea,Wintermelon,Inumin,49,20,\nMilk Tea,Okinawa,Inumin,55,22,\nTubig,,Inumin,15,8,\n')
     try:
         await a.ev("closeSheet();importSheet()"); await a.p.set_input_files('#imF', csv); await a.wait(400)
         await a.p.click('#ipGo'); await a.wait(400)
