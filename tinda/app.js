@@ -483,7 +483,7 @@ function itemForm(p){if(p&&!can('items')){itemInfo(p);return}const isNew=!p;p=p?
 function varSheet(id){if(!can('items')){toast(tt('Only the owner or manager can change items.','May-ari o manager lang ang puwedeng magbago ng item.'));return}
  const p0=P(id);if(!p0||p0.ing){closeSheet();return}
  const grp=sibs(p0).slice().sort((a,b)=>(a.t||0)-(b.t||0));const tpl=grp[0];
- let gn=gName(p0);let rows=grp.map(x=>({id:x.id,vn:x.vn||'',price:inC(x.price),cost:inC(x.cost)}));
+ let gn=gName(p0);let em=tpl.emoji||'🛒';let rows=grp.map(x=>({id:x.id,vn:x.vn||'',price:inC(x.price),cost:inC(x.cost)}));
  const fol=(x,k)=>!!(x&&x.pz&&x.pz[k]!==false&&pzOf(pzFeed(),x.pz.id));
  const draw=focusLast=>{
   const inGrp=new Set(rows.map(r=>r.id).filter(Boolean));
@@ -496,14 +496,16 @@ function varSheet(id){if(!can('items')){toast(tt('Only the owner or manager can 
    +(!r.id&&tpl.track?'<label class="vst"><small>'+tt('Stock now','Stock ngayon')+' ('+esc(tpl.base||'pc')+')</small><input type="number" inputmode="decimal" data-vf="stock" value="'+esc(r.stock||'')+'"></label>':'')
    +(x?'<small class="vnote">'+esc([old?'':tt('was: ','dati: ')+x.name,x.track?tt('stock ','stock ')+fq(x.stock||0):'',x.hide?tt('hidden','nakatago'):'',fp||fc?'🔗 Puhunan':''].filter(Boolean).join(' · '))+'</small>':'')+'</div>'};
   openSheet('<div class="sh-h"><h2>🎨 '+tt('Variants','Variants')+'</h2><button class="x" data-act="close">✕</button></div>'
-  +'<p class="hint">'+tt('Each variant has its own price, cost and stock, and shows as one item in Sell. Category, emoji and add-ons are copied from the item.','May sariling presyo, puhunan at stock ang bawat variant, at isang item lang ang lalabas sa Benta. Kinokopya ang kategorya, emoji at add-ons mula sa item.')+'</p>'
+  +'<p class="hint">'+tt('Each variant has its own price, cost and stock, and shows as one item in Sell. All variants share the picture you pick here. Category and add-ons are copied from the item.','May sariling presyo, puhunan at stock ang bawat variant, at isang item lang ang lalabas sa Benta. Iisa ang larawan ng lahat ng variant, at dito ito pinipili. Kinokopya ang kategorya at add-ons mula sa item.')+'</p>'
   +'<label class="f"><span>'+tt('Item name','Pangalan ng item')+'</span><input type="text" id="vsN" value="'+esc(gn)+'" maxlength="50"></label>'
+  +'<div class="emojis" id="vsE" role="group" aria-label="'+tt('Picture of the item','Larawan ng item')+'">'+EMOJIS.map(e=>'<button type="button" aria-pressed="'+(em===e)+'">'+e+'</button>').join('')+'</div>'
   +'<div id="vsR">'+rows.map(row).join('')+'</div><button type="button" class="btn sec sm" id="vsA">+ '+tt('Add variant','Magdagdag ng variant')+'</button>'
   +(cand.length?'<label class="f"><span>'+tt('Or bring in an item you already have','O isama ang item na mayroon ka na')+'</span><select id="vsX"><option value="">'+tt('— choose —','— pumili —')+'</option>'+cand.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('')+'</select></label><p class="hint">'+tt('It keeps its sales history, stock and barcode.','Kasama pa rin ang sales history, stock at barcode nito.')+'</p>':'')
   +'<button class="btn full" id="vsS" style="margin-top:14px">'+tt('Save variants','I-save ang variants')+'</button>'
   +'<p class="hint">'+tt('To hide or delete a variant, tap ✏️ on its row. Use "Other sizes / prices" in an item instead when the sizes come from the same stock, like 1 pack = 12 pieces.','Para itago o burahin ang variant, pindutin ang ✏️ sa hilera nito. Gamitin ang "Ibang laki / presyo" ng item kapag iisang stock lang, gaya ng 1 pack = 12 piraso.')+'</p>',
   el=>{const g=q=>el.querySelector(q);
    const read=()=>{gn=g('#vsN').value;rows=[...el.querySelectorAll('[data-vr]')].map(d=>{const r=rows[+d.dataset.vr];const f=k=>{const i=d.querySelector('[data-vf='+k+']');return i?i.value:''};return Object.assign({},r,{vn:f('vn'),price:f('price'),cost:f('cost'),stock:f('stock')})})};
+   g('#vsE').onclick=e=>{const b=e.target.closest('button');if(!b)return;em=b.textContent;g('#vsE').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
    g('#vsA').onclick=()=>{read();rows.push({id:'',vn:'',price:'',cost:'',stock:''});draw(true)};
    el.querySelectorAll('[data-vx]').forEach(b=>b.onclick=()=>{read();rows.splice(+b.dataset.vx,1);draw()});
    el.querySelectorAll('[data-ve]').forEach(b=>b.onclick=()=>{const r=rows[+b.dataset.ve];if(r&&P(r.id))itemForm(P(r.id))});
@@ -517,9 +519,9 @@ function varSheet(id){if(!can('items')){toast(tt('Only the owner or manager can 
      if(!fol(x,'p')&&toC(r.price)<=0){at.querySelector('[data-vf=price]').focus();toast(tt('Enter the price of each variant','Ilagay ang presyo ng bawat variant'));return}}
     const vg=tpl.vg||uid();const done=[];
     for(const r of list){const vn=String(r.vn).trim().slice(0,30);let o=r.id?P(r.id):null;
-     if(!o){o={id:uid(),t:Date.now()+done.length,sold:0,stock:0,emoji:tpl.emoji||'🛒',base:tpl.base||'pc',units:[],track:!!tpl.track,low:tpl.low||0,barcode:'',menu:!!tpl.menu,ing:false,recipe:[],mods:(tpl.mods||[]).slice(),sup:tpl.sup||''};st.products.push(o);
+     if(!o){o={id:uid(),t:Date.now()+done.length,sold:0,stock:0,emoji:em,base:tpl.base||'pc',units:[],track:!!tpl.track,low:tpl.low||0,barcode:'',menu:!!tpl.menu,ing:false,recipe:[],mods:(tpl.mods||[]).slice(),sup:tpl.sup||''};st.products.push(o);
       if(o.track&&num(r.stock))await moveStock(Object.assign(o,{name:vName(name,vn),cost:toC(r.cost)}),num(r.stock),'start')}
-     Object.assign(o,{vg,vgn:name,vn,name:vName(name,vn),cat:tpl.cat||'',emoji:tpl.emoji||o.emoji||'🛒'});
+     Object.assign(o,{vg,vgn:name,vn,name:vName(name,vn),cat:tpl.cat||'',emoji:em});
      if(!fol(o,'p'))o.price=toC(r.price);if(!fol(o,'c'))o.cost=toC(r.cost);done.push(o)}
     await saveKV('products');sheetReset();closeSheet();renderAll();toast('✓ '+done.length+' '+tt(done.length===1?'variant saved':'variants saved','variant ang na-save'))}})};
  draw()}
