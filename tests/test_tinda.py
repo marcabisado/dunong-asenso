@@ -689,7 +689,63 @@ async def test_variants_and_categories(new):
     assert await a.ev("document.documentElement.scrollWidth") <= 320
 
 
-TESTS = [test_selling_and_stock, test_extras, test_staff_and_sync, test_old_pin_upgrades, test_hostile_text, test_navigation_and_layout, test_big_store_speed, test_backup_safety, test_puhunan_link, test_variants_and_categories]
+async def test_change_picture_after_save(new):
+    """The picture (emoji) of an item can be changed after the item is saved, for one item and for an item with variants."""
+    a = await new()
+    await a.setup()
+
+    async def pick(e):
+        await a.p.click('#itE button:text-is("%s")' % e); await a.wait(100)
+        eq(await a.ev("document.querySelector('#itE [aria-pressed=true]').textContent"), e, 'picked ' + e)
+
+    async def items_row(pid):
+        await a.ev("closeSheet();go('items')"); await a.wait(100)
+        await a.p.click('#view [data-edit="%s"]' % pid); await a.wait(200)
+
+    # one item, opened from its row in Items, changed twice, and kept after the app is opened again
+    await a.add_item('Kape', 10, 8, 50)
+    kid = await a.pid('Kape')
+    await items_row(kid); await pick('☕'); await a.p.click('#itSave'); await a.wait(250)
+    eq(await a.ev("id=>P(id).emoji", kid), '☕', 'first change')
+    await items_row(kid)
+    eq(await a.ev("document.querySelector('#itE [aria-pressed=true]').textContent"), '☕', 'form shows the saved picture')
+    await pick('🍵'); await a.p.click('#itSave'); await a.wait(250)
+    eq(await a.ev("id=>P(id).emoji", kid), '🍵', 'second change')
+    await a.ev("closeSheet();go('sell')")
+    eq(await a.ev("id=>document.querySelector('#sellGrid [data-item=\"'+id+'\"] .em').textContent", kid), '🍵', 'Sell tile')
+    await a.p.reload(); await a.wait(600)
+    eq(await a.ev("id=>P(id).emoji", kid), '🍵', 'kept after opening again')
+
+    # an item with variants: the picture is shared, and can be changed from a variant or from the Variants panel
+    await a.add_item('Halo-Halo', 65, 30, 20)
+    hid = await a.pid('Halo-Halo')
+    await items_row(hid); await pick('🍧' if await a.ev("EMOJIS.includes('🍧')") else '🍦')
+    await a.p.click('#itVA'); await a.wait(250)
+    await a.p.fill('[data-vr="0"] [data-vf=vn]', 'Ube')
+    await a.p.click('#vsA'); await a.p.fill('[data-vr="1"] [data-vf=vn]', 'Choco'); await a.p.fill('[data-vr="1"] [data-vf=price]', '68')
+    await a.p.click('#vsS'); await a.wait(300)
+    first = await a.ev("id=>P(id).emoji", hid)
+    eq(await a.ev("st.products.filter(p=>p.vg).map(p=>p.emoji)"), [first, first], 'variants share the picture')
+    # from a variant's own form
+    await a.ev("closeSheet();go('items')"); await a.wait(100)
+    cid = await a.pid('Halo-Halo – Choco')
+    await a.p.click('#view [data-edit="%s"]' % cid); await a.wait(200)
+    await pick('🍰'); await a.p.click('#itSave'); await a.wait(250)
+    eq(await a.ev("st.products.filter(p=>p.vg).map(p=>p.emoji)"), ['🍰', '🍰'], 'changed from a variant')
+    await a.ev("closeSheet();go('items')"); await a.wait(100)
+    eq(await a.ev("document.querySelector('#view [data-vgrp] .em').textContent"), '🍰', 'Items row of the item')
+    await a.ev("go('sell')")
+    eq(await a.ev("document.querySelector('#sellGrid [data-vg] .em').textContent"), '🍰', 'Sell tile of the item')
+    # from the Variants panel (the item's own row in Items)
+    await a.ev("go('items')"); await a.wait(100)
+    await a.p.click('#view [data-vgrp]'); await a.wait(200)
+    await pick('🍮'); await a.p.click('#vsS'); await a.wait(300)
+    eq(await a.ev("st.products.filter(p=>p.vg).map(p=>p.emoji)"), ['🍮', '🍮'], 'changed from the Variants panel')
+    await a.p.reload(); await a.wait(600)
+    eq(await a.ev("st.products.filter(p=>p.vg).map(p=>p.emoji)"), ['🍮', '🍮'], 'variants kept after opening again')
+
+
+TESTS = [test_selling_and_stock, test_extras, test_staff_and_sync, test_old_pin_upgrades, test_hostile_text, test_navigation_and_layout, test_big_store_speed, test_backup_safety, test_puhunan_link, test_variants_and_categories, test_change_picture_after_save]
 
 
 async def main():
