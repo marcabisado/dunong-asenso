@@ -108,8 +108,14 @@ function clean(d){
 let S=load();
 let saveT=0,dirty=false;
 function save(){dirty=true;clearTimeout(saveT);saveT=setTimeout(saveNow,250)}
-function saveNow(quiet){clearTimeout(saveT);dirty=false;if(!quiet)S.meta.changes=String((+S.meta.changes||0)+1);try{localStorage.setItem(SK,JSON.stringify(S));if(!quiet&&typeof bkBar==='function'){bkBar();protect()}}catch(e){toast(L('Hindi na-save: puno na ang storage ng browser. Mag-backup at magbura ng luma.','Not saved: the browser storage is full. Make a backup and delete old items.'))}}
+function saveNow(quiet){clearTimeout(saveT);dirty=false;if(!quiet)S.meta.changes=String((+S.meta.changes||0)+1);try{localStorage.setItem(SK,JSON.stringify(S));linkFeed();if(!quiet&&typeof bkBar==='function'){bkBar();protect()}}catch(e){toast(L('Hindi na-save: puno na ang storage ng browser. Mag-backup at magbura ng luma.','Not saved: the browser storage is full. Make a backup and delete old items.'))}}
 window.addEventListener('pagehide',()=>{if(dirty)saveNow()});
+// live link to Tinda: after every save, each product's cost and price (centavos) is left in this browser for Tinda,
+// which copies them to the items linked to these products (/shared/asenso-safe.js, feedWrite)
+function linkFeed(){try{if(!A||!A.feedWrite)return;const items=[];
+  sells().forEach(p=>{const r=compute(p);if(!r.ok||!isFinite(r.cpu)||!isFinite(r.price)||r.price<=0)return;
+    items.push({id:p.id,name:String(p.name||'—').slice(0,80),per:r.perPack,cost:Math.max(0,Math.round(r.cpu*100)),price:Math.round(r.price*100)})});
+  A.feedWrite(items)}catch(e){}}
 // another tab changed the records: reload them so this tab never writes over newer data
 window.addEventListener('storage',e=>{if(e.key!==SK)return;S=load();if(cur&&!PROD(cur))closeEditor(true);renderAll()});
 const ING=id=>S.ings.find(i=>i.id===id);
@@ -643,7 +649,7 @@ $('xcsv').addEventListener('click',()=>{
 $('xtinda').addEventListener('click',()=>{
   const rows=[['Name','Category','Price','Cost','Stock','Low stock','Barcode','Unit']];
   sells().forEach(p=>{const r=compute(p);if(!r.ok)return;rows.push([(p.name||'—')+(r.perPack>1?' ('+r.perPack+' pcs)':''),'Puhunan',r2(r.price),r2(r.cpu),'','','',r.perPack>1?'pack':'pc'])});
-  dl('puhunan-para-sa-tinda-'+stamp()+'.csv',csv(rows),'text/csv');toast(L('I-import ito sa Tinda › Paninda › Import.','Import this in Tinda › Items › Import.'));
+  dl('puhunan-para-sa-tinda-'+stamp()+'.csv',csv(rows),'text/csv');toast(L('I-import ito sa Tinda › Iba pa › Mag-import.','Import this in Tinda › More › Import.'));
 });
 $('wipe').addEventListener('click',async()=>{if(await ask(L('Burahin ang LAHAT ng produkto, sangkap at gastos sa phone na ito? Mag-backup muna kung kailangan.','Delete ALL products, ingredients and costs on this phone? Make a backup first if needed.'),L('Burahin lahat','Delete all'))){S=blank();saveNow();if(cur)closeEditor(true);renderAll();toast(L('Nabura lahat.','Everything deleted.'))}});
 
@@ -750,6 +756,11 @@ function protect(){if(persisted!==null||!hasData()||!navigator.storage||!navigat
   navigator.storage.persisted().then(x=>x||navigator.storage.persist()).then(x=>{persisted=!!x;bkInfo()}).catch(()=>{})}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;bkInfo()});
 window.addEventListener('appinstalled',()=>{installEvt=null;bkInfo()});
+// how many products are linked in Tinda on this browser (read-only look at Tinda's records)
+let tindaT=null;
+function linkInfo(t){if(t!==undefined)tindaT=t;t=tindaT;const box=$('tlink');if(!box)return;const ids=new Set(S.prods.map(p=>p.id));
+  const n=t&&Array.isArray(t.products)?t.products.filter(x=>x&&x.pz&&ids.has(x.pz.id)).length:0;
+  box.hidden=!n;box.textContent=n?'✓ '+n+L(' produkto ang naka-link sa Tinda. Kusang sumusunod doon ang puhunan at presyo nila.',n===1?' product is linked in Tinda. Its cost and price follow this app there by themselves.':' products are linked in Tinda. Their cost and price follow this app there by themselves.'):''}
 function bkInfo(){
   const box=$('bkinfo');if(!box)return;const d=S.meta.lastBk,n=daysSince(d);
   let h='<p>'+(d?L('Huling backup: ','Last backup: ')+esc(d)+' ('+(n===0?L('ngayon','today'):n+L(' araw na',' days ago'))+')':'⚠ '+L('Wala pang backup.','No backup yet.'))+'</p>';
@@ -758,7 +769,7 @@ function bkInfo(){
   if(standalone())h+='<p>✓ '+L('Naka-install sa home screen.','Installed on the home screen.')+'</p>';
   else if(installEvt)h+='<p><button type="button" class="ghost" id="inst">📲 '+L('I-install sa home screen','Install on the home screen')+'</button></p>';
   else if(isIOS)h+='<p>📲 '+L('Sa iPhone, buksan ito sa Safari, pindutin ang Share, saka "Add to Home Screen". Kapag hindi naka-install, puwedeng burahin ng Safari ang records kung mga 7 araw na hindi nabubuksan.','On iPhone, open this in Safari, tap Share, then "Add to Home Screen". If not installed, Safari may clear the records after about 7 days without opening it.')+'</p>';
-  box.innerHTML=h;
+  box.innerHTML=h;linkInfo();
 }
 function bkBar(){
   const b=$('bkbar');if(!b)return;
@@ -861,9 +872,10 @@ function loadSample(){
 }
 
 // test hook: pure costing functions, read-only
-window.PUHUNAN={amt,convert,lineCost,roundUp,compute:p=>compute(p),state:()=>S,bizBE:()=>bizBE(),quick:q=>quick(q),checkPop:()=>checkPop()};
+window.PUHUNAN={amt,convert,lineCost,roundUp,compute:p=>compute(p),state:()=>S,bizBE:()=>bizBE(),quick:q=>quick(q),checkPop:()=>checkPop(),linkFeed:()=>linkFeed()};
 
 takeShared();applyLang();if(hasData())setTimeout(checkPop,600);// only for records that were there when the page opened, never over a product just started
-if(A)A.readTinda().then(t=>{tindaHas=!!t;bkInfo()});
+linkFeed();
+if(A)A.readTinda().then(t=>{tindaHas=!!t;bkInfo();linkInfo(t)});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();

@@ -515,7 +515,63 @@ async def test_backup_safety(new):
         assert not r, (js, r)
 
 
-TESTS = [test_selling_and_stock, test_extras, test_staff_and_sync, test_old_pin_upgrades, test_hostile_text, test_navigation_and_layout, test_big_store_speed, test_backup_safety]
+async def test_puhunan_link(new):
+    """Live link: a Tinda item linked to a Puhunan product follows its cost and price on the same phone and browser."""
+    a = await new()
+    await a.p.goto(PUH)
+    await a.ev("localStorage.setItem('puhunan-v1',JSON.stringify({meta:{seen:'1',nopop:'1'}}))")
+    await a.p.reload(); await a.wait(300)
+    await a.p.click('#sample'); await a.wait(300)
+    feed = await a.ev("JSON.parse(localStorage.getItem('asenso-link'))")
+    assert len(feed['items']) == 1 and feed['items'][0]['price'] == 9900 and feed['items'][0]['cost'] == 6156, feed
+    name = feed['items'][0]['name']
+    await a.setup()
+    await a.add_item(name + ' (4 pcs)', 95, 60)  # as made by the old CSV import
+    await a.add_item('Kape', 12, 8)
+    # the same-name item is picked; saving links it and copies Puhunan's cost and price
+    await a.ev("closeSheet();go('more')"); await a.p.click('[data-act=pzlink]'); await a.wait(150)
+    assert await a.p.input_value('[data-pz="0"]') == await a.pid(name + ' (4 pcs)'), 'same-name item picked'
+    await a.p.click('#pzGo'); await a.wait(300)
+    p = await a.ev("st.products.find(x=>x.pz)")
+    assert p and p['price'] == 9900 and p['cost'] == 6156, p
+    assert await a.ev("P(st.products.find(x=>x.name==='Kape').id).pz") is None, 'other items stay unlinked'
+    # live: Puhunan open in another tab changes the price, and Tinda follows without a reload
+    pu = await a.p.context.new_page()
+    await pu.goto(PUH); await pu.wait_for_timeout(300)
+    await pu.evaluate("PUHUNAN.state().prods[0].price='120';PUHUNAN.linkFeed()")
+    await a.wait(500)
+    assert await a.ev("st.products.find(x=>x.pz).price") == 12000, 'price followed Puhunan live'
+    await pu.close()
+    # the item form shows the link; a followed value cannot be typed over, and price following can be turned off
+    await a.ev("closeSheet();go('items')")
+    assert '🔗' in await a.p.inner_text('#view')
+    await a.p.click('[data-edit="%s"]' % p['id']); await a.wait(150)
+    assert await a.ev("document.getElementById('itP').readOnly&&document.getElementById('itK').readOnly")
+    await a.p.uncheck('#itZP'); await a.p.fill('#itP', '125'); await a.p.click('#itSave'); await a.wait(250)
+    # Puhunan changes again while Tinda is closed: on opening, the cost follows and the own price stays
+    await a.p.goto(PUH); await a.wait(300)
+    await a.ev("PUHUNAN.state().ings[0].price=String(+PUHUNAN.state().ings[0].price*3);PUHUNAN.state().prods[0].price='130';PUHUNAN.linkFeed()")
+    cost = await a.ev("JSON.parse(localStorage.getItem('asenso-link')).items[0].cost")
+    await a.p.goto(URL); await a.wait(500)
+    q = await a.ev("st.products.find(x=>x.pz)")
+    assert q['price'] == 12500 and q['cost'] == cost and q['pz']['p'] is False, q
+    # an older Puhunan list (as on a synced phone with an older copy) never puts back old values
+    await a.ev("(()=>{const f=JSON.parse(localStorage.getItem('asenso-link'));f.at=1;f.items[0].cost=1;localStorage.setItem('asenso-link',JSON.stringify(f))})()")
+    await a.ev("pzApply()"); await a.wait(100)
+    assert await a.ev("st.products.find(x=>x.pz).cost") == cost, 'older list ignored'
+    # a Puhunan product can be added as a new item, and a link can be removed
+    await a.ev("go('more')"); await a.p.click('[data-act=pzlink]'); await a.wait(150)
+    await a.p.select_option('[data-pz="0"]', '+'); await a.p.click('#pzGo'); await a.wait(300)
+    assert await a.ev("st.products.filter(x=>x.pz).length") == 1, 'one item per Puhunan product'
+    n = await a.ev("st.products.find(x=>x.pz)")
+    assert n['id'] != p['id'] and n['base'] == 'pack' and n['cat'] == 'Puhunan' and n['price'] == 13000, n
+    # layout at 320px
+    await a.p.set_viewport_size({'width': 320, 'height': 700})
+    await a.ev("go('more')"); await a.p.click('[data-act=pzlink]'); await a.wait(150)
+    assert await a.ev("document.documentElement.scrollWidth") <= 320
+
+
+TESTS = [test_selling_and_stock, test_extras, test_staff_and_sync, test_old_pin_upgrades, test_hostile_text, test_navigation_and_layout, test_big_store_speed, test_backup_safety, test_puhunan_link]
 
 
 async def main():

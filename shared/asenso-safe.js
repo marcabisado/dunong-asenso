@@ -1,7 +1,8 @@
 /* Dunong Asenso: keeping records safe. Made by Dunong (https://dunong.org).
    Shared by Puhunan and Tinda, which live on the same site and so can see each other's records on the same phone.
    This file only builds text, reads records and packs backup files. Each app shows the text in its own panels
-   and saves only through its own code: nothing here writes to Tinda's database. */
+   and saves only through its own code: nothing here writes to Tinda's database. The one thing it writes is the
+   short cost and price list that Puhunan leaves for Tinda (see "live link" below), kept apart from both apps' records. */
 "use strict";
 (function(){
 const LK='asenso-lang',BK='asenso-bk',PK='puhunan-v1',D=864e5;
@@ -31,6 +32,18 @@ function readTinda(){return new Promise(res=>{let r,done=false;const end=v=>{if(
     for(const s of T_RECS)d[s]=names.includes(s)?await all(s):[];
     db.close();end(d.settings.setup&&(d.products.length||d.sales.length||d.customers.length||d.credit.length)?d:null)}
    catch(e){try{db.close()}catch(x){}end(null)}}})}
+
+/* ---------- live link: Puhunan's costs and prices, followed by linked Tinda items ---------- */
+/* After every save, Puhunan leaves each product's cost and price here, in centavos. Tinda reads the list when it
+   opens, when it comes back to the screen and when Puhunan saves in another tab, and copies the values to the items
+   that are linked to a Puhunan product. "at" changes only when a cost or price changes, so Tinda can tell old
+   values from new ones. */
+const FK='asenso-link';
+function feedRead(){try{const d=JSON.parse(localStorage.getItem(FK)||'null');if(!d||typeof d!=='object'||!Array.isArray(d.items))return null;
+  const c=v=>{const n=Math.round(+v);return isFinite(n)&&n>0?Math.min(n,1e9):0};
+  return{at:+d.at||0,items:d.items.slice(0,500).filter(x=>x&&typeof x.id==='string'&&x.id).map(x=>({id:x.id.slice(0,40),name:String(x.name==null?'':x.name).slice(0,80),per:Math.max(1,Math.min(10000,Math.round(+x.per)||1)),cost:c(x.cost),price:c(x.price)}))}}catch(e){return null}}
+function feedWrite(items){try{const old=feedRead();const sig=JSON.stringify(items);if(old&&JSON.stringify(old.items)===sig)return;
+  localStorage.setItem(FK,JSON.stringify({v:1,at:Math.max(Date.now(),old?old.at+1:0),items}))}catch(e){}}
 
 /* ---------- one backup file for both apps ---------- */
 function pack(from,puhunan,tinda){return{app:'dunong-asenso',v:1,at:Date.now(),from,puhunan:puhunan||null,tinda:tinda||null}}
@@ -105,5 +118,5 @@ const notFound=other=>T('Walang nakitang '+appName(other)+' records sa browser n
 /* Small styles for the shared text; colours come from each app's own page. */
 try{const s=document.createElement('style');s.textContent='.as-lead{margin:0 0 10px;line-height:1.5}.as-list,.as-steps{margin:0 0 12px;padding-left:22px;line-height:1.5}.as-list li,.as-steps li{margin:0 0 6px}.as-stop{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px;font-size:15px;line-height:1.4}.as-stop input{width:22px;height:22px;flex:none;margin:1px 0 0}';document.head.appendChild(s)}catch(e){}
 
-window.AsensoSafe={T,lang,readPuhunan,readTinda,pack,unpack,isLocked,lock,unlock,fileName,noteBackup,lastShared,due,age,level,statusText,popupHTML,popupTitle,moveHTML,notFound,L,GUIDE,isIOS,standalone,D};
+window.AsensoSafe={T,lang,readPuhunan,readTinda,feedRead,feedWrite,pack,unpack,isLocked,lock,unlock,fileName,noteBackup,lastShared,due,age,level,statusText,popupHTML,popupTitle,moveHTML,notFound,L,GUIDE,isIOS,standalone,D};
 })();

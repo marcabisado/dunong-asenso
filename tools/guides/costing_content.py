@@ -694,7 +694,8 @@ GUIDES=[
 <li>Nasa phone mo lang ang records. Pindutin ang <b>Backup</b> paminsan-minsan at itago ang file sa Google Drive o Messenger. Sa phone, puwede itong ipadala nang diretso. Gamitin ang <b>Ibalik ang backup</b> sa bagong phone.</li>
 <li>Kapag 7 araw nang walang backup at may mga binago ka, magpapaalala ang Puhunan.</li>
 <li>I-install ito sa home screen. Sa iPhone, puwedeng burahin ng Safari ang records ng website kung mga 7 araw na hindi nabubuksan, maliban kung naka-add sa Home Screen.</li>
-<li>Ang <b>I-export para sa Tinda</b> ay gumagawa ng CSV na may presyo at puhunan ng bawat produkto, na puwedeng i-import sa <a href="/tinda/">Tinda</a>, ang libreng POS ng Dunong Asenso.</li>
+<li><b>Live na link sa Tinda:</b> kung gamit mo rin ang <a href="/tinda/">Tinda</a>, ang libreng POS ng Dunong Asenso, sa parehong phone at browser, buksan sa Tinda ang <b>Iba pa › Ikabit sa Puhunan</b> at piliin ang item na katapat ng bawat produkto. Pagkatapos, kusang susunod sa Tinda ang bagong puhunan at presyo tuwing may binago ka sa Puhunan, gaya ng presyo ng sangkap. Para manatili ang sarili mong presyo sa isang item, i-off ang <b>Kunin ang presyo mula sa Puhunan</b> sa item na iyon.</li>
+<li>Ang <b>I-export para sa Tinda</b> ay gumagawa ng CSV na may presyo at puhunan ng bawat produkto, para sa Tinda na nasa ibang phone o browser. I-import ito sa Tinda › Iba pa › Mag-import.</li>
 </ul>
 ''',
   'faq':[('Libre ba ang Puhunan?','Oo, libre at walang sign-up.'),
@@ -751,7 +752,8 @@ GUIDES=[
 <li>Records stay on your phone. Tap <b>Backup</b> now and then and keep the file in Google Drive or Messenger. On a phone you can send it straight there. Use <b>Restore a backup</b> on a new phone.</li>
 <li>After 7 days without a backup, if you have made changes, Puhunan reminds you.</li>
 <li>Install it on your home screen. On iPhone, Safari may clear a website's records after about 7 days without opening it, unless it is added to the Home Screen.</li>
-<li><b>Export for Tinda</b> makes a CSV with the price and cost of each product that you can import into <a href="/tinda/">Tinda</a>, the free POS from Dunong Asenso.</li>
+<li><b>Live link to Tinda:</b> if you also use <a href="/tinda/">Tinda</a>, the free POS from Dunong Asenso, on the same phone and browser, open <b>More › Link with Puhunan</b> in Tinda and pick the item that matches each product. After that, Tinda follows every new cost and price by itself whenever you change something in Puhunan, such as an ingredient price. To keep your own price on an item, turn off <b>Take the price from Puhunan</b> on that item.</li>
+<li><b>Export for Tinda</b> makes a CSV with the price and cost of each product, for Tinda on another phone or browser. Import it in Tinda › More › Import.</li>
 </ul>
 ''',
   'faq':[('Is Puhunan free?','Yes, free and with no sign-up.'),
