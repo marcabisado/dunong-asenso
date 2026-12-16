@@ -788,7 +788,47 @@ async def test_items_sorted_az(new):
     assert 'best sellers' in await a.p.inner_text('#sellSort'), 'choice kept'
 
 
-TESTS = [test_selling_and_stock, test_extras, test_staff_and_sync, test_old_pin_upgrades, test_hostile_text, test_navigation_and_layout, test_big_store_speed, test_backup_safety, test_puhunan_link, test_variants_and_categories, test_change_picture_after_save, test_items_sorted_az]
+async def test_sheet_drag_keeps_entry(new):
+    """Dragging to select text in a panel and letting go outside it keeps the panel open; a tap outside asks first when something was typed."""
+    for w, h in [(1280, 800), (400, 820)]:
+        a = await new(w, h)
+        await a.setup()
+        await a.ev("closeSheet();itemForm()"); await a.wait(150)
+        await a.p.fill('#itN', 'Halo-Halo Special'); await a.p.fill('#itP', '85')
+        box = await a.p.locator('#itN').bounding_box()
+        inner = await a.p.locator('#sheetIn').bounding_box()
+        # press inside the name, drag up past the panel's top edge onto the dark area, let go
+        await a.p.mouse.move(box['x'] + box['width'] - 6, box['y'] + box['height'] / 2)
+        await a.p.mouse.down()
+        await a.p.mouse.move(box['x'] + 10, box['y'] + box['height'] / 2, steps=5)
+        await a.p.mouse.move(8, max(2, inner['y'] - 10), steps=5)
+        await a.p.mouse.up(); await a.wait(150)
+        assert await a.ev("!$('#sheet').hidden"), f'panel stays open after a drag ({w}px)'
+        eq(await a.p.input_value('#itN'), 'Halo-Halo Special', 'entry kept after a drag')
+        assert await a.ev("$('#dlg').hidden"), 'no question after a drag'
+        # a plain tap outside, after typing, asks first; Keep editing keeps it all
+        await a.p.mouse.click(8, max(2, inner['y'] - 10)); await a.wait(150)
+        assert not await a.ev("$('#dlg').hidden"), 'asks before closing a typed entry'
+        await a.no()
+        assert await a.ev("!$('#sheet').hidden"), 'Keep editing keeps the panel'
+        eq(await a.p.input_value('#itP'), '85', 'price kept')
+        # Escape asks too
+        await a.p.keyboard.press('Escape'); await a.wait(150)
+        assert not await a.ev("$('#dlg').hidden"), 'Escape asks before closing a typed entry'
+        await a.no()
+        assert await a.ev("!$('#sheet').hidden"), 'still open after Escape and Keep editing'
+        # Close really closes, and nothing was saved
+        await a.p.mouse.click(8, max(2, inner['y'] - 10)); await a.wait(150)
+        await a.yes()
+        assert await a.ev("$('#sheet').hidden"), 'Close closes the panel'
+        eq(await a.ev("st.products.length"), 0, 'nothing saved')
+        # a panel with nothing typed closes on a tap outside without a question
+        await a.ev("itemForm()"); await a.wait(150)
+        await a.p.mouse.click(8, max(2, inner['y'] - 10)); await a.wait(150)
+        assert await a.ev("$('#sheet').hidden && $('#dlg').hidden"), 'untouched panel closes at once'
+
+
+TESTS = [test_selling_and_stock, test_extras, test_staff_and_sync, test_old_pin_upgrades, test_hostile_text, test_navigation_and_layout, test_big_store_speed, test_backup_safety, test_puhunan_link, test_variants_and_categories, test_change_picture_after_save, test_items_sorted_az, test_sheet_drag_keeps_entry]
 
 
 async def main():
