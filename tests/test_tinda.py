@@ -147,6 +147,8 @@ async def test_extras(new):
     assert ['Lucky Me Pancit Canton, Original', 1500, True, 40, 'pc'] in prods, prods
     assert ['T-shirt – M / Red', 16000, True, 4, 'pc'] in prods and ['Bigas', 5800, True, 25.5, 'kg'] in prods, prods
     eq(await a.ev("st.products.find(p=>p.name==='Kapeng Barako').recipe.map(r=>r.qty)"), [10], 'composite became recipe')
+    eq(await a.ev("st.products.filter(p=>p.vg).map(p=>[p.vgn,p.vn])"), [['T-shirt', 'S / Red'], ['T-shirt', 'M / Red']], 'Loyverse variants came in as variants')
+    eq(await a.ev("new Set(st.products.filter(p=>p.vg).map(p=>p.vg)).size"), 1, 'one variant group')
     await a.p.click('.sh-in [data-act=close]'); await a.wait(150)
     assert await a.ev("document.querySelector('#sheet').hidden"), 'import done closes instead of going back to the preview'
     await a.ev("importSheet()"); await a.p.set_input_files('#imF', os.path.join(here, 'loyverse_customers.csv')); await a.wait(300)
@@ -296,14 +298,16 @@ async def test_hostile_text(new):
     await a.ev("""async X=>{window.__X=X;
       st.suppliers.push({id:'s1',t:1,name:X,phone:X,note:X});
       st.mods.push({id:'m1',t:1,name:X,opts:[{id:'o1',name:X,price:500}]});
-      st.products.push({id:'p1',t:1,name:X,emoji:X,cat:X,price:1000,cost:500,base:X,units:[{id:'u1',label:X,price:900,qty:2}],track:true,stock:0,low:5,barcode:X,mods:['m1'],sup:'s1',recipe:[],sold:0});
+      st.products.push({id:'p1',t:1,name:X,emoji:X,cat:X,price:1000,cost:500,base:X,units:[{id:'u1',label:X,price:900,qty:2}],track:true,stock:0,low:5,barcode:X,mods:['m1'],sup:'s1',recipe:[],sold:0,vg:X,vgn:X,vn:X});
+      st.products.push({id:'p2',t:2,name:X,emoji:X,cat:X,price:1200,cost:0,base:X,units:[],track:false,stock:0,low:0,barcode:'',mods:[],recipe:[],sold:0,vg:X,vgn:X,vn:X+'2'});
+      st.settings.cats=[X,'Inumin'];
       await moveStock(P('p1'),20,'start',{note:X,reason:'other'});
       st.customers.push({id:'c1',t:1,name:X,phone:X,note:X,limit:0,pts0:500});
       st.settings.address=X;st.settings.phone=X;st.settings.footer=X;st.settings.loyalty={on:true,pct:5};
       for(const k of LISTS)await saveKV(k);await saveKV('settings');renderAll()}""", X)
-    steps = ["go('sell')", "tapItem(P('p1'))", "closeSheet();addToCart(P('p1'),unitsOf(P('p1'))[1],1,[{id:'o1',name:window.__X,price:500}])",
+    steps = ["go('sell')", "document.querySelector('#sellGrid [data-vg]').click()", "varPickSheet(window.__X)", "closeSheet();tapItem(P('p1'))", "closeSheet();addToCart(P('p1'),unitsOf(P('p1'))[1],1,[{id:'o1',name:window.__X,price:500}])",
              "order.cid='c1';order.note=window.__X;order.pay='utang';checkoutSheet()", "document.querySelector('#oDone').click()",
-             "closeSheet();go('credit')", "custSheet('c1')", "closeSheet();go('items')", "itemForm(P('p1'))", "restockForm(P('p1'))", "adjustForm(P('p1'))",
+             "closeSheet();go('credit')", "custSheet('c1')", "closeSheet();go('items')", "itemForm(P('p1'))", "varSheet('p1')", "catSheet()", "closeSheet();itemsCat=window.__X;renderItems();itemForm(P('p1'))", "restockForm(P('p1'))", "adjustForm(P('p1'))",
              "countSheet()", "invHistSheet()", "valuationSheet()", "suppliersSheet()", "supView(SUP('s1'))", "ordersSheet()",
              "orderForm({sup:'s1',lines:[{pid:'p1',qty:2,cost:500}]})", "labelsSheet()", "modsSheet()", "modForm(st.mods[0])", "historySheet()",
              "receiptSheet(st.sales[0])", "refundSheet(st.sales[0])", "closeSheet();go('report')", "insightsSheet()", "closeSheet();go('more')", "settingsSheet()",
@@ -571,7 +575,121 @@ async def test_puhunan_link(new):
     assert await a.ev("document.documentElement.scrollWidth") <= 320
 
 
-TESTS = [test_selling_and_stock, test_extras, test_staff_and_sync, test_old_pin_upgrades, test_hostile_text, test_navigation_and_layout, test_big_store_speed, test_backup_safety, test_puhunan_link]
+async def test_variants_and_categories(new):
+    """Variants of one item (own price and stock, one tile in Sell) and the owner's own categories with a filter."""
+    a = await new()
+    await a.setup()
+    await a.add_item('Halo-Halo', 65, 30, 20)
+    hid = await a.pid('Halo-Halo')
+    # the item becomes the first variant; two more are added in the variants table
+    await a.ev("id=>{closeSheet();go('items');itemForm(P(id))}", hid)
+    await a.p.click('#itVA'); await a.wait(250)
+    await a.p.fill('[data-vr="0"] [data-vf=vn]', 'Buko Pandan')
+    await a.p.click('#vsA'); await a.p.fill('[data-vr="1"] [data-vf=vn]', 'Ube'); await a.p.fill('[data-vr="1"] [data-vf=price]', '70'); await a.p.fill('[data-vr="1"] [data-vf=stock]', '10')
+    await a.p.click('#vsA'); await a.p.fill('[data-vr="2"] [data-vf=vn]', 'Choco'); await a.p.fill('[data-vr="2"] [data-vf=price]', '68')
+    # a variant needs a name, and two variants cannot share one
+    await a.p.click('#vsA'); await a.p.fill('[data-vr="3"] [data-vf=price]', '60'); await a.p.click('#vsS'); await a.wait(200)
+    eq(await a.ev("st.products.length"), 1, 'nameless variant not saved')
+    await a.p.fill('[data-vr="3"] [data-vf=vn]', 'ube'); await a.p.click('#vsS'); await a.wait(200)
+    eq(await a.ev("st.products.length"), 1, 'same-name variant not saved')
+    await a.p.click('[data-vx="3"]')
+    await a.p.click('#vsS'); await a.wait(300)
+    eq(await a.ev("st.products.map(p=>[p.name,p.vgn,p.vn,p.price,p.track,p.stock])"),
+       [['Halo-Halo – Buko Pandan', 'Halo-Halo', 'Buko Pandan', 6500, True, 20], ['Halo-Halo – Ube', 'Halo-Halo', 'Ube', 7000, True, 10], ['Halo-Halo – Choco', 'Halo-Halo', 'Choco', 6800, True, 0]], 'variants')
+    eq(await a.ev("new Set(st.products.map(p=>p.vg)).size"), 1, 'one group')
+    eq(await a.ev("id=>P(id).vn", hid), 'Buko Pandan', 'the item kept its record (and its history)')
+    # Sell: one tile; tapping it asks which one, and only that variant's stock goes down
+    await a.ev("closeSheet();go('sell')")
+    eq(await a.ev("document.querySelectorAll('#sellGrid [data-vg]').length"), 1, 'one tile for the variants')
+    eq(await a.ev("document.querySelectorAll('#sellGrid [data-item]').length"), 0, 'no separate tiles')
+    await a.p.click('#sellGrid [data-vg]'); await a.wait(150)
+    await a.p.click('[data-vpick]:has-text("Ube")'); await a.wait(150)
+    eq(await a.ev("cart.map(c=>[c.name,c.price,c.g])"), [['Halo-Halo – Ube', 7000, 'Halo-Halo']], 'cart')
+    eq(await a.ev("document.querySelector('#sellGrid [data-vg] .qn').textContent"), '1', 'count on the tile')
+    await a.p.click('#cartBtn'); await a.wait(150)
+    if await a.p.query_selector('#soS'):
+        await a.p.fill('#soS', '500'); await a.p.click('#soGo'); await a.wait(200)
+    await a.p.click('#oDone'); await a.wait(400)
+    eq(await a.ev("st.products.map(p=>p.stock)"), [20, 9, 0], 'only Ube stock went down')
+    eq(await a.ev("st.sales[0].items[0].g"), 'Halo-Halo', 'the sale keeps the item name')
+    await a.ev("closeSheet();sellQ='ube';renderSell()")
+    eq(await a.ev("[...document.querySelectorAll('#sellGrid [data-item] .nm')].map(t=>t.textContent)"), ['Halo-Halo – Ube'], 'search finds the variant')
+    await a.ev("sellQ='';renderSell()")
+    # Report: best sellers by variant or by item
+    await a.ev("closeSheet();repPeriod='today';go('report')")
+    assert 'Halo-Halo – Ube ×1' in await a.p.inner_text('#view')
+    await a.p.click('[data-rby=i]'); await a.wait(100)
+    assert 'Halo-Halo ×1' in await a.p.inner_text('#view')
+    # the item name is shared: renaming it in one variant renames them all
+    await a.ev("id=>{go('items');itemForm(P(id))}", await a.pid('Halo-Halo – Ube'))
+    eq(await a.ev("[...document.querySelectorAll('[data-vsib]')].map(b=>b.textContent)"), ['Buko Pandan', 'Ube', 'Choco'], 'variant chips')
+    await a.p.fill('#itN', 'Halo-halo Special'); await a.p.click('#itSave'); await a.wait(250)
+    eq(await a.ev("st.products.map(p=>p.name)"), ['Halo-halo Special – Buko Pandan', 'Halo-halo Special – Ube', 'Halo-halo Special – Choco'], 'item name shared')
+    # Items: one row for the item and its variants under it
+    await a.ev("closeSheet();go('items')")
+    eq(await a.ev("[document.querySelectorAll('#view [data-vgrp]').length,document.querySelectorAll('#view .li.sub').length]"), [1, 3], 'item with its variants')
+    # an item you already have can be brought in as a variant, with its sales and stock
+    await a.add_item('Halo-halo Special Mango', 75)
+    mid = await a.pid('Halo-halo Special Mango')
+    await a.ev("closeSheet();go('items')"); await a.p.click('#view [data-vgrp]'); await a.wait(150)
+    await a.p.select_option('#vsX', mid); await a.wait(100)
+    eq(await a.p.input_value('[data-vr="3"] [data-vf=vn]'), 'Mango', 'variant name guessed')
+    await a.p.click('#vsS'); await a.wait(300)
+    eq(await a.ev("id=>[P(id).name,P(id).vg===st.products[0].vg]", mid), ['Halo-halo Special – Mango', True], 'brought in')
+    # a variant can become a separate item again
+    await a.ev("id=>{closeSheet();itemForm(P(id))}", mid); await a.p.click('#itVX'); await a.yes(); await a.wait(200)
+    eq(await a.ev("id=>[P(id).name,!!P(id).vg]", mid), ['Halo-halo Special – Mango', False], 'separate again')
+
+    # categories: a new one from the item form
+    await a.ev("closeSheet();itemForm()"); await a.p.fill('#itN', 'Leche Flan'); await a.p.fill('#itP', '50'); await a.p.uncheck('#itT')
+    await a.p.select_option('#itC', '__new'); await a.answer('Panghimagas')
+    eq(await a.p.input_value('#itC'), 'Panghimagas', 'new category picked')
+    await a.p.click('#itSave'); await a.wait(250)
+    lid = await a.pid('Leche Flan')
+    eq(await a.ev("id=>P(id).cat", lid), 'Panghimagas', 'item category')
+    # filter Items by category
+    await a.ev("closeSheet();go('items')")
+    await a.p.click('[data-icat="Panghimagas"]'); await a.wait(100)
+    eq(await a.ev("[...document.querySelectorAll('#view [data-edit]')].map(b=>b.dataset.edit)"), [lid], 'filtered by category')
+    await a.p.click('[data-icat="__none"]'); await a.wait(100)
+    eq(await a.ev("document.querySelectorAll('#view [data-edit]').length"), await a.ev("st.products.filter(p=>!p.cat).length"), 'items with no category')
+    assert await a.ev("st.products.filter(p=>!p.cat).length") >= 4
+    # Sell chips follow the owner's categories
+    await a.ev("go('sell')")
+    assert 'Panghimagas' in await a.ev("[...document.querySelectorAll('#sellChips [data-cat]')].map(b=>b.dataset.cat)")
+    # Edit categories: rename, join into another, delete, move up, add
+    await a.ev("go('items')"); await a.p.click('[data-act=cats]'); await a.wait(150)
+    await a.p.click('[data-cr="%d"]' % await a.ev("catList().indexOf('Panghimagas')")); await a.answer('Dessert'); await a.wait(200)
+    eq(await a.ev("id=>[P(id).cat,catList().includes('Panghimagas')]", lid), ['Dessert', False], 'renamed')
+    await a.p.click('[data-cr="%d"]' % await a.ev("catList().indexOf('Dessert')")); await a.answer('snacks'); await a.yes(); await a.wait(200)
+    eq(await a.ev("id=>[P(id).cat,catList().includes('Dessert')]", lid), ['Snacks', False], 'joined')
+    await a.p.click('[data-cd="%d"]' % await a.ev("catList().indexOf('Snacks')")); await a.yes(); await a.wait(200)
+    eq(await a.ev("id=>[P(id).cat,catList().includes('Snacks'),!!P(id)]", lid), ['', False, True], 'deleted, item kept')
+    first = await a.ev("catList().slice(0,2)")
+    await a.p.click('[data-cu="1"]'); await a.wait(150)
+    eq(await a.ev("catList().slice(0,2)"), [first[1], first[0]], 'moved up')
+    await a.p.click('#caAdd'); await a.answer('Frozen'); await a.wait(150)
+    assert await a.ev("catList().includes('Frozen')"), 'added'
+    # CSV with a Variant column groups the rows of one name
+    csv = os.path.join(os.path.dirname(os.path.abspath(__file__)), '_variants.csv')
+    with open(csv, 'w', encoding='utf-8') as f:
+        f.write('Name,Variant,Category,Price,Cost,Stock\\nMilk Tea,Wintermelon,Inumin,49,20,\\nMilk Tea,Okinawa,Inumin,55,22,\\nTubig,,Inumin,15,8,\\n')
+    try:
+        await a.ev("closeSheet();importSheet()"); await a.p.set_input_files('#imF', csv); await a.wait(400)
+        await a.p.click('#ipGo'); await a.wait(400)
+    finally:
+        os.remove(csv)
+    eq(await a.ev("st.products.filter(p=>p.vgn==='Milk Tea').map(p=>[p.name,p.vn,p.price])"), [['Milk Tea – Wintermelon', 'Wintermelon', 4900], ['Milk Tea – Okinawa', 'Okinawa', 5500]], 'CSV variants')
+    assert await a.ev("!st.products.find(p=>p.name==='Tubig').vg")
+    # layout at 320px
+    await a.p.set_viewport_size({'width': 320, 'height': 700})
+    await a.ev("closeSheet();go('items')"); await a.p.click('#view [data-vgrp]'); await a.wait(150)
+    assert await a.ev("document.documentElement.scrollWidth") <= 320
+    await a.ev("closeSheet();catSheet()"); await a.wait(100)
+    assert await a.ev("document.documentElement.scrollWidth") <= 320
+
+
+TESTS = [test_selling_and_stock, test_extras, test_staff_and_sync, test_old_pin_upgrades, test_hostile_text, test_navigation_and_layout, test_big_store_speed, test_backup_safety, test_puhunan_link, test_variants_and_categories]
 
 
 async def main():
