@@ -119,7 +119,18 @@ def build(head0, style, dfam, analytics):
    <label><input type="radio" name="mode" value="c"><span><span data-ab="tl">Hulugan sa bangko, coop o iba pa</span><span data-ab="en">Bank, coop or other installment loan</span></span></label>
   </fieldset>
 
-  <div id="fa" class="grid">
+  <div id="who" class="grid">
+   <label class="f"><span><span data-ab="tl">Saan ka nangutang?</span><span data-ab="en">Who did you borrow from?</span></span><select id="src">
+    <option value="lc" data-tl="Lending o financing company, o loan app" data-en="Lending or financing company, or a loan app">Lending o financing company, o loan app</option>
+    <option value="person" data-tl="Indibidwal (5-6, kapitbahay, kakilala)" data-en="A person (5-6, a neighbor, a friend)">Indibidwal (5-6, kapitbahay, kakilala)</option>
+    <option value="card" data-tl="Credit card" data-en="Credit card">Credit card</option>
+    <option value="bank" data-tl="Bangko" data-en="Bank">Bangko</option>
+    <option value="pawn" data-tl="Pawnshop (sanla)" data-en="Pawnshop">Pawnshop (sanla)</option>
+    <option value="coop" data-tl="Kooperatiba" data-en="Cooperative">Kooperatiba</option></select></label>
+   <label class="f"><span><span data-ab="tl">Kailan ka nangutang o nag-renew?</span><span data-ab="en">When did you borrow or renew?</span></span><input type="date" id="ldate"></label>
+   <label class="f"><span><span data-ab="tl">Multa kapag late, kada buwan (%)</span><span data-ab="en">Late penalty per month (%)</span></span><input type="text" id="pen" inputmode="decimal" autocomplete="off" placeholder="5"><small data-ab="tl">Opsyonal, kung nakasulat sa kontrata.</small><small data-ab="en">Optional, if written in the contract.</small></label>
+  </div>
+ <div id="fa" class="grid">
    <label class="f"><span><span data-ab="tl">Perang talagang natanggap mo</span><span data-ab="en">Cash you actually received</span></span><input type="text" id="recv" inputmode="decimal" autocomplete="off" placeholder="₱ 4,750"></label>
    <label class="f"><span><span data-ab="tl">Halaga ng bawat bayad</span><span data-ab="en">Amount of each payment</span></span><input type="text" id="pay" inputmode="decimal" autocomplete="off" placeholder="₱ 5,300"></label>
    <label class="f"><span><span data-ab="tl">Halaga ng loan sa kontrata</span><span data-ab="en">Loan amount in the contract</span></span><input type="text" id="amtA" inputmode="decimal" autocomplete="off" placeholder="₱ 5,000"><small data-ab="tl">Opsyonal</small><small data-ab="en">Optional</small></label>

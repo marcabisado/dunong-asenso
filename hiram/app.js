@@ -96,7 +96,7 @@ const FREQ={day:1,week:7,biweek:14,semi:MONTH/2,month:MONTH};
 function mode(){return document.querySelector('input[name=mode]:checked').value}
 function syncFields(){
   const m=mode(),once=$('freq').value==='once';
-  $('fa').hidden=m!=='a';$('fb').hidden=m!=='b';$('fc').hidden=m!=='c';$('sched').hidden=m==='c';
+  $('fa').hidden=m!=='a';$('who').hidden=m==='c';$('fb').hidden=m!=='b';$('fc').hidden=m!=='c';$('sched').hidden=m==='c';
   $('w-days').hidden=!once;$('w-n').hidden=once;
 }
 function line(k,v,strong){
@@ -159,18 +159,22 @@ function calc(){
 
   // verdict
   const p=isFinite(principal)&&principal>0?principal:recv;
-  const inScope=p<=CAP_AMT&&days<=CAP_DAYS;
+  const src=$('src').value,ld=$('ldate').value,pen=num($('pen'));
+  const sized=p<=CAP_AMT&&days<=CAP_DAYS;
+  const inScope=sized&&src==='lc'&&!(ld&&ld<RT.sec.start);
   const v=el('div',{class:'verdict'});
   if(inScope){
     const over=monthly>CAP_EIR+1e-9,nomOver=nomMonthly>CAP_NOM+1e-9,
-      totOver=isFinite(principal)&&principal>0&&(total-principal)>principal;
-    if(over||nomOver||totOver){
+      totOver=isFinite(principal)&&principal>0&&(total-principal)>principal,
+      penOver=isFinite(pen)&&pen/100>RT.sec.penaltyMonthly+1e-9;
+    if(over||nomOver||totOver||penOver){
       v.classList.add('bad');
       v.append(el('b',null,L('⚠️ Mukhang lampas sa limit ng SEC','⚠️ This looks above the SEC limits')));
       const ul=el('ul');
       if(over)ul.append(el('li',null,L('Ang tunay na interes (kasama ang fees) ay lampas sa 12% kada buwan.','The true interest rate with fees is above 12% a month.')));
       if(nomOver)ul.append(el('li',null,L('Ang interes mismo ay lampas sa 6% kada buwan.','The interest alone is above 6% a month.')));
       if(totOver)ul.append(el('li',null,L('Ang kabuuang interes at fees ay higit pa sa halaga ng loan.','Total interest and fees are more than the loan amount.')));
+      if(penOver)ul.append(el('li',null,L('Ang multa sa late na bayad ay lampas sa 5% kada buwan.','The late penalty is above 5% a month.')));
       v.append(ul,el('p',null,L('Para sa loan na ₱10,000 pababa na hanggang 4 na buwan, mula Abril 1, 2026. Kung legit na lending company ito, puwede mo itong ireklamo sa SEC. Kung hindi pa ito tapos, huwag munang tanggapin ang loan.','For loans of ₱10,000 or less, up to 4 months, from April 1, 2026. If this is a registered lending company, you can report it to the SEC. If you have not taken the loan yet, think twice.')));
       const a=el('a',{href:L('/guides/hinaharass-ng-online-lending-app/','/guides/en/online-lending-app-harassment-your-rights/')},L('Paano magreklamo ›','How to report ›'));
       v.append(a);
@@ -182,14 +186,20 @@ function calc(){
     if(!isFinite(principal)&&mode()==='a')v.append(el('p',{class:'hint'},L('Tip: ilagay ang halaga ng loan sa kontrata para masuri din ang ibang limit.','Tip: enter the loan amount in the contract to check the other limits too.')));
   }else{
     v.classList.add('info');
-    v.append(el('b',null,L('Hindi sakop ng SEC limit','Not covered by the SEC limit')),
-      el('p',null,L('Ang limit ay para lang sa loan na ₱10,000 pababa at hanggang 4 na buwan. Gamitin pa rin ang tunay na interes para ihambing ang mga alok: mas mababa, mas mabuti.','The limit covers only loans of ₱10,000 or less, up to 4 months. Still use the true rate to compare offers: lower is better.')));
+    const why=[];
+    if(src!=='lc')why.push(L('Ang limit ng SEC ay para lang sa lending company, financing company at kanilang online lending apps.','The SEC limit covers only lending companies, financing companies and their online lending apps.'));
+    if(!sized)why.push(L('Ang limit ay para lang sa loan na ₱10,000 pababa at hanggang 4 na buwan.','The limit covers only loans of ₱10,000 or less, up to 4 months.'));
+    if(ld&&ld<RT.sec.start)why.push(L('Ang limit ay para sa loan na ginawa, ni-renew o ni-restructure simula Abril 1, 2026.','The limit applies to loans made, renewed or restructured from April 1, 2026.'));
+    v.append(el('b',null,L('Hindi sakop ng SEC limit','Not covered by the SEC limit')),el('p',null,why.join(' ')));
+    if(src==='card')v.append(el('p',null,L('Para sa credit card, may sariling limit ang BSP: 3% kada buwan (36% kada taon) sa interes.','Credit cards have their own BSP limit: 3% a month (36% a year) in interest.')));
+    v.append(el('p',null,L('Gamitin pa rin ang tunay na interes para ihambing ang mga alok: mas mababa, mas mabuti.','Still use the true rate to compare offers: lower is better.')));
   }
   card.append(v);
   card.append(el('p',{class:'hint'},L('Tantiya lang ito para makapaghambing. Hindi kasama ang multa sa late na bayad. Hindi ito legal na payo.','This is an estimate for comparing offers. Late penalties are not included. It is not legal advice.')));
   out.append(card);
 }
 document.querySelectorAll('#calc input,#calc select').forEach(e=>e.addEventListener('input',calc));
+if(!$('ldate').value)$('ldate').value=new Date().toISOString().slice(0,10);
 
 // diminishing balance (bank, coop, SSS, Pag-IBIG style)
 function calcC(out){
