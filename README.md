@@ -83,7 +83,7 @@ Every rate Hiram uses lives in `hiram/rates.js`, and every payroll rate Sahod us
 
 ## Guides
 
-Topics: running a small store (Tinda), backing up Tinda and Puhunan and moving to a new phone (hand-written HTML, linked from both apps), costing and pricing for food businesses (linked from Puhunan), online loans, SSS and Pag-IBIG loans, and debt (linked from Hiram); and pay, 13th month pay, contributions and MP2 (linked from Sahod). Every guide ends with a References list.
+Topics: running a small store (Tinda), backing up Tinda and Puhunan and moving to a new phone (hand-written HTML, linked from both apps), costing and pricing for food businesses (linked from Puhunan), online loans, SSS and Pag-IBIG loans, and debt (linked from Hiram); pay, 13th month pay, contributions and MP2 (linked from Sahod); and financial literacy (16 guides, TL + EN, added 2026-12-17): budget and savings (emergency fund, saving on a small income, daily or irregular income, 50-30-20 and other budget methods), where to put savings (a where-to-put-it guide, MP2 vs digital bank vs time deposit vs RTB with worked scenarios, digital banks, RTBs, UITFs and stocks, PERA, savings and inflation), and protecting your money (investment scams, safe paluwagan, insurance basics, PhilHealth benefits 2026, what to do if scammed via GCash or a bank). These are linked from the home page section "Ipon at proteksyon ng pera". Every guide ends with a References list.
 
 Tagalog at `/guides/<slug>/`, English at `/guides/en/<slug>/`, linked with `hreflang`.
 Each page has Article, BreadcrumbList and FAQPage structured data.
