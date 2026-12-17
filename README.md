@@ -88,6 +88,10 @@ Topics: running a small store (Tinda), backing up Tinda and Puhunan and moving t
 Tagalog at `/guides/<slug>/`, English at `/guides/en/<slug>/`, linked with `hreflang`.
 Each page has Article, BreadcrumbList and FAQPage structured data.
 
+## Share images
+
+Each app has its own Facebook/Messenger preview (1200×630): `og-sahod.png`, `og-hiram.png`, `og-puhunan.png`, `og-tinda.png`, and `og.png` for the home page and general guides. Make them with `python3 tools/og_images.py` (needs `pip install cairocffi` and the Inter fonts). `tools/set_og.py` points every page, guides included, at its app's image; the guide generators run it at the end. Add a new guide's slug to the right group in `set_og.py`. After changing an image, paste the page link into Facebook's Sharing Debugger and press "Scrape Again", because Facebook keeps old previews for a while.
+
 ## Hosting
 
 GitHub Pages from `main` (root), custom domain in `CNAME` (`asenso.dunong.org`).

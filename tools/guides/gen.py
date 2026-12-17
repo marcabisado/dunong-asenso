@@ -131,3 +131,5 @@ print("sahod ok")
 sys.path.insert(0, str(Path(__file__).parent.parent))
 import dunong_bar
 dunong_bar.apply_all(str(ROOT), "asenso")
+import set_og
+set_og.apply_all(str(ROOT))

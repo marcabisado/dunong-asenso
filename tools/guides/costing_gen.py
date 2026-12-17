@@ -132,3 +132,5 @@ for g in GUIDES:
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import dunong_bar
 dunong_bar.apply_all(ROOT, "asenso")
+import set_og
+set_og.apply_all(ROOT)

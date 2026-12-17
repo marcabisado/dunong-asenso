@@ -145,6 +145,12 @@ async def t_cost(ctx):
     # bad input shows a hint, not a crash
     await fill(pg, {'camt': 'abc'})
     check('Ilagay ang halaga' in await pg.inner_text('#res'), 'bad input shows a hint')
+    # amounts are read strictly, the same way as Sahod: 20k = 20,000, "12%" works, typos show the hint
+    await fill(pg, {'camt': '50k', 'crate': '12%'})
+    check(peso(4442.44) in await pg.inner_text('#res'), '"50k" reads as ₱50,000 and "12%" as 12')
+    for bad in ['5000abc', '-50000', '1.2.3', '50,000k5']:
+        await fill(pg, {'camt': bad})
+        check('Ilagay ang halaga' in await pg.inner_text('#res'), 'typo %r shows the hint, not a wrong amount' % bad)
     check(not pg.errs, 'no page errors %s' % pg.errs)
 
 async def t_gov(ctx):

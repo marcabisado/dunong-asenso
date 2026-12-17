@@ -23,8 +23,12 @@ document.querySelectorAll('.lgb').forEach(b=>b.addEventListener('click',()=>{
 }));
 
 // ---------- helpers ----------
+// Reads an amount the same way as Sahod: allows ₱, commas, spaces, a trailing % and a trailing k (20k = 20,000).
+// Anything else (letters, two dots, a negative) is not a number, so a typo shows the hint instead of a wrong result.
 function num(el){
-  const v=parseFloat(String(el.value||'').replace(/[₱,\s]/g,''));
+  const t=String(el.value||'').replace(/[₱,\s%]/g,'');
+  const m=/^(\d+\.?\d*|\.\d+)(k?)$/i.exec(t);if(!m)return NaN;
+  const v=parseFloat(m[1])*(m[2]?1000:1);
   return isFinite(v)?v:NaN;
 }
 function peso(x){return '₱'+x.toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2})}
