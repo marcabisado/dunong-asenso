@@ -26,6 +26,10 @@ Use:  python3 dunong_follow.py <site-root> <site>
 """
 import os, re, sys
 
+# Pages with their own Content-Security-Policy (asenso: puhunan, sahod, hiram) allow this strip by
+# listing https://dunong.org and the sha256 hash of the small inline script in script-src.
+# If you change the inline script below, compute its new hash and update those CSPs
+# (puhunan/index.html, tools/guides/sahod_page.py, tools/guides/hiram_page.py), or the x button stops working there.
 START, END = "<!-- dunong-follow -->", "<!-- /dunong-follow -->"
 BAR_END = "<!-- /dunong-bar -->"
 

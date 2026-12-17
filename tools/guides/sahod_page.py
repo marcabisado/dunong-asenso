@@ -38,7 +38,7 @@ def build(head0, style, dfam, analytics):
               "publisher": {"@type": "Organization", "name": "Dunong", "url": "https://dunong.org"}}
     faq_html = "".join(f'<h3 data-ab="tl">{q}</h3><p data-ab="tl">{a}</p><h3 data-ab="en">{qe}</h3><p data-ab="en">{ae}</p>' for q, a, qe, ae in FAQ)
     cards = lambda gs, lg: f'<div class="cards" data-ab="{lg}">' + "".join(f'<a class="card" href="{h}"><span class="ic">{i}</span><h3>{t}</h3></a>' for i, h, t in gs) + '</div>'
-    csp = ("default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+    csp = ("default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://dunong.org 'sha256-QREiDDNiSvbdeLWVO7gSEO6p8SoD6UWQ3Ez2QTpUys0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
            "font-src https://fonts.gstatic.com; img-src 'self' data: https://dunong.org; connect-src 'self' https://cloudflareinsights.com https://*.cloudflareinsights.com; "
            "object-src 'none'; base-uri 'none'; form-action 'none'")
     title = "Sahod · 13th month pay calculator, take-home pay, SSS, PhilHealth, Pag-IBIG at MP2"

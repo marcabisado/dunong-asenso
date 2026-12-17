@@ -17,7 +17,7 @@ FAQ = [
 
 CSS = """<style>
 .hero .nav a.made{opacity:1}
-.lsw .lgb{border:1px solid rgba(240,248,234,.55);background:transparent;border-radius:999px;padding:4px 12px;font:600 14px Outfit,system-ui,sans-serif;color:#f0f8ea;cursor:pointer}
+.lsw .lgb{border:1px solid rgba(240,248,234,.55);background:transparent;border-radius:999px;padding:4px 12px;min-height:40px;font:600 14px Outfit,system-ui,sans-serif;color:#f0f8ea;cursor:pointer}
 .lsw .lgb[aria-pressed=true]{background:#f0f8ea;color:#0f3d21}
 html[data-l=en] [data-ab=tl],html[data-l=tl] [data-ab=en],html:not([data-l]) [data-ab=en]{display:none}
 .tool{max-width:760px;margin:0 auto 40px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,28px)}
@@ -79,7 +79,7 @@ def build(head0, style, dfam, analytics):
               "inLanguage": ["fil", "en"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "PHP"},
               "publisher": {"@type": "Organization", "name": "Dunong", "url": "https://dunong.org"}}
     faq_html = "".join(f'<h3 data-ab="tl">{q}</h3><p data-ab="tl">{a}</p><h3 data-ab="en">{qe}</h3><p data-ab="en">{ae}</p>' for q, a, qe, ae in FAQ)
-    csp = ("default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+    csp = ("default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://dunong.org 'sha256-QREiDDNiSvbdeLWVO7gSEO6p8SoD6UWQ3Ez2QTpUys0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
            "font-src https://fonts.gstatic.com; img-src 'self' data: https://dunong.org; connect-src 'self' https://cloudflareinsights.com https://*.cloudflareinsights.com; "
            "object-src 'none'; base-uri 'none'; form-action 'none'")
     title = "Hiram · Loan calculator: online loan, SSS at Pag-IBIG Salary at Calamity Loan"
