@@ -169,6 +169,19 @@ video.scan{width:100%;border-radius:14px;background:#000;max-height:50vh;object-
 .labels.roll .lbl{width:54mm;height:32mm}
 @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;left:0;top:0;width:58mm;padding:0;border:0;font-size:11px}body.pl #printArea{width:auto}body.pl .lbl{border:0;break-inside:avoid}@page{margin:3mm}}
 .beta{display:inline-block;vertical-align:middle;font:700 11px/1 system-ui,sans-serif;letter-spacing:.06em;padding:4px 8px;border-radius:999px;background:#f2c14e;color:#2a2003;text-decoration:none;margin-left:6px}.top .beta{margin-left:0;flex:none}.welcome .bnote{font-size:14px;margin-top:10px}.welcome .bnote a{color:inherit}
+/* Laptop & tablet (Dec 2026): use the wider screen; phones stay the same */
+@media(min-width:900px){
+.welcome{max-width:1040px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);column-gap:16px;align-items:start}
+.welcome>*{grid-column:1/-1}
+.welcome>.card:not(#setupForm){grid-column:1;margin-top:0}
+.welcome>#setupForm{grid-column:2;margin-top:0}
+#view{max-width:1100px;padding-left:24px;padding-right:24px}
+.cartbar button{max-width:1052px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.stats{grid-template-columns:repeat(4,1fr)}
+.tabs{padding-left:max(0px,calc((100vw - 1100px)/2));padding-right:max(0px,calc((100vw - 1100px)/2))}
+.top{padding-left:max(14px,calc((100vw - 1100px)/2 + 24px));padding-right:max(14px,calc((100vw - 1100px)/2 + 24px))}
+}
 </style>
 </head>
 <body>
