@@ -476,3 +476,20 @@ applyLang();
 
 // read-only hook for the browser tests (tests/test_hiram.py)
 window.HIRAM={irr,irrT,amort,sssCalc,piCalc,simulate,MONTH};
+
+// Home screen install and offline use (/hiram/sw.js, its own scope and cache). Registers only on the live https site,
+// so local test runs stay uncached. The install button shows only when the browser offers an install.
+(function(){
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/hiram/sw.js',{scope:'/hiram/'}).catch(()=>{});
+  let ev=null;
+  function show(){let p=document.getElementById('instp');
+    if(!ev){if(p)p.remove();return}
+    if(p)return;const t=document.querySelector('section.tool');if(!t)return;
+    p=document.createElement('p');p.id='instp';p.style.cssText='text-align:center;margin:18px 16px 0';
+    p.innerHTML='<button type="button" class="btn" id="inst" style="border:0;font:inherit;font-weight:600;cursor:pointer"><span data-ab="tl">📲 I-install sa home screen</span><span data-ab="en">📲 Install on the home screen</span></button>'
+      +'<br><small style="color:var(--soft)"><span data-ab="tl">Gumagana kahit walang internet.</span><span data-ab="en">Works even without internet.</span></small>';
+    t.after(p);
+    p.querySelector('#inst').addEventListener('click',()=>{const e=ev;if(!e)return;e.prompt();(e.userChoice||Promise.resolve()).then(()=>{ev=null;show()}).catch(()=>{})});}
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;show()});
+  window.addEventListener('appinstalled',()=>{ev=null;show()});
+})();

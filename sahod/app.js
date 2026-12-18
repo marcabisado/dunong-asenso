@@ -190,3 +190,20 @@ document.querySelectorAll('#mp2p input,#mp2p select').forEach(e=>e.addEventListe
 $('mrate').value=(R.mp2.rate*100).toFixed(2);
 document.querySelectorAll('.ratesChecked').forEach(e=>e.textContent=R.checked);
 applyLang();
+
+// Home screen install and offline use (/sahod/sw.js, its own scope and cache). Registers only on the live https site,
+// so local test runs stay uncached. The install button shows only when the browser offers an install.
+(function(){
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sahod/sw.js',{scope:'/sahod/'}).catch(()=>{});
+  let ev=null;
+  function show(){let p=document.getElementById('instp');
+    if(!ev){if(p)p.remove();return}
+    if(p)return;const t=document.querySelector('section.tool');if(!t)return;
+    p=document.createElement('p');p.id='instp';p.style.cssText='text-align:center;margin:18px 16px 0';
+    p.innerHTML='<button type="button" class="btn" id="inst" style="border:0;font:inherit;font-weight:600;cursor:pointer"><span data-ab="tl">📲 I-install sa home screen</span><span data-ab="en">📲 Install on the home screen</span></button>'
+      +'<br><small style="color:var(--soft)"><span data-ab="tl">Gumagana kahit walang internet.</span><span data-ab="en">Works even without internet.</span></small>';
+    t.after(p);
+    p.querySelector('#inst').addEventListener('click',()=>{const e=ev;if(!e)return;e.prompt();(e.userChoice||Promise.resolve()).then(()=>{ev=null;show()}).catch(()=>{})});}
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;show()});
+  window.addEventListener('appinstalled',()=>{ev=null;show()});
+})();

@@ -81,12 +81,14 @@ def build(head0, style, dfam, analytics):
     faq_html = "".join(f'<h3 data-ab="tl">{q}</h3><p data-ab="tl">{a}</p><h3 data-ab="en">{qe}</h3><p data-ab="en">{ae}</p>' for q, a, qe, ae in FAQ)
     csp = ("default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://dunong.org 'sha256-QREiDDNiSvbdeLWVO7gSEO6p8SoD6UWQ3Ez2QTpUys0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
            "font-src https://fonts.gstatic.com; img-src 'self' data: https://dunong.org; connect-src 'self' https://cloudflareinsights.com https://*.cloudflareinsights.com; "
+           "worker-src 'self'; manifest-src 'self'; "
            "object-src 'none'; base-uri 'none'; form-action 'none'")
     title = "Hiram · Loan calculator: online loan, SSS at Pag-IBIG Salary at Calamity Loan"
     desc = "Libreng loan calculator: tunay na interes ng online loan kasama ang fees, hulog sa SSS Salary at Calamity Loan, Pag-IBIG Multi-Purpose at Calamity Loan, hulugan sa bangko, at plano para matapos ang utang."
     return f"""{head0.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + chr(10) + f'<meta http-equiv="Content-Security-Policy" content="{csp}">')}<title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="https://asenso.dunong.org/hiram/">
+<link rel="manifest" href="/hiram/manifest.webmanifest">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Dunong Asenso"><meta property="og:title" content="Hiram · Magkano ba talaga ang utang mo?"><meta property="og:description" content="{desc}"><meta property="og:url" content="https://asenso.dunong.org/hiram/"><meta property="og:image" content="https://asenso.dunong.org/og.png"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{json.dumps([app_ld, faq_ld], ensure_ascii=False)}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Lora:ital@0;1&display=swap">

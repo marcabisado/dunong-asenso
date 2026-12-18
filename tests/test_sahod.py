@@ -1,5 +1,5 @@
 """Browser tests for Sahod (/sahod/). Run: tests/run_sahod.sh [group]
-Groups: accuracy, reliability, intelligence, ui, ux (or part of a name, e.g. "acc").
+Groups: accuracy, reliability, intelligence, ui, ux, offline (or part of a name, e.g. "acc").
 Needs python3 with playwright, and Chrome or Playwright's Chromium. Optional: AXE=path/to/axe.min.js,
 SHOTS=folder to save screenshots of every tab for a human look.
 
@@ -555,7 +555,45 @@ async def t_ux(ctx):
     check(ms < 4000, 'page opens quickly (%d ms including test setup)' % ms)
     check(not pg.errs and not p2.errs, 'no page errors %s' % (pg.errs + p2.errs))
 
-GROUPS = [('accuracy', t_accuracy), ('reliability', t_reliability), ('intelligence', t_intelligence), ('ui', t_ui), ('ux', t_ux)]
+async def t_offline(ctx):
+    """Home screen install and offline use: the manifest, and /sahod/sw.js with its own scope and cache.
+    The page registers sw.js only on the live https site, so this test registers it itself."""
+    man = json.load(open(os.path.join(ROOT, 'sahod/manifest.webmanifest'), encoding='utf-8'))
+    check(man.get('start_url') == '/sahod/' and man.get('scope') == '/sahod/' and man.get('display') == 'standalone'
+          and man.get('short_name') == 'Sahod', 'manifest: start_url, scope, display and short_name')
+    check(any(i.get('sizes') == '192x192' for i in man.get('icons', [])) and any(i.get('sizes') == '512x512' for i in man.get('icons', [])), 'manifest has 192 and 512 icons')
+    for ic in man.get('icons', []):
+        check(os.path.exists(os.path.join(ROOT, ic['src'].lstrip('/'))), 'manifest icon file exists: ' + ic['src'])
+    sw = open(os.path.join(ROOT, 'sahod/sw.js'), encoding='utf-8').read()
+    check("startsWith('sahod-')" in sw and "const C='sahod-v" in sw, 'sw.js deletes only its own old caches')
+    check("register('/sahod/sw.js'" in open(os.path.join(ROOT, 'sahod/app.js'), encoding='utf-8').read(), 'app.js registers /sahod/sw.js')
+    pg = await ctx.new_page()
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    await pg.goto(BASE + '/sahod/')
+    check(await pg.get_attribute('link[rel=manifest]', 'href') == '/sahod/manifest.webmanifest', 'page links its manifest')
+    scope = await pg.evaluate("navigator.serviceWorker.register('/sahod/sw.js',{scope:'/sahod/'}).then(()=>navigator.serviceWorker.ready).then(r=>r.scope)")
+    check(scope == BASE + '/sahod/', 'service worker scope is /sahod/ (%s)' % scope)
+    await pg.wait_for_function('navigator.serviceWorker.controller!==null', timeout=10000)
+    keys = await pg.evaluate('caches.keys()')
+    check(keys == ['sahod-v1'], 'only its own cache: %s' % keys)
+    saved = await pg.evaluate("caches.open('sahod-v1').then(c=>c.keys()).then(k=>k.map(r=>new URL(r.url).pathname))")
+    for f in ['/sahod/', '/sahod/app.js', '/sahod/lang.js', '/sahod/rates.js', '/sahod/manifest.webmanifest', '/icon-192.png']:
+        check(f in saved, 'saved for offline: ' + f)
+    await ctx.set_offline(True)
+    try:
+        r = await pg.goto(BASE + '/sahod/')
+        check(r is not None and r.ok and r.from_service_worker, 'page opens offline from the service worker')
+        await pg.select_option('#nfreq', 'month')
+        await pg.fill('#nbasic', '20000')
+        t = await pg.inner_text('#nres')
+        check('18,300' in t, 'take-home pay still works offline: ' + t[:80])
+    finally:
+        await ctx.set_offline(False)
+    check(not errs, 'no page errors offline %s' % errs)
+    await pg.close()
+
+GROUPS = [('accuracy', t_accuracy), ('reliability', t_reliability), ('intelligence', t_intelligence), ('ui', t_ui), ('ux', t_ux), ('offline', t_offline)]
 
 async def main():
     async with async_playwright() as p:

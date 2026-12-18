@@ -4,11 +4,12 @@ Needs python3 with playwright, and Chrome or Playwright's Chromium. Optional: AX
 Expected numbers are worked out here in plain Python, independently of hiram/app.js, and
 some are pinned to the official examples published by SSS and Pag-IBIG. The browser clock is
 fixed to 2026-12-14 10:00 Manila so SSS advance interest is the same on every run."""
-import asyncio, os, re, sys
+import asyncio, json, os, re, sys
 from datetime import datetime, date, timezone, timedelta
 from playwright.async_api import async_playwright
 
 BASE = os.environ.get('BASE', 'http://127.0.0.1:8002')
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AXE = os.environ.get('AXE', '')
 ONLY = sys.argv[1] if len(sys.argv) > 1 else ''
 MANILA = timezone(timedelta(hours=8))
@@ -305,11 +306,49 @@ async def t_layout(ctx):
                     check(not res, 'axe WCAG A/AA, %s %s %s: %s' % (scheme, lang, tab, res))
             await pg.close()
 
+async def t_offline(ctx):
+    """Home screen install and offline use: the manifest, and /hiram/sw.js with its own scope and cache.
+    The page registers sw.js only on the live https site, so this test registers it itself."""
+    man = json.load(open(os.path.join(ROOT, 'hiram/manifest.webmanifest'), encoding='utf-8'))
+    check(man.get('start_url') == '/hiram/' and man.get('scope') == '/hiram/' and man.get('display') == 'standalone'
+          and man.get('short_name') == 'Hiram', 'manifest: start_url, scope, display and short_name')
+    check(any(i.get('sizes') == '192x192' for i in man.get('icons', [])) and any(i.get('sizes') == '512x512' for i in man.get('icons', [])), 'manifest has 192 and 512 icons')
+    for ic in man.get('icons', []):
+        check(os.path.exists(os.path.join(ROOT, ic['src'].lstrip('/'))), 'manifest icon file exists: ' + ic['src'])
+    sw = open(os.path.join(ROOT, 'hiram/sw.js'), encoding='utf-8').read()
+    check("startsWith('hiram-')" in sw and "const C='hiram-v" in sw, 'sw.js deletes only its own old caches')
+    check("register('/hiram/sw.js'" in open(os.path.join(ROOT, 'hiram/app.js'), encoding='utf-8').read(), 'app.js registers /hiram/sw.js')
+    pg = await ctx.new_page()
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    await pg.goto(BASE + '/hiram/')
+    check(await pg.get_attribute('link[rel=manifest]', 'href') == '/hiram/manifest.webmanifest', 'page links its manifest')
+    scope = await pg.evaluate("navigator.serviceWorker.register('/hiram/sw.js',{scope:'/hiram/'}).then(()=>navigator.serviceWorker.ready).then(r=>r.scope)")
+    check(scope == BASE + '/hiram/', 'service worker scope is /hiram/ (%s)' % scope)
+    await pg.wait_for_function('navigator.serviceWorker.controller!==null', timeout=10000)
+    keys = await pg.evaluate('caches.keys()')
+    check(keys == ['hiram-v1'], 'only its own cache: %s' % keys)
+    saved = await pg.evaluate("caches.open('hiram-v1').then(c=>c.keys()).then(k=>k.map(r=>new URL(r.url).pathname))")
+    for f in ['/hiram/', '/hiram/app.js', '/hiram/lang.js', '/hiram/rates.js', '/hiram/manifest.webmanifest', '/icon-192.png']:
+        check(f in saved, 'saved for offline: ' + f)
+    await ctx.set_offline(True)
+    try:
+        r = await pg.goto(BASE + '/hiram/')
+        check(r is not None and r.ok and r.from_service_worker, 'page opens offline from the service worker')
+        check(await pg.evaluate("typeof window.HIRAM==='object'&&typeof window.HIRAM.amort==='function'"), 'calculator code loads offline')
+        await pg.select_option('#freq', 'once')
+        await fill(pg, {'recv': '₱4,750', 'pay': '5,300', 'amtA': '5000', 'days': '30'})
+        check('550' in await pg.inner_text('#res'), 'loan cost still works offline')
+    finally:
+        await ctx.set_offline(False)
+    check(not errs, 'no page errors offline %s' % errs)
+    await pg.close()
+
 async def main():
     async with async_playwright() as p:
         exe = '/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None
         b = await p.chromium.launch(executable_path=exe) if exe else await p.chromium.launch()
-        for name, fn in [('math', t_math), ('cost', t_cost), ('gov', t_gov), ('compare', t_compare), ('plan', t_plan), ('links', t_links), ('layout', t_layout)]:
+        for name, fn in [('math', t_math), ('cost', t_cost), ('gov', t_gov), ('compare', t_compare), ('plan', t_plan), ('links', t_links), ('layout', t_layout), ('offline', t_offline)]:
             if ONLY and ONLY not in name:
                 continue
             print('-', name)

@@ -40,6 +40,7 @@ def build(head0, style, dfam, analytics):
     cards = lambda gs, lg: f'<div class="cards" data-ab="{lg}">' + "".join(f'<a class="card" href="{h}"><span class="ic">{i}</span><h3>{t}</h3></a>' for i, h, t in gs) + '</div>'
     csp = ("default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://dunong.org 'sha256-QREiDDNiSvbdeLWVO7gSEO6p8SoD6UWQ3Ez2QTpUys0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
            "font-src https://fonts.gstatic.com; img-src 'self' data: https://dunong.org; connect-src 'self' https://cloudflareinsights.com https://*.cloudflareinsights.com; "
+           "worker-src 'self'; manifest-src 'self'; "
            "object-src 'none'; base-uri 'none'; form-action 'none'")
     title = "Sahod · 13th month pay calculator, take-home pay, SSS, PhilHealth, Pag-IBIG at MP2"
     desc = "Libreng salary calculator 2026: take-home pay pagkatapos ng SSS, PhilHealth, Pag-IBIG at tax, 13th month pay na may ₱90,000 tax exemption, contribution table, at kita sa Pag-IBIG MP2."
@@ -52,6 +53,7 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;font-weight:600
     return f"""{head0.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + chr(10) + f'<meta http-equiv="Content-Security-Policy" content="{csp}">')}<title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="https://asenso.dunong.org/sahod/">
+<link rel="manifest" href="/sahod/manifest.webmanifest">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Dunong Asenso"><meta property="og:title" content="Sahod · Magkano ang matatanggap mo?"><meta property="og:description" content="{desc}"><meta property="og:url" content="https://asenso.dunong.org/sahod/"><meta property="og:image" content="https://asenso.dunong.org/og.png"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{json.dumps([app_ld, faq_ld], ensure_ascii=False)}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Lora:ital@0;1&display=swap">
