@@ -584,6 +584,7 @@ async def t_offline(ctx):
     try:
         r = await pg.goto(BASE + '/sahod/')
         check(r is not None and r.ok and r.from_service_worker, 'page opens offline from the service worker')
+        await tab(pg, 'net')
         await pg.select_option('#nfreq', 'month')
         await pg.fill('#nbasic', '20000')
         t = await pg.inner_text('#nres')
