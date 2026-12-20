@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Builds the financial literacy guides (budget and savings, where to put savings, protecting your money),
-Tagalog + English. References live in pera_refs.py; text in pera_ipon.py, pera_saan.py and pera_proteksyon.py.
+"""Builds the financial literacy guides (budget and savings, where to put savings, protecting your money, getting out of debt),
+Tagalog + English. References live in pera_refs.py; text in pera_ipon.py, pera_saan.py, pera_proteksyon.py and pera_utang.py. A guide may set its own 'date'.
 Run: python3 tools/guides/pera_gen.py ."""
 import json, os, html, sys
 from urllib.parse import urlparse
@@ -29,7 +29,8 @@ exec(open(os.path.join(HERE,'pera_refs.py')).read())
 exec(open(os.path.join(HERE,'pera_seo.py')).read())
 OFFICIAL=('.gov.ph','pagibigfundservices.com')
 
-def refs(keys,en):
+def refs(keys,en,date=None):
+    date=date or DATE
     head='<h2 id="references">References</h2>' if en else '<h2 id="sanggunian">Mga sanggunian</h2>'
     gov,other='',''
     for k in keys:
@@ -42,17 +43,18 @@ def refs(keys,en):
     if other:
         lab=('Other references (not from the Philippine government). Used only where no government source covers the point, such as rates set by private banks and companies, news reports, and general money advice:' if en else 'Iba pang sanggunian (hindi galing sa gobyerno ng Pilipinas). Ginamit lang kung walang sanggunian ng gobyerno para rito, gaya ng rate na itinatakda ng pribadong bangko at kumpanya, balita, at pangkalahatang payo sa pera:')
         items=gov+'</ol><p class="note">'+lab+'</p><ol class="refs">'+other if gov else other
-    note='<p class="note">'+('Checked on ' if en else 'Sinuri noong ')+DATE+('. Rates and rules change, so check the source before relying on a figure.' if en else '. Nagbabago ang rate at patakaran, kaya tingnan ang pinagmulan bago umasa sa isang numero.')+'</p>'
+    note='<p class="note">'+('Checked on ' if en else 'Sinuri noong ')+date+('. Rates and rules change, so check the source before relying on a figure.' if en else '. Nagbabago ang rate at patakaran, kaya tingnan ang pinagmulan bago umasa sa isang numero.')+'</p>'
     return head+'<ol class="refs">'+items+'</ol>'+note
 
 def page(g,en):
+    DT=g.get('date',DATE)
     slug=g['en_slug'] if en else g['tl_slug']
     url='https://asenso.dunong.org/guides/'+('en/' if en else '')+slug+'/'
     tlu='https://asenso.dunong.org/guides/'+g['tl_slug']+'/'
     enu='https://asenso.dunong.org/guides/en/'+g['en_slug']+'/'
     d=g['en'] if en else g['tl']
     faq=d['faq']
-    ld=[{"@context":"https://schema.org","@type":"Article","headline":d['title'],"description":d['desc'],"url":url,"inLanguage":"en" if en else "fil","author":{"@type":"Organization","name":"Dunong","url":"https://dunong.org"},"publisher":{"@type":"Organization","name":"Dunong","url":"https://dunong.org"},"dateModified":DATE},
+    ld=[{"@context":"https://schema.org","@type":"Article","headline":d['title'],"description":d['desc'],"url":url,"inLanguage":"en" if en else "fil","author":{"@type":"Organization","name":"Dunong","url":"https://dunong.org"},"publisher":{"@type":"Organization","name":"Dunong","url":"https://dunong.org"},"dateModified":DT},
         {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Dunong Asenso","item":"https://asenso.dunong.org/"},{"@type":"ListItem","position":2,"name":"Guides" if en else "Gabay","item":"https://asenso.dunong.org/guides/"+("en/" if en else "")},{"@type":"ListItem","position":3,"name":d['title'],"item":url}]},
         {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faq]}]
     E=html.escape
@@ -69,14 +71,14 @@ def page(g,en):
         od=o['en'] if en else o['tl']
         more+='<li><a href="/guides/'+('en/'+o['en_slug'] if en else o['tl_slug'])+'/">'+E(od['title'])+'</a></li>'
     more+='<li><a href="/sahod/">'+('Sahod: free take-home pay, 13th month and MP2 calculator' if en else 'Sahod: libreng calculator ng take-home pay, 13th month at MP2')+'</a></li><li><a href="/hiram/">'+('Hiram: free loan calculator' if en else 'Hiram: libreng loan calculator')+'</a></li></ul>'
-    note='<p class="note" style="margin-top:32px">'+('A guide from Dunong Asenso, free tools for business, savings and money. Figures are estimates; check current rates and rules. This is general information, not financial, tax or legal advice for your situation. Updated ' if en else 'Gabay mula sa Dunong Asenso, libreng tools para sa negosyo, ipon at pera. Tantiya ang mga numero; i-check ang kasalukuyang rate at patakaran. Pangkalahatang impormasyon ito, hindi payo sa pinansiyal, buwis o legal para sa sitwasyon mo. Updated ')+DATE+'.</p>'
+    note='<p class="note" style="margin-top:32px">'+('A guide from Dunong Asenso, free tools for business, savings and money. Figures are estimates; check current rates and rules. This is general information, not financial, tax or legal advice for your situation. Updated ' if en else 'Gabay mula sa Dunong Asenso, libreng tools para sa negosyo, ipon at pera. Tantiya ang mga numero; i-check ang kasalukuyang rate at patakaran. Pangkalahatang impormasyon ito, hindi payo sa pinansiyal, buwis o legal para sa sitwasyon mo. Updated ')+DT+'.</p>'
     h='<!DOCTYPE html>\n<!-- Made by Dunong (https://dunong.org). Free to use and share. Keep the visible "Made by Dunong" credit and do not sell it. -->\n<html lang="'+('en' if en else 'fil')+'">\n<head>\n<meta charset="utf-8">\n<link rel="icon" href="/favicon.ico?v=dl" sizes="48x48"><link rel="icon" href="/favicon.svg?v=dl" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=dl"><meta name="theme-color" content="#1b6b3a">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
     st,sd=SEO.get(('en/' if en else '')+slug) or SEO.get(slug) or (d['title'],d['desc'])
     h+='<title>'+E(st)+' · Dunong Asenso</title>\n<meta name="description" content="'+E(sd)+'">\n'
     h+='<link rel="canonical" href="'+url+'"><link rel="alternate" hreflang="fil" href="'+tlu+'"><link rel="alternate" hreflang="en" href="'+enu+'"><link rel="alternate" hreflang="x-default" href="'+tlu+'">\n'
     h+='<meta property="og:type" content="article"><meta property="og:site_name" content="Dunong Asenso">\n<meta property="og:title" content="'+E(d['title'])+'"><meta property="og:description" content="'+E(d['desc'])+'"><meta property="og:url" content="'+url+'">\n<meta property="og:image" content="https://asenso.dunong.org/og.png"><meta name="twitter:card" content="summary_large_image">\n'
     h+='<script type="application/ld+json">'+json.dumps(ld,ensure_ascii=False).replace('</','<\\/')+'</script>\n'+STYLE+EXTRA_CSS+LANGJS+'</head>\n<body>\n<header class="hero">\n <div class="nav"><a href="/guides/'+('en/' if en else '')+'">‹ '+('Guides' if en else 'Mga gabay')+'</a><span class="lsw">'+other+' · <a class="made" href="https://dunong.org" target="_blank" rel="noopener">Made by Dunong</a></span></div>\n'
-    h+=' <small>'+('Guide · ' if en else 'Gabay · ')+GRP[g['grp']][1 if en else 0]+'</small>\n <h1>'+E(d['title'])+'</h1>\n <p>'+d['lede']+'</p>\n</header>\n<main>\n<article class="art">\n'+toc+'\n'+body+'\n'+faqh+'\n'+refs(g['refs'],en)+'\n'+more+'\n'+note+'\n</article>\n</main>\n'+(FOOT_EN if en else FOOT_TL)
+    h+=' <small>'+('Guide · ' if en else 'Gabay · ')+GRP[g['grp']][1 if en else 0]+'</small>\n <h1>'+E(d['title'])+'</h1>\n <p>'+d['lede']+'</p>\n</header>\n<main>\n<article class="art">\n'+toc+'\n'+body+'\n'+faqh+'\n'+refs(g['refs'],en,DT)+'\n'+more+'\n'+note+'\n</article>\n</main>\n'+(FOOT_EN if en else FOOT_TL)
     out=os.path.join(ROOT,'guides',('en/' if en else '')+slug,'index.html')
     os.makedirs(os.path.dirname(out),exist_ok=True)
     # Keep a page's existing <title> and meta description: they are tuned by hand for search results.
@@ -90,7 +92,7 @@ def page(g,en):
     return out
 
 GUIDES=[]
-for f in ('pera_ipon.py','pera_saan.py','pera_proteksyon.py'):
+for f in ('pera_ipon.py','pera_saan.py','pera_proteksyon.py','pera_utang.py'):
     if os.path.exists(os.path.join(HERE,f)): exec(open(os.path.join(HERE,f)).read())
 for g in GUIDES:
     for en in (False,True): print(page(g,en))

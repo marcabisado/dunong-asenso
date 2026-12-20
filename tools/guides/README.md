@@ -11,9 +11,9 @@ The costing and pricing guides linked from Puhunan (7 guides, TL + EN) are built
 
 The store guides (Tinda, pricing, inventory and others) are plain HTML files and are edited by hand.
 
-The financial literacy guides (16 guides, TL + EN: budget and savings, where to put savings, protecting your money) are built by
+The financial literacy guides (24 guides, TL + EN: budget and savings, where to put savings, protecting your money, getting out of debt) are built by
 `pera_gen.py`. References live in `pera_refs.py` (government sources are listed first on each page), text in `pera_ipon.py`,
-`pera_saan.py` and `pera_proteksyon.py`, and the short search-result titles and descriptions in `pera_seo.py`:
+`pera_saan.py`, `pera_proteksyon.py` and `pera_utang.py`, and the short search-result titles and descriptions in `pera_seo.py`:
 
     python3 tools/guides/pera_gen.py .
 
@@ -23,3 +23,10 @@ script, and check the scenario tables in `pera_saan.py` (computed the same way a
 `NO_POST=1` skips the Dunong bar and share-image steps; those steps also shorten long descriptions on other pages,
 so revert unrelated files before committing.
 
+
+The 8 debt guides ("Paglaya sa utang", `pera_utang.py`) write links to other guides as `{G:tagalog-slug|link text}`; the file turns
+them into Tagalog or English URLs and stops with an error if a slug is unknown. Each guide sets its own `date`.
+`python3 tools/guides/utang_check.py` recomputes their worked examples (snowball vs avalanche, the credit card minimum trap,
+consolidation) and fails if a figure is missing from the text. Figures that can change: the BSP credit card caps (3% a month,
+1.5% installment add-on, ₱300 cash advance fee, Circular 1242), the CIC/CIBI credit report fee (₱235), and the ₱1,000,000
+small claims limit.
