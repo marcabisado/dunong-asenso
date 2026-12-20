@@ -16,9 +16,37 @@ The guide `saan-pinakamura-mangutang` (and its English version) has a table of e
 | Pag-IBIG Multi-Purpose Loan | 1.4583%/month diminishing (~17.5%/yr), up to 90% of TAV, 12 monthly savings, 12/24/36 months, 2-month grace (Circular 469) | https://www.pagibigfund.gov.ph/multipurposeloan.html and Pag-IBIG news releases | guides `pag-ibig-multi-purpose-loan`, `pag-ibig-multi-purpose-loan-guide`, `sss-salary-loan(-guide)` (comparison), `saan-pinakamura-mangutang`, `cheapest-way-to-borrow-money-philippines` (rate table) |
 | Pag-IBIG Calamity Loan | 5.95%/year, up to 90% of savings, up to 3 years, 3-month grace, file within 90 days of declaration | https://www.pagibigfund.gov.ph/calamityloan.html and Pag-IBIG news releases | guides `calamity-loan-sss-at-pag-ibig`, `sss-and-pag-ibig-calamity-loan-guide`, `saan-pinakamura-mangutang`, `cheapest-way-to-borrow-money-philippines` (rate table) |
 | SSS Regular SS max MSC for benefits | ₱20,000 | https://www.sss.gov.ph/sss-contribution-table/ | SSS guides |
-| SSS Emergency Loan Program | 7%/year, 6-month moratorium then 24 months, 18 contributions (50% of MSC) or 36 (100%), opens only during a declared state of national calamity/emergency (Circular 2026-003); news says open until 2027-04-30 | https://www.sss.gov.ph/sss-emergency-loan-program/ | guides `saan-pinakamura-mangutang`, `cheapest-way-to-borrow-money-philippines` (not in Hiram yet) |
+| SSS Emergency Loan Program | 7%/year, 6-month moratorium then 24 months, 18 contributions (50% of MSC) or 36 (100%), opens only during a declared state of national calamity/emergency (Circular 2026-003); news says open until 2027-04-30 | https://www.sss.gov.ph/sss-emergency-loan-program/ | guides `saan-pinakamura-mangutang`, `cheapest-way-to-borrow-money-philippines`, and the government loan guides below (not in Hiram yet) |
 | BSP credit card cap | 3%/month (36%/yr) on unpaid balance, cash advance fee ≤ ₱300, installment add-on ≤ 1.5%/month (BSP Circular 1242, s. 2026) | bsp.gov.ph (circulars) | guides `saan-pinakamura-mangutang`, `cheapest-way-to-borrow-money-philippines` |
 
+
+## Government loan guides (guides only; built by `tools/guides/gob_gen.py`)
+
+Text lives in `tools/guides/gob_*.py`, references in `gob_refs.py`. After a change, run `python3 tools/guides/gob_gen.py .`
+(and `node tools/guides/gob_docx.js .` if a letter or the business plan changed), then revert unrelated pages the Dunong bar step touched.
+Pages (TL / EN): hub `lahat-ng-pautang-ng-gobyerno-2026` / `government-loans-philippines-2026` repeats most rates below, so update it too.
+Last full check: 2026-12-21
+
+| Rate | Current value | Source to check | Written in |
+|---|---|---|---|
+| SSS LoanLite | ₱1,000–₱20,000, same rate as an initial Salary Loan (8%/yr), 15/30/60/90 days, 12 contributions; PFIs RCBC DiskarTech, UnionDigital (Landbank, UnionBank "coming") | https://www.sss.gov.ph/sss-loanlite/ | `gob_sss.py`, hub, checklist, `saan-pinakamura-mangutang` / `cheapest-way-...` (table row ~0.67%/month) |
+| SSS Pension Loan | 10%/yr diminishing, 3/6/9/12× AMP, max ₱300,000 retiree / ₱150,000 survivor, 6/12/24 months, age ≤ 85 at end | https://www.sss.gov.ph/new-pension-loan-retiree/ | `gob_sss.py`, hub |
+| SSS Conso Loan | penalty condonation, full or up to 60 months with 10% down | https://www.sss.gov.ph/sss-expanded-relief-programs/ | `gob_sss.py` |
+| GSIS Ginhawa Go | ₱1,000–₱50,000, 6% (≥ 3 yrs premiums) / 7%, 30 days–24 months, GSIS Touch | GSIS news / DOF | `gob_gsis.py`, hub, `saan-pinakamura-mangutang` |
+| GSIS MPL Flex | 6% / 7%, up to 15 years, up to 14× BMS (MOA agencies) | GSIS | `gob_gsis.py`, hub |
+| GSIS Emergency Loan | up to ₱20,000 (₱40,000 with old balance), 6%, 36 months, 2-month grace, ₱655.56/month per ₱20,000; windows per calamity area | GSIS announcements | `gob_gsis.py`, hub, checklist |
+| GSIS Pension Loan | up to 6× pension, max ₱500,000, 10%, 24 months (2021 details) | GSIS | `gob_gsis.py`, hub |
+| GSIS Solar Energy Loan | up to ₱500,000, 5%/yr, 5 years, no fee | GSIS | `gob_gsis.py`, hub |
+| Landbank PeER Loan | ₱100,000–₱300,000, 10%/yr, 1–3 years | https://www.landbank.com/landbank-pension-and-emergency-relief-loan-facility | `gob_gsis.py`, hub |
+| Pag-IBIG housing | 3% (Expanded 4PH, 5 yrs + 5), income limits ₱47,856 NCR / ₱34,686 outside; promo 4.5% (to ₱4.9M) and 5.75% (to ₱10M) fixed 3 yrs, **apply by 2026-12-31**; regular 5.75% (1-yr) / 6.25% (3-yr); 24 savings; ₱10M max | https://www.pagibigfund.gov.ph/FAQ_HL.html and Pag-IBIG news | `gob_pagibig.py` (rate and payment tables), hub, checklist. **Check in January 2027 whether the promo was extended.** |
+| Pag-IBIG SAFE Loan | closed 2026-09-08 | Pag-IBIG | hub, `gob_pagibig.py` |
+| SB Corp P3 | ₱5,000–₱200,000, ≤ 2.5%/month all-in, no collateral | sbcorp.gov.ph | `gob_negosyo.py` (₱2,925 example), hub, business plan example in `gob_tpl_data.py` |
+| SB Corp retail (ERF, BEF, FAF, WEF, OFW Negosyo Fund, MSME Business Fund) | see `gob_negosyo.py` table: 0% first 12 months then 1%/month (ERF, BEF, FAF); 1%/month (WEF, OFWNF, MBF); ₱30,000–₱20M | SB Corp Citizen's Charter, news | `gob_negosyo.py`, hub |
+| DOST SETUP | 0%, refund in 3 years, 1-year grace, up to ~₱5M | DOST regional offices | `gob_negosyo.py`, hub |
+| OWWA EDLP | ₱100,000–₱2M (₱5M groups), 7.5% fixed | landbank.com OFW Reintegration Program | `gob_negosyo.py`, hub |
+| DA-ACPC | Agri-RECOVER ₱35,000 0%; SURE ₱25,000 0% + 3% fee; KAYA ≤ ₱500,000 0% (≤ 3.5% fee), 18–30; ANYO 0%, MSE ₱300k–₱15M; ANYO-Palay to 2028-12-31 | acpc.gov.ph | `gob_saka.py`, hub |
+| Landbank AGRISENSO Plus | 3%–4% for SFF/ARBs (sources differ) | landbank.com | `gob_saka.py` |
+| LGU programs (Muntinlupa, Parañaque, Pasig, QC, Manila, Valenzuela, Marikina) | see `gob_lgu.py` | city websites and news | `gob_lgu.py`, hub |
 
 ## Payroll rates (Sahod, `sahod/rates.js`)
 

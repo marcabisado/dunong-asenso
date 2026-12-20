@@ -1250,12 +1250,14 @@ T.update({S8: "Saan pinakamura mangutang? SSS, Pag-IBIG, coop, credit card o onl
           E8: "Where is it cheapest to borrow? SSS, Pag-IBIG, coops, credit cards or online loans"})
 REF.update(
   sss_elp=R("SSS: Emergency Loan Program (Circular No. 2026-003)", "https://www.sss.gov.ph/sss-emergency-loan-program/"),
+  sss_loanlite=R("SSS: SSS LoanLite (Micro Loan Program), ₱1,000 hanggang ₱20,000, 15 hanggang 90 araw", "https://www.sss.gov.ph/sss-loanlite/"),
+  gsis_go=R("Department of Finance (2026): GSIS Ginhawa Go microloan para sa empleyado ng gobyerno", "https://www.dof.gov.ph/gsis-ginhawa-go-to-provide-fast-affordable-credit-forgovernment-employees/"),
   cda=R("Cooperative Development Authority: Basic information on cooperatives", "https://cda.gov.ph/wp-content/uploads/2021/01/Brochure-Basic-information-on-cooperatives-2023.pdf"),
 )
 CMP_CTA_TL = '<div class="cta"><p>Ilagay ang halagang kailangan mo at ang alam mo sa SSS, Pag-IBIG o isang alok. Ihahanay ng Hiram kung alin ang pinakamura para sa iyo. Libre at walang sign-up.</p><a class="btn" href="/hiram/#compare">Ihambing sa Hiram ›</a></div>'
 CMP_CTA_EN = '<div class="cta"><p>Enter the amount you need and what you know about your SSS, Pag-IBIG or an offer. Hiram ranks which is cheapest for you. Free, no sign-up.</p><a class="btn" href="/hiram/#compare">Compare in Hiram ›</a></div>'
 
-G8_TL = dict(slug=S8, date="2026-12-14", title=T[S8], small="Gabay · Utang at loan",
+G8_TL = dict(slug=S8, date="2026-12-21", title=T[S8], small="Gabay · Utang at loan",
   desc="Paghahambing ng tunay na interes ng SSS Salary at Calamity Loan, Pag-IBIG MPL at Calamity Loan, coop, credit card, online lending app at 5-6, at paano piliin ang pinakamura para sa iyo.",
   intro="Kapag kailangan ng pera, ang unang alok ay hindi laging ang pinakamura. Ang pagkakaiba ng SSS loan at ng 5-6 ay puwedeng libo-libong piso. Ito ang pagkakasunod mula pinakamura hanggang pinakamahal, at paano mo malalaman kung alin ang bagay sa iyo.",
   toc=[("hanay", "Mula pinakamura hanggang pinakamahal"), ("gobyerno", "Loan sa SSS at Pag-IBIG"), ("coop", "Coop, bangko at credit card"), ("app", "Online lending app at 5-6"), ("pili", "Paano pumili")],
@@ -1265,6 +1267,7 @@ G8_TL = dict(slug=S8, date="2026-12-14", title=T[S8], small="Gabay · Utang at l
 <table class="t"><thead><tr><th>Saan</th><th>Tunay na interes kada buwan (tantiya)</th><th>Interes sa bawat ₱10,000 kada buwan</th></tr></thead><tbody>
 <tr><td>Pag-IBIG Calamity Loan</td><td>mga 0.5%</td><td>mga ₱50</td></tr>
 <tr><td>SSS Calamity o Emergency Loan</td><td>mga 0.6% hanggang 0.7%</td><td>mga ₱60 hanggang ₱70</td></tr>
+<tr><td>SSS LoanLite (15 hanggang 90 araw)</td><td>mga 0.67%</td><td>mga ₱67</td></tr>
 <tr><td>SSS Salary Loan</td><td>mga 0.75%</td><td>mga ₱75</td></tr>
 <tr><td>Pag-IBIG Multi-Purpose Loan</td><td>mga 1.5%</td><td>mga ₱150</td></tr>
 <tr><td>Coop</td><td>depende sa coop</td><td>tanungin ang coop</td></tr>
@@ -1278,9 +1281,11 @@ G8_TL = dict(slug=S8, date="2026-12-14", title=T[S8], small="Gabay · Utang at l
 <li><b><a href="/guides/{S7}/">Calamity Loan</a>:</b> kung idineklarang may state of calamity sa lugar mo, ito ang pinakamura. 7% kada taon sa SSS at 5.95% kada taon sa Pag-IBIG.</li>
 <li><b>SSS Emergency Loan Program:</b> kapag may state of national calamity o emergency. 7% kada taon, may 6 na buwang palugit bago ang unang hulog, at puwede na kahit 18 na hulog lang. Tingnan sa SSS kung bukas pa ito.</li>
 <li><b><a href="/guides/{S5}/">SSS Salary Loan</a>:</b> 8% kada taon, babayaran sa 24 na buwan. Kailangan ng 36 na posted na hulog. Hanggang ₱20,000 ang one-month loan at ₱40,000 ang two-month loan.</li>
+<li><b><a href="/guides/sss-loanlite-emergency-at-pension-loan/#loanlite">SSS LoanLite</a>:</b> ₱1,000 hanggang ₱20,000 sa app ng partner bank (RCBC DiskarTech, UnionDigital), 8% kada taon, bayaran sa 15 hanggang 90 araw. Kailangan ng 12 posted na hulog.</li>
+<li><b><a href="/guides/mga-loan-ng-gsis-2026/">GSIS</a> (empleyado ng gobyerno):</b> Ginhawa Go, ₱1,000 hanggang ₱50,000 sa 6% kada taon, sa GSIS Touch.</li>
 <li><b><a href="/guides/{S6}/">Pag-IBIG Multi-Purpose Loan</a>:</b> mga 17.5% kada taon. Mas mahal kaysa SSS pero puwedeng mas malaki: hanggang 90% ng ipon mo sa Pag-IBIG. Kailangan ng 12 buwanang hulog.</li>
 </ul>
-<p>Libre ang pag-apply online sa My.SSS at Virtual Pag-IBIG. Kung kulang ang isa, puwedeng pagsamahin ang SSS at Pag-IBIG.</p>
+<p>Libre ang pag-apply online sa My.SSS at Virtual Pag-IBIG. Kung kulang ang isa, puwedeng pagsamahin ang SSS at Pag-IBIG. Para sa pang-negosyo, pang-magsasaka at LGU na loan, tingnan ang <a href="/guides/lahat-ng-pautang-ng-gobyerno-2026/">listahan ng lahat ng pautang ng gobyerno</a>.</p>
 
 <h2 id="coop">Coop, bangko at credit card</h2>
 <ul>
@@ -1310,9 +1315,9 @@ G8_TL = dict(slug=S8, date="2026-12-14", title=T[S8], small="Gabay · Utang at l
        ("Magkano ang pinakamataas na interes ng online lending app?", "Para sa unsecured na loan na ₱10,000 pababa at hanggang 4 na buwan: 6% kada buwan na interes at 12% kada buwan kasama ang fees, mula Abril 1, 2026."),
        ("Legal ba ang 5-6?", "Bawal ang magpautang bilang negosyo nang walang lisensya mula sa SEC sa ilalim ng RA 9474. Mga 20% kada buwan ang singil ng 5-6, kaya isa ito sa pinakamahal na utang.")],
   related=[("/hiram/#compare", "Hiram: ihambing kung saan pinakamura mangutang"), (f"/guides/{S5}/", T[S5]), (f"/guides/{S6}/", T[S6]), (f"/guides/{S7}/", T[S7]), (f"/guides/{S2}/", T[S2])],
-  refs=refs("sss_sl", "sss_cal", "sss_elp", "pna_elp", "pna_mpl", "pna_pi_cal", "sec_mc14", "bsp_1165", "cda", "ra9474_og", "dti_56"))
+  refs=refs("sss_sl", "sss_loanlite", "gsis_go", "sss_cal", "sss_elp", "pna_elp", "pna_mpl", "pna_pi_cal", "sec_mc14", "bsp_1165", "cda", "ra9474_og", "dti_56"))
 
-G8_EN = dict(slug=E8, date="2026-12-14", title=T[E8], small="Guide · Loans and debt",
+G8_EN = dict(slug=E8, date="2026-12-21", title=T[E8], small="Guide · Loans and debt",
   desc="A comparison of the true interest of the SSS Salary and Calamity Loans, Pag-IBIG MPL and Calamity Loan, coops, credit cards, online lending apps and 5-6, and how to pick the cheapest for you.",
   intro="When you need money, the first offer is not always the cheapest. The gap between an SSS loan and 5-6 can be thousands of pesos. Here they are from cheapest to most expensive, and how to tell which one fits you.",
   toc=[("ranking", "From cheapest to most expensive"), ("government", "SSS and Pag-IBIG loans"), ("coop", "Coops, banks and credit cards"), ("app", "Online lending apps and 5-6"), ("choose", "How to choose")],
@@ -1322,6 +1327,7 @@ G8_EN = dict(slug=E8, date="2026-12-14", title=T[E8], small="Guide · Loans and 
 <table class="t"><thead><tr><th>Where</th><th>True interest per month (estimate)</th><th>Interest per ₱10,000 per month</th></tr></thead><tbody>
 <tr><td>Pag-IBIG Calamity Loan</td><td>about 0.5%</td><td>about ₱50</td></tr>
 <tr><td>SSS Calamity or Emergency Loan</td><td>about 0.6% to 0.7%</td><td>about ₱60 to ₱70</td></tr>
+<tr><td>SSS LoanLite (15 to 90 days)</td><td>about 0.67%</td><td>about ₱67</td></tr>
 <tr><td>SSS Salary Loan</td><td>about 0.75%</td><td>about ₱75</td></tr>
 <tr><td>Pag-IBIG Multi-Purpose Loan</td><td>about 1.5%</td><td>about ₱150</td></tr>
 <tr><td>Cooperative</td><td>depends on the coop</td><td>ask the coop</td></tr>
@@ -1335,9 +1341,11 @@ G8_EN = dict(slug=E8, date="2026-12-14", title=T[E8], small="Guide · Loans and 
 <li><b><a href="/guides/en/{E7}/">Calamity Loans</a>:</b> if a state of calamity has been declared in your area, these are the cheapest. 7% a year at SSS and 5.95% a year at Pag-IBIG.</li>
 <li><b>SSS Emergency Loan Program:</b> during a declared state of national calamity or emergency. 7% a year, a 6-month break before the first payment, and open with as few as 18 contributions. Check with SSS whether it is still open.</li>
 <li><b><a href="/guides/en/{E5}/">SSS Salary Loan</a>:</b> 8% a year, paid over 24 months. Needs 36 posted contributions. A one-month loan is up to ₱20,000 and a two-month loan up to ₱40,000.</li>
+<li><b><a href="/guides/en/sss-loanlite-emergency-and-pension-loans/#loanlite">SSS LoanLite</a>:</b> ₱1,000 to ₱20,000 in a partner bank app (RCBC DiskarTech, UnionDigital), 8% a year, repaid in 15 to 90 days. Needs 12 posted contributions.</li>
+<li><b><a href="/guides/en/gsis-loans-2026-guide/">GSIS</a> (government employees):</b> Ginhawa Go, ₱1,000 to ₱50,000 at 6% a year, in GSIS Touch.</li>
 <li><b><a href="/guides/en/{E6}/">Pag-IBIG Multi-Purpose Loan</a>:</b> about 17.5% a year. Dearer than SSS but it can be bigger: up to 90% of your Pag-IBIG savings. Needs 12 monthly savings.</li>
 </ul>
-<p>Applying online through My.SSS and Virtual Pag-IBIG is free. If one is not enough, you can combine SSS and Pag-IBIG.</p>
+<p>Applying online through My.SSS and Virtual Pag-IBIG is free. If one is not enough, you can combine SSS and Pag-IBIG. For business, farm and LGU loans, see the <a href="/guides/en/government-loans-philippines-2026/">list of every government loan</a>.</p>
 
 <h2 id="coop">Coops, banks and credit cards</h2>
 <ul>

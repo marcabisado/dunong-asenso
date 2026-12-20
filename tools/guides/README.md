@@ -30,3 +30,15 @@ them into Tagalog or English URLs and stops with an error if a slug is unknown. 
 consolidation) and fails if a figure is missing from the text. Figures that can change: the BSP credit card caps (3% a month,
 1.5% installment add-on, ₱300 cash advance fee, Circular 1242), the CIC/CIBI credit report fee (₱235), and the ₱1,000,000
 small claims limit.
+
+The government loan guides (10 guides, TL + EN: every government loan, SSS LoanLite/Emergency/Pension, GSIS, Pag-IBIG housing,
+business loans, farmer loans, LGU loans, letter templates, business plan template, requirements checklist) are built by
+`gob_gen.py` (same layout as `pera_gen.py`). Text: `gob_utang.py` (hub), `gob_sss.py`, `gob_gsis.py`, `gob_pagibig.py`,
+`gob_negosyo.py`, `gob_saka.py`, `gob_lgu.py`, `gob_tpl.py`, `gob_check.py`. References and search titles: `gob_refs.py`.
+Letters and the business plan live in `gob_tpl_data.py`, which also feeds the Word downloads in `guides/files/`:
+
+    python3 tools/guides/gob_gen.py .
+    node tools/guides/gob_docx.js .     # needs the docx npm package; reads /tmp/gob_tpl.json written by gob_gen.py
+
+Rates and what to recheck are listed in RATES.md ("Government loan guides"). The Pag-IBIG promo rates end on 2026-12-31.
+As with the other generators, revert unrelated pages that the Dunong bar step changes before committing.
