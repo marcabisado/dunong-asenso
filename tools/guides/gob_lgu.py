@@ -42,7 +42,7 @@ GUIDES+=[
 <ol>
 <li><b>Tumawag o pumunta</b> sa CDO, livelihood office o PESO. Itanong: may loan ba o ayuda, magkano, ano ang requirements, may training ba muna, at kailan ang susunod na batch.</li>
 <li><b>Kumuha ng barangay certification</b> na residente ka (at kung meron, na may negosyo ka). Gamitin ang <a href="/guides/template-ng-sulat-para-sa-loan/#barangay">template ng request</a>.</li>
-<li><b>Dumalo sa training</b> kung hinihingi. Sa Parañaque at QC, kailangan muna ito.</li>
+<li><b>Dumalo sa training</b> kung hinihingi. Sa Parañaque at QC, kailangan muna ito. Habang naghihintay, iparehistro ang negosyo: tingnan ang <a href="/guides/paano-magsimula-ng-sari-sari-store/#permit">permit at rehistro</a>.</li>
 <li><b>Sumulat sa mayor</b> sa pamamagitan ng opisina kung hinihingi ang sulat. Gamitin ang <a href="/guides/template-ng-sulat-para-sa-loan/#mayor">template ng sulat</a> at ang <a href="/guides/simpleng-business-plan-para-sa-loan/">simpleng business plan</a>.</li>
 <li><b>Bayaran sa oras.</b> Ang ibinabalik mo ang ipapautang sa susunod na tao, at kadalasang mas malaki ang puwede sa renewal kung maganda ang record mo.</li>
 </ol>
@@ -95,7 +95,7 @@ GUIDES+=[
 <ol>
 <li><b>Call or visit</b> the CDO, livelihood office or PESO. Ask: is there a loan or a grant, how much, what are the requirements, is training required first, and when is the next batch.</li>
 <li><b>Get a barangay certification</b> that you are a resident (and, if any, that you run a business). Use the <a href="/guides/en/loan-request-letter-templates/#barangay">request template</a>.</li>
-<li><b>Attend the training</b> if required. Parañaque and QC require it first.</li>
+<li><b>Attend the training</b> if required. Parañaque and QC require it first. Meanwhile, register the business: see <a href="/guides/en/how-to-start-a-sari-sari-store/#permits">permits and registration</a>.</li>
 <li><b>Write to the mayor</b> through the office if a letter is asked for. Use the <a href="/guides/en/loan-request-letter-templates/#mayor">letter template</a> and the <a href="/guides/en/simple-business-plan-template-for-loans/">simple business plan</a>.</li>
 <li><b>Pay on time.</b> Your repayments fund the next borrower, and renewals are often larger with a good record.</li>
 </ol>

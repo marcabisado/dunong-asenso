@@ -110,6 +110,8 @@ def guide(g, lang, other):
 
 sys.path.insert(0, str(Path(__file__).parent))
 from content import GUIDES  # list of (tl, en)
+import os
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'crosslinks.py')).read()); add_links(GUIDES)
 for tlg, eng in GUIDES:
     guide(tlg, "tl", eng)
     guide(eng, "en", tlg)

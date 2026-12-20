@@ -27,7 +27,7 @@ GUIDES+=[
 <li><b>Magkano:</b> depende sa sahod. Sa application form ng GSIS, hanggang 14 na beses ng basic monthly salary para sa ahensyang may MOA sa GSIS.</li>
 <li><b>Sino ang puwede:</b> puwede na kahit 1 buwan pa lang ang bayad na premium.</li>
 </ul>
-<div class="tipb"><p>Dahil 15 taon ang puwedeng bayaran, maliit ang buwanang hulog pero malaki ang kabuuang interes. Pumili ng pinakamaikling termino na kaya ng budget mo.</p></div>
+<div class="tipb"><p>Dahil 15 taon ang puwedeng bayaran, maliit ang buwanang hulog pero malaki ang kabuuang interes. Pumili ng pinakamaikling termino na kaya ng budget mo. Kung gagamitin ito para bayaran ang mga utang sa labas, basahin muna ang <a href="/guides/debt-consolidation-pagsamahin-ang-utang/">gabay sa debt consolidation</a>.</p></div>
 <h2 id="emergency">Emergency Loan</h2>
 <p>Bukas sa mga lugar na idineklarang may <b>state of calamity</b>. Iba-iba ang deadline bawat lugar, kaya bantayan ang anunsyo ng GSIS para sa probinsya o lungsod mo.</p>
 <ul>
@@ -89,7 +89,7 @@ GUIDES+=[
 <li><b>How much:</b> depends on your salary. The GSIS application form allows up to 14 times the basic monthly salary for agencies with a MOA with GSIS.</li>
 <li><b>Who qualifies:</b> members with as little as 1 month of paid premiums.</li>
 </ul>
-<div class="tipb"><p>Because you can take up to 15 years, the monthly payment is small but the total interest is large. Choose the shortest term your budget can carry.</p></div>
+<div class="tipb"><p>Because you can take up to 15 years, the monthly payment is small but the total interest is large. Choose the shortest term your budget can carry. If you will use it to pay off outside debts, first read the <a href="/guides/en/debt-consolidation-philippines/">debt consolidation guide</a>.</p></div>
 <h2 id="emergency">Emergency Loan</h2>
 <p>Open in areas declared under a <b>state of calamity</b>. Deadlines differ by area, so watch GSIS announcements for your province or city.</p>
 <ul>

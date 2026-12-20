@@ -88,7 +88,7 @@ GUIDES+=[
 <h2 id="tips">Mga paalala</h2>
 <ul>
 <li><b>Gamitin ang totoong numero</b> mula sa talaan ng benta. Kung wala pang talaan, magsimula na ngayon, kahit sa notebook o sa <a href="/tinda/">Tinda</a>. Mas kapani-paniwala ang 2 hanggang 3 buwang talaan kaysa hula.</li>
-<li><b>Maging konserbatibo sa inaasahang benta.</b> Mas mabuting lumampas sa plano kaysa kulangin.</li>
+<li><b>Maging konserbatibo sa inaasahang benta.</b> Mas mabuting lumampas sa plano kaysa kulangin. Para sa food business, kuwentahin muna ang <a href="/guides/paano-mag-costing-ng-produktong-pagkain/">gastos kada piraso</a> at ang <a href="/guides/break-even-ng-food-business/">break-even</a>; para sa tindahan, ang <a href="/guides/presyo-at-patong-sa-sari-sari-store/">patong at tubo</a>.</li>
 <li><b>Ang hulog ay mas ligtas kung hindi lalampas sa sangkatlo (1/3) ng kita ng negosyo,</b> para may matira sa gastos ng bahay at sa biglaang pangangailangan.</li>
 <li><b>Isama ang sariling pera,</b> kahit maliit. Ipinapakita nito na seryoso ka, at may programang humihingi nito (hal. hanggang 80% lang ng project cost ang ipinapautang ng BEF ng SB Corp).</li>
 <li><b>Ihiwalay ang pera ng negosyo</b> sa pera ng bahay. Basahin ang <a href="/guides/ihiwalay-ang-pera-ng-negosyo/">gabay dito</a>.</li>
@@ -116,7 +116,7 @@ GUIDES+=[
 <h2 id="tips">Tips</h2>
 <ul>
 <li><b>Use real numbers</b> from your sales records. If you have none yet, start now, even in a notebook or in <a href="/tinda/">Tinda</a>. Two to three months of records are more convincing than guesses.</li>
-<li><b>Be conservative about expected sales.</b> Beating your plan is better than falling short.</li>
+<li><b>Be conservative about expected sales.</b> Beating your plan is better than falling short. For a food business, first work out the <a href="/guides/en/how-to-cost-a-food-product/">cost per piece</a> and the <a href="/guides/en/break-even-for-small-food-business/">break-even</a>; for a store, the <a href="/guides/en/pricing-and-markup-for-sari-sari-stores/">markup and profit</a>.</li>
 <li><b>The payment is safer if it stays below one third (1/3) of business income,</b> leaving room for household costs and emergencies.</li>
 <li><b>Put in some of your own money,</b> even a little. It shows you are serious, and some programs require it (for example, SB Corp\'s BEF lends only up to 80% of the project cost).</li>
 <li><b>Keep business and household money apart.</b> Read <a href="/guides/en/separate-business-and-personal-money/">our guide</a>.</li>

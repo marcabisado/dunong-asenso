@@ -125,6 +125,7 @@ def page(g,en):
     return out
 
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'costing_content.py')).read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'crosslinks.py')).read()); add_links(GUIDES)
 for g in GUIDES:
     for en in (False,True): print(page(g,en))
 

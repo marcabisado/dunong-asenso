@@ -53,6 +53,7 @@ GUIDES+=[
 <li><a href="/guides/pag-ibig-multi-purpose-loan/">Multi-Purpose Loan</a>: hanggang 90% ng ipon, para sa kahit anong gamit.</li>
 <li><a href="/guides/calamity-loan-sss-at-pag-ibig/">Calamity Loan</a>: 5.95% kada taon kapag may state of calamity sa lugar mo.</li>
 <li><b>SAFE Loan:</b> sarado na. Hanggang Setyembre 8, 2026 lang ang aplikasyon.</li>
+<li>Para sa ipon na kumikita habang nag-iipon ng down payment o pambayad: <a href="/guides/pag-ibig-mp2/">Pag-IBIG MP2</a>.</li>
 </ul>
 ''',
   'faq':[('Ilang porsyento ang Pag-IBIG housing loan ngayon?','3% kada taon sa socialized housing ng Expanded 4PH (unang 5 taon). Promo na 4.5% at 5.75% (fixed 3 taon) kung mag-a-apply hanggang Disyembre 31, 2026. Regular: 5.75% sa 1 taong fixing at 6.25% sa 3 taon.'),
@@ -109,6 +110,7 @@ GUIDES+=[
 <li><a href="/guides/en/pag-ibig-multi-purpose-loan-guide/">Multi-Purpose Loan</a>: up to 90% of your savings, for any purpose.</li>
 <li><a href="/guides/en/sss-and-pag-ibig-calamity-loan-guide/">Calamity Loan</a>: 5.95% a year when your area is under a state of calamity.</li>
 <li><b>SAFE Loan:</b> closed. Applications ran only until September 8, 2026.</li>
+<li>To grow savings while you save for a down payment: <a href="/guides/en/pag-ibig-mp2-savings-guide/">Pag-IBIG MP2</a>.</li>
 </ul>
 ''',
   'faq':[('What is the Pag-IBIG housing loan rate now?','3% a year on Expanded 4PH socialized housing (first 5 years). Promo rates of 4.5% and 5.75% (fixed 3 years) for applications by December 31, 2026. Regular: 5.75% for 1-year fixing and 6.25% for 3 years.'),

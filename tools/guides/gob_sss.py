@@ -37,7 +37,7 @@ GUIDES+=[
 <p><b>Paano mag-apply:</b> sa My.SSS sa website o sa SSS mobile app. Ibabawas sa loan ang anumang natitirang balanse sa dati mong loan.</p>
 <h2 id="pension">Pension Loan</h2>
 <ul>
-<li><b>Para kanino:</b> retiree pensioner at surviving spouse pensioner ng SSS na naka-register sa My.SSS. Hanggang 85 taong gulang sa pagtatapos ng loan.</li>
+<li><b>Para kanino:</b> retiree pensioner (tingnan ang <a href="/guides/sss-retirement-pension/">gabay sa SSS pension</a>) at surviving spouse pensioner ng SSS na naka-register sa My.SSS. Hanggang 85 taong gulang sa pagtatapos ng loan.</li>
 <li><b>Magkano:</b> 3, 6, 9 o 12 beses ng buwanang pension (kasama ang ₱1,000 na dagdag). Hanggang <b>₱300,000</b> para sa retiree at <b>₱150,000</b> para sa surviving spouse.</li>
 <li><b>Interes:</b> 10% kada taon sa diminishing balance. Ibinabawas nang maaga ang interes mula sa araw ng loan hanggang bago ang unang hulog.</li>
 <li><b>Bayaran:</b> 6, 12 o 24 na buwan, ibinabawas sa pension. Hindi kailangang isuko ang ATM card.</li>
@@ -46,7 +46,7 @@ GUIDES+=[
 <p>Halimbawa: kung ₱6,000 ang buwanang pension, hanggang ₱72,000 (12 beses) ang puwedeng hiramin.</p>
 <div class="warn"><p>Mag-ingat sa "Sangla-ATM." Bawal ito, at kadalasang mas mataas pa ang interes kaysa SSS. Kung may nag-aalok ng pension loan na kailangan mong iwan ang ATM card, tumanggi.</p></div>
 <h2 id="conso">Kung may lumang utang sa SSS</h2>
-<p>Kung may past-due ka nang short-term loan, ang <b>Conso Loan</b> ng SSS ay pinagsasama ang mga balanse sa isang loan at binubura ang multa kapag nabayaran ang principal at interes. Puwedeng bayaran nang buo o hulugan hanggang 60 buwan, may 10% na down payment. Mag-apply sa My.SSS.</p>
+<p>Kung may past-due ka nang short-term loan, ang <b>Conso Loan</b> ng SSS ay pinagsasama ang mga balanse sa isang loan at binubura ang multa kapag nabayaran ang principal at interes. Puwedeng bayaran nang buo o hulugan hanggang 60 buwan, may 10% na down payment. Mag-apply sa My.SSS. Kung marami kang utang na hindi mabayaran, basahin din ang <a href="/guides/hindi-makabayad-ng-utang/">ano ang gagawin kapag hindi makabayad</a>.</p>
 <h2 id="alin">Alin ang bagay sa iyo</h2>
 <ul>
 <li><b>Kailangan ng maliit na halaga, mabilis, at kaya mong bayaran sa loob ng 3 buwan:</b> LoanLite.</li>
@@ -94,7 +94,7 @@ GUIDES+=[
 <p><b>How to apply:</b> through My.SSS on the website or the SSS mobile app. Any balance of an earlier loan is deducted from the proceeds.</p>
 <h2 id="pension">Pension Loan</h2>
 <ul>
-<li><b>Who it is for:</b> SSS retiree and surviving spouse pensioners registered in My.SSS, aged 85 or below when the loan ends.</li>
+<li><b>Who it is for:</b> SSS retiree pensioners (see the <a href="/guides/en/sss-retirement-pension-guide/">SSS pension guide</a>) and surviving spouse pensioners registered in My.SSS, aged 85 or below when the loan ends.</li>
 <li><b>How much:</b> 3, 6, 9 or 12 times the monthly pension (including the ₱1,000 additional benefit). Up to <b>₱300,000</b> for retirees and <b>₱150,000</b> for surviving spouses.</li>
 <li><b>Interest:</b> 10% a year on the diminishing balance. Interest from the loan date until before the first payment is deducted in advance.</li>
 <li><b>Term:</b> 6, 12 or 24 months, deducted from the pension. No ATM card is surrendered.</li>
@@ -103,7 +103,7 @@ GUIDES+=[
 <p>Example: with a ₱6,000 monthly pension, you may borrow up to ₱72,000 (12 times).</p>
 <div class="warn"><p>Beware of "Sangla-ATM." It is illegal, and the interest is usually higher than SSS. If a lender wants you to leave your ATM card, say no.</p></div>
 <h2 id="conso">If you have old SSS loans</h2>
-<p>If you have a past-due short-term loan, the SSS <b>Conso Loan</b> combines the balances into one loan and waives penalties once principal and interest are paid. Pay in full or in installments of up to 60 months with a 10% down payment. Apply in My.SSS.</p>
+<p>If you have a past-due short-term loan, the SSS <b>Conso Loan</b> combines the balances into one loan and waives penalties once principal and interest are paid. Pay in full or in installments of up to 60 months with a 10% down payment. Apply in My.SSS. If you have many debts you cannot pay, also read <a href="/guides/en/cant-pay-your-debts-philippines/">what to do when you can't pay</a>.</p>
 <h2 id="alin">Which one fits you</h2>
 <ul>
 <li><b>A small amount, fast, that you can repay within 3 months:</b> LoanLite.</li>

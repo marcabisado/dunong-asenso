@@ -10,7 +10,8 @@ GUIDES+=[
   'lede':'Bago ka lumapit sa 5-6 o sa online lending app, tingnan muna ang pautang ng gobyerno. Karamihan dito ay 0% hanggang 10% lang kada taon. Ito ang lahat ng bukas ngayong Disyembre 2026, ayon sa kung ano ang kailangan mo.',
   'toc':[('mabilis','Kailangan ng pera ngayon'),('pensioner','Para sa pensioner'),('bahay','Pambili o pagpapagawa ng bahay'),('negosyo','Pang-negosyo'),('saka','Para sa magsasaka at mangingisda'),('lgu','Sa city hall o munisipyo'),('pili','Paano pumili'),('ingat','Mag-ingat')],
   'cta':'Ilagay sa Hiram ang halagang kailangan mo at ang alam mo sa SSS at Pag-IBIG. Ihahanay nito kung alin ang pinakamura para sa iyo.',
-  'body':'''<p class="tipb">Pare-pareho ang tatlong tanong bago umutang: <b>Kwalipikado ba ako?</b> (bilang ng hulog, edad, lugar), <b>Magkano ang tunay na gastos?</b> (interes at fee), at <b>Kaya ko ba ang hulog?</b> Sinasagot ng gabay na ito ang unang dalawa. Ang pangatlo, ikaw lang ang makakasagot.</p>
+  'body':'''<p>Halos lahat ng ito ay mas mura nang malayo sa <a href="/guides/5-6-tunay-na-interes/">5-6</a> (mga 45% kada buwan kapag araw-araw ang hulog) at sa <a href="/guides/tunay-na-interes-ng-online-loan/">online lending app</a>.</p>
+<p class="tipb">Pare-pareho ang tatlong tanong bago umutang: <b>Kwalipikado ba ako?</b> (bilang ng hulog, edad, lugar), <b>Magkano ang tunay na gastos?</b> (interes at fee), at <b>Kaya ko ba ang hulog?</b> Sinasagot ng gabay na ito ang unang dalawa. Ang pangatlo, ikaw lang ang makakasagot.</p>
 <h2 id="mabilis">Kailangan ng pera ngayon (maliit na halaga)</h2>
 <div class="tw" tabindex="0"><table class="t"><thead><tr><th>Loan</th><th>Para kanino</th><th>Magkano</th><th>Interes</th><th>Saan mag-apply</th></tr></thead><tbody>
 <tr><td><a href="/guides/sss-loanlite-emergency-at-pension-loan/#loanlite">SSS LoanLite</a> (Micro Loan)</td><td>SSS member na may 12 posted na hulog</td><td>₱1,000 hanggang ₱20,000</td><td>Kapareho ng SSS Salary Loan (8% kada taon, mga 0.67% kada buwan); 15, 30, 60 o 90 araw</td><td>App ng partner bank (RCBC DiskarTech, UnionDigital)</td></tr>
@@ -62,6 +63,7 @@ GUIDES+=[
 <li><b>Sa opisyal na app at website lang mag-apply:</b> member.sss.gov.ph, GSIS Touch, Virtual Pag-IBIG (pagibigfundservices.com), SBCorp Money app, at ang mismong opisina ng LGU.</li>
 <li><b>Huwag ibigay ang password o OTP</b> sa kahit sinong "agent."</li>
 <li>Kung may dumating na alok na "pautang ng gobyerno" sa text o Facebook, i-check muna sa opisyal na page ng ahensya.</li>
+<li>Kung lending app ang alok, <a href="/guides/paano-malaman-kung-legit-ang-online-lending-app/">alamin muna kung legit ito</a>. Kung baon ka na sa maraming utang, magsimula sa <a href="/guides/paano-maging-debt-free/">planong maging debt-free</a>.</li>
 </ul>
 ''',
   'faq':[('Ano ang pinakamurang pautang ng gobyerno?','Ang mga 0% na loan ng DOST SETUP, DA-ACPC at ilang LGU, para sa mga kwalipikado. Para sa karaniwang empleyado, ang Calamity at Emergency Loan (5.95% hanggang 7%) at ang SSS Salary Loan at LoanLite (8% kada taon).'),
@@ -73,7 +75,8 @@ GUIDES+=[
   'lede':'Before you turn to 5-6 or an online lending app, look at government loans first. Most cost 0% to 10% a year. Here is everything open as of December 2026, sorted by what you need.',
   'toc':[('mabilis','Cash you need now'),('pensioner','For pensioners'),('bahay','Buying or building a home'),('negosyo','For a business'),('saka','For farmers and fisherfolk'),('lgu','At the city or town hall'),('pili','How to choose'),('ingat','Be careful')],
   'cta':'Enter the amount you need and what you know about your SSS and Pag-IBIG in Hiram. It ranks which loan is cheapest for you.',
-  'body':'''<p class="tipb">The same three questions come before every loan: <b>Do I qualify?</b> (contributions, age, location), <b>What is the true cost?</b> (interest and fees), and <b>Can I afford the payment?</b> This guide answers the first two. Only you can answer the third.</p>
+  'body':'''<p>Almost all of these are far cheaper than <a href="/guides/en/5-6-lending-true-interest/">5-6</a> (about 45% a month with daily payments) and <a href="/guides/en/true-cost-of-online-loans/">online lending apps</a>.</p>
+<p class="tipb">The same three questions come before every loan: <b>Do I qualify?</b> (contributions, age, location), <b>What is the true cost?</b> (interest and fees), and <b>Can I afford the payment?</b> This guide answers the first two. Only you can answer the third.</p>
 <h2 id="mabilis">Cash you need now (small amounts)</h2>
 <div class="tw" tabindex="0"><table class="t"><thead><tr><th>Loan</th><th>Who it is for</th><th>How much</th><th>Interest</th><th>Where to apply</th></tr></thead><tbody>
 <tr><td><a href="/guides/en/sss-loanlite-emergency-and-pension-loans/#loanlite">SSS LoanLite</a> (Micro Loan)</td><td>SSS members with 12 posted contributions</td><td>₱1,000 to ₱20,000</td><td>Same as the SSS Salary Loan (8% a year, about 0.67% a month); 15, 30, 60 or 90 days</td><td>Partner bank apps (RCBC DiskarTech, UnionDigital)</td></tr>
@@ -125,6 +128,7 @@ GUIDES+=[
 <li><b>Apply only through official apps and sites:</b> member.sss.gov.ph, GSIS Touch, Virtual Pag-IBIG (pagibigfundservices.com), the SBCorp Money app, and the LGU office itself.</li>
 <li><b>Never give your password or OTP</b> to any "agent."</li>
 <li>If a "government loan" offer reaches you by text or Facebook, check the agency\'s official page first.</li>
+<li>If the offer is from a lending app, <a href="/guides/en/how-to-check-if-an-online-lending-app-is-legit/">check whether it is legit</a>. If you are already deep in debt, start with a <a href="/guides/en/how-to-become-debt-free-philippines/">plan to become debt-free</a>.</li>
 </ul>
 ''',
   'faq':[('What is the cheapest government loan?','The 0% loans of DOST SETUP, DA-ACPC and some LGUs, for those who qualify. For ordinary employees, the Calamity and Emergency Loans (5.95% to 7%) and the SSS Salary Loan and LoanLite (8% a year).'),

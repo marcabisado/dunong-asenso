@@ -16,7 +16,7 @@ GUIDES+=[
 <li><b>Interes:</b> hindi lalampas sa <b>2.5% kada buwan, kasama na ang lahat ng fee</b>.</li>
 <li><b>Saan:</b> sa mga accredited na microfinance institution, kooperatiba at credit delivery partner ng SB Corp sa inyong lugar. Itanong sa pinakamalapit na Negosyo Center ng DTI kung alin ang malapit sa iyo.</li>
 </ul>
-<p>Halimbawa: ₱30,000 sa 2.5% kada buwan, babayaran sa 12 buwan (diminishing) = mga <b>₱2,925 kada buwan</b>, at mga ₱5,095 ang kabuuang interes. Sa 5-6, ₱36,000 ang babayaran mo para sa ₱30,000 sa loob lang ng isang buwan o mas maikli pa.</p>
+<p>Halimbawa: ₱30,000 sa 2.5% kada buwan, babayaran sa 12 buwan (diminishing) = mga <b>₱2,925 kada buwan</b>, at mga ₱5,095 ang kabuuang interes. Sa <a href="/guides/5-6-tunay-na-interes/">5-6</a>, ₱36,000 ang babayaran mo para sa ₱30,000 sa loob lang ng isang buwan o mas maikli pa.</p>
 <h2 id="sbcorp">Iba pang loan ng SB Corp (sa SBCorp Money app)</h2>
 <div class="tw" tabindex="0"><table class="t"><thead><tr><th>Programa</th><th>Para kanino</th><th>Magkano</th><th>Interes at bayaran</th></tr></thead><tbody>
 <tr><td>Enterprise Rehabilitation Financing (ERF)</td><td>MSME sa lugar na tinamaan ng kalamidad</td><td>₱30,000 hanggang ₱300,000, walang collateral</td><td>0% sa unang 12 buwan, tapos 1% kada buwan; hanggang 3 taon; 2% processing fee</td></tr>
@@ -57,7 +57,7 @@ GUIDES+=[
 <p>Ang <b>LIFTING MSMEs Lending Program</b> ng Landbank ay pinagsama-samang loan para sa MSME. Puwedeng mag-apply online sa LANDBANK Business Loan Application (BLA) Portal. Itanong sa branch ang rate, dahil nakadepende ito sa negosyo at credit rating.</p>
 <h2 id="handa">Paano maghanda</h2>
 <ol>
-<li><b>Iparehistro ang negosyo</b> (barangay clearance, DTI business name, Mayor's permit). Halos lahat ng loan dito ay humihingi nito.</li>
+<li><b>Iparehistro ang negosyo</b> (barangay clearance, DTI business name, Mayor's permit). Halos lahat ng loan dito ay humihingi nito. Tingnan ang <a href="/guides/paano-magsimula-ng-sari-sari-store/#permit">permit at rehistro</a> at ang <a href="/guides/bir-para-sa-sari-sari-store/">gabay sa BIR</a>.</li>
 <li><b>Magtala ng benta at gastos</b> kahit sa notebook o sa <a href="/tinda/">Tinda</a>. Ito ang katibayan na kaya mong magbayad.</li>
 <li><b>Gumawa ng <a href="/guides/simpleng-business-plan-para-sa-loan/">simpleng business plan</a></b>: saan gagamitin ang pera at paano ito babayaran.</li>
 <li><b>Humiram lang ng kailangan.</b> Mas maliit na loan, mas mabilis ma-approve at mas madaling bayaran.</li>
@@ -81,7 +81,7 @@ GUIDES+=[
 <li><b>Interest:</b> no more than <b>2.5% a month, all fees included</b>.</li>
 <li><b>Where:</b> SB Corp's accredited microfinance institutions, cooperatives and credit delivery partners in your area. Ask the nearest DTI Negosyo Center which one is closest.</li>
 </ul>
-<p>Example: ₱30,000 at 2.5% a month, paid over 12 months (diminishing) = about <b>₱2,925 a month</b>, with about ₱5,095 in total interest. With 5-6, you would pay back ₱36,000 for ₱30,000 within one month or less.</p>
+<p>Example: ₱30,000 at 2.5% a month, paid over 12 months (diminishing) = about <b>₱2,925 a month</b>, with about ₱5,095 in total interest. With <a href="/guides/en/5-6-lending-true-interest/">5-6</a>, you would pay back ₱36,000 for ₱30,000 within one month or less.</p>
 <h2 id="sbcorp">Other SB Corp loans (in the SBCorp Money app)</h2>
 <div class="tw" tabindex="0"><table class="t"><thead><tr><th>Program</th><th>Who it is for</th><th>How much</th><th>Interest and term</th></tr></thead><tbody>
 <tr><td>Enterprise Rehabilitation Financing (ERF)</td><td>MSMEs in calamity-hit areas</td><td>₱30,000 to ₱300,000, no collateral</td><td>0% for the first 12 months, then 1% a month; up to 3 years; 2% processing fee</td></tr>
@@ -122,7 +122,7 @@ GUIDES+=[
 <p>Landbank's <b>LIFTING MSMEs Lending Program</b> brings its MSME loans together. You can apply online through the LANDBANK Business Loan Application (BLA) Portal. Ask a branch for the rate, which depends on the business and its credit rating.</p>
 <h2 id="handa">How to prepare</h2>
 <ol>
-<li><b>Register the business</b> (barangay clearance, DTI business name, Mayor's permit). Almost every loan here asks for it.</li>
+<li><b>Register the business</b> (barangay clearance, DTI business name, Mayor's permit). Almost every loan here asks for it. See <a href="/guides/en/how-to-start-a-sari-sari-store/#permits">permits and registration</a> and the <a href="/guides/en/bir-registration-for-sari-sari-stores/">BIR guide</a>.</li>
 <li><b>Record sales and expenses,</b> even in a notebook or in <a href="/tinda/">Tinda</a>. That is your proof that you can pay.</li>
 <li><b>Write a <a href="/guides/en/simple-business-plan-template-for-loans/">simple business plan</a></b>: where the money goes and how it will be repaid.</li>
 <li><b>Borrow only what you need.</b> Smaller loans are approved faster and are easier to repay.</li>

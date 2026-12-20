@@ -42,3 +42,7 @@ Letters and the business plan live in `gob_tpl_data.py`, which also feeds the Wo
 
 Rates and what to recheck are listed in RATES.md ("Government loan guides"). The Pag-IBIG promo rates end on 2026-12-31.
 As with the other generators, revert unrelated pages that the Dunong bar step changes before committing.
+
+Internal links between guide groups: `crosslinks.py` holds "Basahin din / Read next" paragraphs keyed by Tagalog slug, added
+at the end of a guide's body by gen.py, pera_gen.py and costing_gen.py. Hand-made pages (5-6, sari-sari store, ihiwalay ang
+pera, online selling) have the same paragraph in their HTML. The government loan guides link out inline in their text.

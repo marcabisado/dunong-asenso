@@ -94,6 +94,7 @@ def page(g,en):
 GUIDES=[]
 for f in ('pera_ipon.py','pera_saan.py','pera_proteksyon.py','pera_utang.py'):
     if os.path.exists(os.path.join(HERE,f)): exec(open(os.path.join(HERE,f)).read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'crosslinks.py')).read()); add_links(GUIDES)
 for g in GUIDES:
     for en in (False,True): print(page(g,en))
 
