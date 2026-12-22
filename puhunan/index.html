@@ -161,7 +161,8 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;color:var(--acd);mi
 <section class="tool" aria-label="Puhunan">
  <div class="bkst" id="bkst" role="status" hidden></div>
  <div class="bkbar" id="bkbar" role="status" hidden></div>
- <div class="tabs" role="tablist">
+ <div id="icard" hidden></div>
+<div class="tabs" role="tablist">
   <button type="button" role="tab" id="tab-p" aria-controls="pp" aria-selected="true"><span data-ab="tl">Produkto</span><span data-ab="en">Products</span></button>
   <button type="button" role="tab" id="tab-i" aria-controls="pi" aria-selected="false" tabindex="-1"><span data-ab="tl">Sangkap at packaging</span><span data-ab="en">Ingredients and packaging</span></button>
   <button type="button" role="tab" id="tab-o" aria-controls="po" aria-selected="false" tabindex="-1"><span data-ab="tl">Buwanang gastos</span><span data-ab="en">Monthly costs</span></button>
@@ -285,6 +286,7 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;color:var(--acd);mi
 <div class="toast" id="toast" role="status" hidden></div>
 <div id="sheet"></div>
 <script src="/shared/asenso-safe.js"></script>
+<script src="/shared/install-card.js"></script>
 <script src="/puhunan/app.js"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1165dacf41e048e7ae121510588b7a25"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

@@ -342,7 +342,15 @@ let cur=null;// id of product open in the editor
 function renderAll(){renderProds();renderIngs();renderOH();renderBE();bkBar();bkInfo();protect();if(cur&&PROD(cur))renderEditor();}
 
 // ---------- product list ----------
-function renderProds(){
+// the shared home-screen invite (/shared/install-card.js): after the first product with a recipe
+let icard=null;
+function installCard(){if(!window.DunongInstall)return;
+ if(!icard)icard=DunongInstall({box:$('icard'),app:'Puhunan',icon:'/icon-192.png',key:'puhunan',lang:()=>lang,when:()=>!cur&&S.prods.some(p=>p.items.length>0),
+  why:{tl:'Isang tap na lang kapag nagbago ang presyo ng sangkap, at gumagana kahit walang internet.',en:'One tap away when ingredient prices change, and it works without internet.'},
+  iosNote:{tl:'May records ka na rito? Mag-backup muna. Hiwalay ang records ng naka-install na app sa iPhone, kaya i-restore mo roon ang backup.',en:'Already have records here? Back up first. On iPhone the installed app keeps its own records, so restore the backup there.'},
+  inAppNote:{tl:'May records ka na rito? Mag-backup muna. Hindi kusang lilipat ang mga ito sa ibang browser.',en:'Already have records here? Back up first. They do not move to another browser by themselves.'}});
+ else icard.draw()}
+function renderProds(){installCard();
   const box=$('plist');
   if(!S.prods.length){
     box.innerHTML='<div class="empty"><p><b>'+L('Wala pang produkto.','No products yet.')+'</b> '+L('Magdagdag ng produkto at ilagay ang recipe ng isang batch. Kukuwentahin ang gastos kada piraso at ang tamang presyo.','Add a product and enter the recipe for one batch. It works out the cost per piece and the right price.')+'</p><button type="button" class="ghost" id="sample">🍪 '+L('Subukan ang halimbawa: chocolate chip cookies','Try the example: chocolate chip cookies')+'</button></div>';
@@ -386,7 +394,7 @@ function ohTotal(){
 function rateHints(){const tp=num(S.set.lpgPrice),th=num(S.set.lpgHours);$('lpgHint').textContent=pos(tp)&&pos(th)?L('Gastos sa gas: ','Gas cost: ')+small(tp/(th*60))+L(' kada minuto, ',' a minute, ')+peso(tp/th)+L(' kada oras',' an hour'):L('Halimbawa: kung ₱1,300 ang tangke at 20 oras ng pagbe-bake ang natatapos mo bago maubos, ilagay ang 1300 at 20.','Example: if a tank costs ₱1,300 and lasts 20 hours of baking, enter 1300 and 20.')}
 
 // ================= product editor =================
-function openEditor(id,push){cur=id;$('plist').hidden=true;$('pbar').hidden=true;$('ed').hidden=false;renderEditor();if(push!==false)try{history.pushState({ed:id},'')}catch(e){}window.scrollTo(0,$('ed').getBoundingClientRect().top+window.scrollY-10);const n=$('ed').querySelector('[data-f=name]');if(n&&!n.value)n.focus()}
+function openEditor(id,push){cur=id;$('plist').hidden=true;installCard();$('pbar').hidden=true;$('ed').hidden=false;renderEditor();if(push!==false)try{history.pushState({ed:id},'')}catch(e){}window.scrollTo(0,$('ed').getBoundingClientRect().top+window.scrollY-10);const n=$('ed').querySelector('[data-f=name]');if(n&&!n.value)n.focus()}
 function closeEditor(silent){cur=null;$('ed').hidden=true;$('ed').innerHTML='';$('plist').hidden=false;$('pbar').hidden=false;$('stick').hidden=true;renderProds();if(!silent&&history.state&&history.state.ed)history.back();if(!silent)setTimeout(checkPop,300)}
 window.addEventListener('popstate',()=>{if(cur){cur=null;$('ed').hidden=true;$('ed').innerHTML='';$('plist').hidden=false;$('pbar').hidden=false;$('stick').hidden=true;renderProds()}});
 

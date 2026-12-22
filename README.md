@@ -43,6 +43,10 @@ both apps and holds the text and checks that protect them:
   the other app counts it and does not nag. Tinda keeps its pop-up choices per phone in
   `tinda-bkpop`; Puhunan keeps them in `puhunan-v1.meta` (`bkAt`, `seen`, `snz`, `nopop`).
 
+### Home-screen invite
+
+`shared/install-card.js` is an exact copy of `assets/install-card.js` in `dunong-hub`: change it there first, then copy it to every site. Tinda shows it after the first sale, on every tab except Sell (there it would move the items under the seller's finger). Puhunan shows it on the product list once a product has a recipe. On iPhone and inside Facebook it reminds people to back up first, because records do not move to the installed app or another browser by themselves. Bump `C` in both `sw.js` files after changing it.
+
 ### Tests
 
 `tests/run.sh` starts a local copy of the site and a local sync server, then runs the browser tests

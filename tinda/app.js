@@ -171,7 +171,15 @@ function renderAll(){
  ({sell:renderSell,credit:renderCredit,items:renderItems,report:renderReport,more:renderMore})[tab]();
  renderCartBar();
 }
-function renderCartBar(){const show=tab==='sell'&&cart.length>0;$('#cartbar').hidden=!show;if(show){const n=sum(cart,c=>c.qty);$('#cartBtn').innerHTML='<span>🧺 '+fq(n)+' '+tt(n===1?'item':'items','item')+'</span><span>'+peso(cartTotal())+' · '+tt('Pay','Bayaran')+' ›</span>'}}
+/* the shared home-screen invite (shared/install-card.js): after the first sale, and never on the Sell tab, where it would move the items under the seller's finger */
+let ICARD=null;
+function installCard(){if(!window.DunongInstall)return;
+ if(!ICARD)ICARD=DunongInstall({box:$('#icard'),app:'Tinda',icon:'/icon-192.png',key:'tinda',lang:()=>lang,when:()=>st.sales.length>0&&tab!=='sell',
+  why:{tl:'Mas mabilis buksan kapag may bumibili, at gumagana kahit walang internet.',en:'Faster to open when a customer is waiting, and it works without internet.'},
+  iosNote:{tl:'May records ka na rito? Mag-backup muna. Hiwalay ang records ng naka-install na app sa iPhone, kaya i-restore mo roon ang backup.',en:'Already have records here? Back up first. On iPhone the installed app keeps its own records, so restore the backup there.'},
+  inAppNote:{tl:'May records ka na rito? Mag-backup muna. Hindi kusang lilipat ang mga ito sa ibang browser.',en:'Already have records here? Back up first. They do not move to another browser by themselves.'}});
+ else ICARD.draw()}
+function renderCartBar(){installCard();const show=tab==='sell'&&cart.length>0;$('#cartbar').hidden=!show;if(show){const n=sum(cart,c=>c.qty);$('#cartBtn').innerHTML='<span>🧺 '+fq(n)+' '+tt(n===1?'item':'items','item')+'</span><span>'+peso(cartTotal())+' · '+tt('Pay','Bayaran')+' ›</span>'}}
 
 /* ========== SELL ========== */
 /* ---------- keeping records safe: status line, reminder pop-up, moving to a new phone (text in /shared/asenso-safe.js) ---------- */
@@ -1254,7 +1262,7 @@ function doRestore(){const f=$('#fileIn');f.value='';f.onchange=async()=>{const 
 function restorePuhunan(p){try{localStorage.setItem('puhunan-v1',JSON.stringify(p));toast('✓ '+tt('Puhunan restored','Naibalik ang Puhunan'))}catch(e){tell(tt('Could not restore Puhunan: the browser storage is full.','Hindi naibalik ang Puhunan: puno na ang storage ng browser.'))}}
 let installEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
 async function doInstall(){if(installEvt){installEvt.prompt();installEvt=null;return}
- openSheet('<div class="sh-h"><h2>📲 '+tt('Install','I-install')+'</h2><button class="x" data-act="close">✕</button></div><p><b>Android (Chrome):</b> '+tt('tap the ⋮ menu, then "Add to Home screen" or "Install app".','pindutin ang ⋮ menu, tapos "Add to Home screen" o "Install app".')+'</p><p><b>iPhone (Safari):</b> '+tt('tap Share ⬆, then "Add to Home Screen".','pindutin ang Share ⬆, tapos "Add to Home Screen".')+'</p><p class="hint">'+tt('After that, Tinda opens from your home screen and works without internet.','Pagkatapos, bubukas ang Tinda mula sa home screen at gagana kahit walang internet.')+'</p>')}
+ openSheet('<div class="sh-h"><h2>📲 '+tt('Install','I-install')+'</h2><button class="x" data-act="close">✕</button></div><p><b>Android (Chrome):</b> '+tt('tap the ⋮ menu, then "Add to Home screen" or "Install app".','pindutin ang ⋮ menu, tapos "Add to Home screen" o "Install app".')+'</p><p><b>iPhone (Safari):</b> '+tt('tap Share ⬆, then "Add to Home Screen".','pindutin ang Share ⬆, tapos "Add to Home Screen".')+' '+tt('Already have records here? Back up first, then restore the backup inside the installed app: on iPhone it keeps its own records.','May records ka na rito? Mag-backup muna, tapos i-restore ang backup sa loob ng na-install na app: hiwalay ang records nito sa iPhone.')+'</p><p class="hint">'+tt('After that, Tinda opens from your home screen and works without internet.','Pagkatapos, bubukas ang Tinda mula sa home screen at gagana kahit walang internet.')+'</p>')}
 
 /* ========== Panels (sheets), dialogs, back button ========== */
 const VER='2026.12.14';

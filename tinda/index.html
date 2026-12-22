@@ -19,6 +19,7 @@
 <meta property="og:url" content="https://asenso.dunong.org/tinda/"><meta property="og:image" content="https://asenso.dunong.org/og-tinda.png"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Tinda","applicationCategory":"BusinessApplication","operatingSystem":"Android, iOS, Windows, macOS (web browser)","url":"https://asenso.dunong.org/tinda/","description":"Free point-of-sale app for sari-sari stores, carinderias and online sellers in the Philippines: sales, change, customer credit (utang), stock, expenses and profit. No sign-up, works offline.","inLanguage":["fil","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"PHP"},"publisher":{"@type":"Organization","name":"Dunong","url":"https://dunong.org"}}</script>
 <style>
+#icard{padding:12px 12px 0;max-width:900px;margin:0 auto;box-sizing:border-box}#icard .dinst{margin:0}
 :root{color-scheme:light dark;
 --g:#1b6b3a;--gd:light-dark(#1b6b3a,#7fd39b);--btn:light-dark(#1b6b3a,#3f9e63);--btnink:light-dark(#ffffff,#06200f);
 --bg:light-dark(#f6f9f3,#0e140b);--card:light-dark(#ffffff,#172012);--ink:light-dark(#16240f,#e9f2e3);--soft:light-dark(#5b6b52,#a7b89c);
@@ -247,7 +248,8 @@ video.scan{width:100%;border-radius:14px;background:#000;max-height:50vh;object-
 
 <div id="app" hidden>
  <header class="top"><h1 id="bizName">Tinda</h1><a class="beta" href="https://dunong.org/feedback/?page=https%3A%2F%2Fasenso.dunong.org%2Ftinda%2F" target="_blank" rel="noopener" aria-label="Beta (feedback)">BETA</a><span id="syncDot" hidden></span><button class="lg" id="userBtn" type="button" hidden></button><button class="lg" id="langBtn" type="button">EN</button></header>
- <main id="view"></main>
+ <div id="icard" hidden></div>
+<main id="view"></main>
  <div class="cartbar" id="cartbar" hidden><button type="button" id="cartBtn"></button></div>
  <nav class="tabs" id="tabs">
   <button type="button" data-tab="sell"><b>🛒</b><span></span></button>
@@ -265,6 +267,7 @@ video.scan{width:100%;border-radius:14px;background:#000;max-height:50vh;object-
 <noscript><p style="padding:20px">Kailangan ng JavaScript para gumana ang Tinda. / Tinda needs JavaScript to run.</p></noscript>
 
 <script src="/shared/asenso-safe.js"></script>
+<script src="/shared/install-card.js"></script>
 <script src="app.js"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1165dacf41e048e7ae121510588b7a25"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
