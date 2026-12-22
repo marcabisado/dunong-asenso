@@ -1,8 +1,8 @@
 /* Hiram offline cache. Made by Dunong (https://dunong.org).
    Own scope (/hiram/) and own cache (hiram-vN): on update it deletes only its own old caches, never another app's. */
-const C='hiram-v1';
+const C='hiram-v2';
 const CODE=['/hiram/app.js','/hiram/lang.js','/hiram/rates.js','/hiram/manifest.webmanifest'];
-const FILES=['/hiram/',...CODE,'/favicon.svg?v=dl','/favicon.ico?v=dl','/apple-touch-icon.png?v=dl','/icon-192.png','/icon-512.png'];
+const FILES=['/hiram/',...CODE,'/hiram/hiram-icon.svg','/hiram/hiram-icon.ico','/hiram/hiram-apple-touch-icon.png','/hiram/hiram-icon-192.png','/hiram/hiram-icon-512.png','/hiram/hiram-icon-maskable-512.png'];
 const keep=(k,res)=>{if(res&&res.ok&&!res.redirected){const cp=res.clone();caches.open(C).then(c=>c.put(k,cp)).catch(()=>{})}return res};
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('hiram-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

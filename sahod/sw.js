@@ -1,8 +1,8 @@
 /* Sahod offline cache. Made by Dunong (https://dunong.org).
    Own scope (/sahod/) and own cache (sahod-vN): on update it deletes only its own old caches, never another app's. */
-const C='sahod-v1';
+const C='sahod-v2';
 const CODE=['/sahod/app.js','/sahod/lang.js','/sahod/rates.js','/sahod/manifest.webmanifest'];
-const FILES=['/sahod/',...CODE,'/favicon.svg?v=dl','/favicon.ico?v=dl','/apple-touch-icon.png?v=dl','/icon-192.png','/icon-512.png'];
+const FILES=['/sahod/',...CODE,'/sahod/sahod-icon.svg','/sahod/sahod-icon.ico','/sahod/sahod-apple-touch-icon.png','/sahod/sahod-icon-192.png','/sahod/sahod-icon-512.png','/sahod/sahod-icon-maskable-512.png'];
 const keep=(k,res)=>{if(res&&res.ok&&!res.redirected){const cp=res.clone();caches.open(C).then(c=>c.put(k,cp)).catch(()=>{})}return res};
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('sahod-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

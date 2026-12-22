@@ -94,7 +94,7 @@ Each page has Article, BreadcrumbList and FAQPage structured data.
 
 ## App icons
 
-Tinda (sari-sari store) and Puhunan (cupcake with ₱) have their own home-screen icons, drawn by `python3 tools/app_icons.py`. The files sit in each app's folder; the Android `maskable` one has no lamp badge because Android would cut it off. Bump `C` in the app's `sw.js` after changing them. Sahod and Hiram still use the strand icon.
+Tinda (sari-sari store), Puhunan (cupcake with ₱), Sahod (pay envelope) and Hiram (hand with a coin) have their own home-screen icons, drawn by `python3 tools/app_icons.py`. The files sit in each app's folder; the Android `maskable` one has no lamp badge because Android would cut it off. Bump `C` in the app's `sw.js` after changing them.
 
 ## Share images
 

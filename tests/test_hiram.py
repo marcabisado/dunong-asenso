@@ -327,9 +327,10 @@ async def t_offline(ctx):
     check(scope == BASE + '/hiram/', 'service worker scope is /hiram/ (%s)' % scope)
     await pg.wait_for_function('navigator.serviceWorker.controller!==null', timeout=10000)
     keys = await pg.evaluate('caches.keys()')
-    check(keys == ['hiram-v1'], 'only its own cache: %s' % keys)
-    saved = await pg.evaluate("caches.open('hiram-v1').then(c=>c.keys()).then(k=>k.map(r=>new URL(r.url).pathname))")
-    for f in ['/hiram/', '/hiram/app.js', '/hiram/lang.js', '/hiram/rates.js', '/hiram/manifest.webmanifest', '/icon-192.png']:
+    cache = sw.split("const C='")[1].split("'")[0]  # the current version, read from sw.js
+    check(keys == [cache], 'only its own cache: %s' % keys)
+    saved = await pg.evaluate("n=>caches.open(n).then(c=>c.keys()).then(k=>k.map(r=>new URL(r.url).pathname))", cache)
+    for f in ['/hiram/', '/hiram/app.js', '/hiram/lang.js', '/hiram/rates.js', '/hiram/manifest.webmanifest', '/hiram/hiram-icon-192.png']:
         check(f in saved, 'saved for offline: ' + f)
     await ctx.set_offline(True)
     try:
