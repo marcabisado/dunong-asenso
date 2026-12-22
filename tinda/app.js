@@ -174,7 +174,7 @@ function renderAll(){
 /* the shared home-screen invite (shared/install-card.js): after the first sale, and never on the Sell tab, where it would move the items under the seller's finger */
 let ICARD=null;
 function installCard(){if(!window.DunongInstall)return;
- if(!ICARD)ICARD=DunongInstall({box:$('#icard'),app:'Tinda',icon:'/icon-192.png',key:'tinda',lang:()=>lang,when:()=>st.sales.length>0&&tab!=='sell',
+ if(!ICARD)ICARD=DunongInstall({box:$('#icard'),app:'Tinda',icon:'/tinda/tinda-icon-192.png',key:'tinda',lang:()=>lang,when:()=>st.sales.length>0&&tab!=='sell',
   why:{tl:'Mas mabilis buksan kapag may bumibili, at gumagana kahit walang internet.',en:'Faster to open when a customer is waiting, and it works without internet.'},
   iosNote:{tl:'May records ka na rito? Mag-backup muna. Hiwalay ang records ng naka-install na app sa iPhone, kaya i-restore mo roon ang backup.',en:'Already have records here? Back up first. On iPhone the installed app keeps its own records, so restore the backup there.'},
   inAppNote:{tl:'May records ka na rito? Mag-backup muna. Hindi kusang lilipat ang mga ito sa ibang browser.',en:'Already have records here? Back up first. They do not move to another browser by themselves.'}});

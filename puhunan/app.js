@@ -345,7 +345,7 @@ function renderAll(){renderProds();renderIngs();renderOH();renderBE();bkBar();bk
 // the shared home-screen invite (/shared/install-card.js): after the first product with a recipe
 let icard=null;
 function installCard(){if(!window.DunongInstall)return;
- if(!icard)icard=DunongInstall({box:$('icard'),app:'Puhunan',icon:'/icon-192.png',key:'puhunan',lang:()=>lang,when:()=>!cur&&S.prods.some(p=>p.items.length>0),
+ if(!icard)icard=DunongInstall({box:$('icard'),app:'Puhunan',icon:'/puhunan/puhunan-icon-192.png',key:'puhunan',lang:()=>lang,when:()=>!cur&&S.prods.some(p=>p.items.length>0),
   why:{tl:'Isang tap na lang kapag nagbago ang presyo ng sangkap, at gumagana kahit walang internet.',en:'One tap away when ingredient prices change, and it works without internet.'},
   iosNote:{tl:'May records ka na rito? Mag-backup muna. Hiwalay ang records ng naka-install na app sa iPhone, kaya i-restore mo roon ang backup.',en:'Already have records here? Back up first. On iPhone the installed app keeps its own records, so restore the backup there.'},
   inAppNote:{tl:'May records ka na rito? Mag-backup muna. Hindi kusang lilipat ang mga ito sa ibang browser.',en:'Already have records here? Back up first. They do not move to another browser by themselves.'}});
