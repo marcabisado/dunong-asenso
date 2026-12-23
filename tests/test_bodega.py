@@ -211,6 +211,11 @@ async def t_places(ctx):
     check(await pg.locator('#g-loc option').count() == 0 or 'Site A' not in await pg.inner_text('#gform'), 'archived location is not offered')
     await go(pg, 'lugar'); await pg.locator('[data-act=larch]').nth(1).click(); await pg.locator('[data-act=ledit]').nth(1).click(); await pg.fill('#l-name', 'Site B'); await pg.click('#lform button.primary')
     st = await state(pg); check(st['locs'][1]['name'] == 'Site B' and st['locs'][1]['arch'] is False, 'restore and rename')
+    for n in ['Zeta', 'Alpha', 'Opisina', 'Annex 2']: await add_loc(pg, n)
+    for n in ['Zzz', 'Aaa', 'Mmm']: await add_item(pg, n)
+    a = await state(pg); await pg.reload(); await pg.wait_for_selector('html[data-ready]'); b = await state(pg)
+    check([l['name'] for l in a['locs']] == [l['name'] for l in b['locs']] and b['locs'][0]['name'] == 'Main bodega', 'locations keep the order they were made in after a reload: %s' % [l['name'] for l in b['locs']])
+    check([i['name'] for i in a['items']] == [i['name'] for i in b['items']], 'items keep their order after a reload')
     await body_ok(pg, 'places'); check(not pg.errs, 'no page errors %s' % pg.errs[:3]); await pg.close()
 
 # ---------- backup ----------

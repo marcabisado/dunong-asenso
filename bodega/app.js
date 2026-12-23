@@ -51,11 +51,11 @@ let S = { meta: newMeta(), locs: [], items: [], moves: [] };
 let STK = new Map(), MEM = false, BROKEN = false, READY = false;
 const U = { tab: 'buod', arg: [], edit: null, arm: null, f: { q: '', loc: '', cat: '', low: false }, g: { t: 'in', item: '', loc: '', to: '', loan: '' }, hist: { t: '', loc: '', n: 30 }, cnt: null, pend: null, n: 60 };
 
-function cleanLoc(d) { if (!d || typeof d !== 'object') return null; const id = txt(d.id, 20), name = txt(d.name, 60); return /^[a-z0-9]{6,20}$/.test(id) && name ? { id, name, arch: d.arch === true, u: +d.u > 0 ? +d.u : 0 } : null; }
+function cleanLoc(d) { if (!d || typeof d !== 'object') return null; const id = txt(d.id, 20), name = txt(d.name, 60); return /^[a-z0-9]{6,20}$/.test(id) && name ? { id, name, arch: d.arch === true, u: +d.u > 0 ? +d.u : 0, c: +d.c > 0 ? +d.c : 0 } : null; }
 function cleanItem(d) {
   if (!d || typeof d !== 'object') return null; const id = txt(d.id, 20), name = txt(d.name, 80); if (!/^[a-z0-9]{6,20}$/.test(id) || !name) return null;
   const min = {}; if (d.min && typeof d.min === 'object') for (const k of Object.keys(d.min).slice(0, 200)) { const v = parseQty(d.min[k]); if (/^[a-z0-9]{6,20}$/.test(k) && v > 0) min[k] = v; }
-  const cost = +d.cost; return { id, name, cat: txt(d.cat, 40), unit: txt(d.unit, 16) || 'pc', code: txt(d.code, 40), cost: isFinite(cost) && cost > 0 && cost <= 1e9 ? Math.round(cost * 100) / 100 : 0, min, arch: d.arch === true, u: +d.u > 0 ? +d.u : 0 };
+  const cost = +d.cost; return { id, name, cat: txt(d.cat, 40), unit: txt(d.unit, 16) || 'pc', code: txt(d.code, 40), cost: isFinite(cost) && cost > 0 && cost <= 1e9 ? Math.round(cost * 100) / 100 : 0, min, arch: d.arch === true, u: +d.u > 0 ? +d.u : 0, c: +d.c > 0 ? +d.c : 0 };
 }
 function cleanMove(d) {
   if (!d || typeof d !== 'object') return null; const id = txt(d.id, 20), q = +d.q, at = +d.at;
@@ -68,8 +68,9 @@ function cleanMove(d) {
 function cleanMeta(d) { const m = newMeta(); if (d && typeof d === 'object') { m.co = txt(d.co, 60); m.me = txt(d.me, 40); m.sample = d.sample === true; m.bkAt = +d.bkAt > 0 ? +d.bkAt : 0; m.chg = Math.min(+d.chg > 0 ? +d.chg : 0, 1e7); if (/^[a-z0-9]{6,20}$/.test(String(d.dev))) m.dev = d.dev; } return m; }
 function cleanAll(d) {
   if (!d || typeof d !== 'object' || !Array.isArray(d.locs) || !Array.isArray(d.items) || !Array.isArray(d.moves)) return null;
-  const locs = d.locs.slice(0, 500).map(cleanLoc).filter(Boolean), ids = new Set(locs.map(l => l.id)); if (!locs.length) return null;
-  const items = d.items.slice(0, 50000).map(cleanItem).filter(Boolean), iids = new Set(items.map(i => i.id)), seen = new Set();
+  const made = (a, b) => a.c - b.c || (a.id < b.id ? -1 : 1);
+  const locs = d.locs.slice(0, 500).map(cleanLoc).filter(Boolean).sort(made), ids = new Set(locs.map(l => l.id)); if (!locs.length) return null;
+  const items = d.items.slice(0, 50000).map(cleanItem).filter(Boolean).sort(made), iids = new Set(items.map(i => i.id)), seen = new Set();
   const moves = d.moves.slice(0, 2e6).map(cleanMove).filter(m => m && ids.has(m.loc) && iids.has(m.item) && !seen.has(m.id) && seen.add(m.id)).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
   return { meta: cleanMeta(d.meta), locs, items, moves };
 }
@@ -94,8 +95,8 @@ const mk = (t, item, loc, q, extra) => Object.assign({ id: uid(), t, at: Date.no
 function alerts() { const out = []; for (const i of liveItems()) for (const l of liveLocs()) { const q = qty(i.id, l.id), min = i.min[l.id] || 0, lv = level(q, min); if (lv) out.push({ i, l, q, min, lv }); } return out.sort((a, b) => (a.lv === b.lv ? 0 : a.lv === 'out' ? -1 : 1) || a.i.name.localeCompare(b.i.name)); }
 
 function sample() {
-  const now = Date.now(), day = 864e5, l1 = { id: 'smplmain01', name: tx('Main bodega', 'Main storeroom'), arch: false, u: now }, l2 = { id: 'smplsite02', name: tx('Site A', 'Site A'), arch: false, u: now };
-  const it = (id, name, cat, unit, cost, m1, m2) => ({ id, name, cat, unit, code: '', cost, min: Object.assign({}, m1 ? { smplmain01: m1 } : {}, m2 ? { smplsite02: m2 } : {}), arch: false, u: now });
+  const now = Date.now(), day = 864e5, l1 = { id: 'smplmain01', name: tx('Main bodega', 'Main storeroom'), arch: false, u: now, c: 1 }, l2 = { id: 'smplsite02', name: tx('Site A', 'Site A'), arch: false, u: now, c: 2 };
+  const it = (id, name, cat, unit, cost, m1, m2) => ({ id, name, cat, unit, code: '', cost, min: Object.assign({}, m1 ? { smplmain01: m1 } : {}, m2 ? { smplsite02: m2 } : {}), arch: false, u: now, c: +id.slice(-2) });
   const items = [it('smplitem01', tx('Semento (40 kg)', 'Cement (40 kg)'), tx('Materyales', 'Materials'), 'sako', 265, 20, 10), it('smplitem02', tx('Pako 2"', 'Nails 2"'), tx('Materyales', 'Materials'), 'kg', 95, 5, 2), it('smplitem03', tx('Monobloc na upuan', 'Monobloc chairs'), tx('Gamit', 'Equipment'), 'pc', 380, 0, 0), it('smplitem04', tx('Bond paper (A4)', 'Bond paper (A4)'), tx('Opisina', 'Office'), 'ream', 240, 4, 0), it('smplitem05', tx('Extension cord', 'Extension cord'), tx('Gamit', 'Equipment'), 'pc', 450, 2, 0)];
   const mv = (n, t, item, loc, q, ago, x) => Object.assign({ id: 'smplmove' + String(n).padStart(2, '0'), t, at: now - ago * day, item, loc, q, by: '' }, x || {});
   const moves = [mv(1, 'in', 'smplitem01', 'smplmain01', 60, 9), mv(2, 'in', 'smplitem02', 'smplmain01', 12, 9), mv(3, 'in', 'smplitem03', 'smplmain01', 100, 9), mv(4, 'in', 'smplitem04', 'smplmain01', 6, 9), mv(5, 'in', 'smplitem05', 'smplmain01', 5, 9),
@@ -341,7 +342,7 @@ function render() {
 }
 function go(h) { if (location.hash === '#' + h) { route(); render(); } else location.hash = h; window.scrollTo(0, 0); }
 function arm(k) { if (U.arm === k) { U.arm = null; return true; } U.arm = k; render(); return false; }
-function start() { const dev = S.meta.dev; S = { meta: newMeta(), locs: [{ id: uid(), name: tx('Main bodega', 'Main storeroom'), arch: false, u: Date.now() }], items: [], moves: [] }; S.meta.dev = dev; rebuild(); U.cnt = null; saveDraft(); U.g = { t: 'in', item: '', loc: '', to: '', loan: '' }; return replaceAll(); }
+function start() { const dev = S.meta.dev; S = { meta: newMeta(), locs: [{ id: uid(), name: tx('Main bodega', 'Main storeroom'), arch: false, u: Date.now(), c: Date.now() }], items: [], moves: [] }; S.meta.dev = dev; rebuild(); U.cnt = null; saveDraft(); U.g = { t: 'in', item: '', loc: '', to: '', loan: '' }; return replaceAll(); }
 
 document.addEventListener('click', e => {
   const lg = e.target.closest('[data-setlang]'); if (lg) { setLang(lg.dataset.setlang); return; }
@@ -379,7 +380,7 @@ document.addEventListener('submit', e => {
     e.target.querySelectorAll('[data-min]').forEach(x => { const r = x.value.trim(); if (r === '') delete min[x.dataset.min]; else { const n = parseQty(r); if (n === null) bad = true; else if (n > 0) min[x.dataset.min] = n; else delete min[x.dataset.min]; } });
     const open = []; e.target.querySelectorAll('[data-open]').forEach(x => { const r = x.value.trim(); if (r !== '') { const n = parseQty(r); if (n === null) bad = true; else if (n > 0) open.push([x.dataset.open, n]); } });
     if (bad) return toast(tx('May numerong hindi mabasa.', 'A number could not be read.'));
-    const it = { id: id || uid(), name, cat: txt($('i-cat').value, 40), unit: txt($('i-unit').value, 16) || 'pc', code: txt($('i-code').value, 40), cost: Math.round(cost * 100) / 100, min, arch: false, u: Date.now() };
+    const it = { id: id || uid(), name, cat: txt($('i-cat').value, 40), unit: txt($('i-unit').value, 16) || 'pc', code: txt($('i-code').value, 40), cost: Math.round(cost * 100) / 100, min, arch: false, u: Date.now(), c: old ? old.c : Date.now() };
     if (old) S.items[S.items.indexOf(old)] = it; else S.items.push(it);
     put([recItem(it)]); if (open.length) addMoves(open.map(([loc, n]) => mk('in', it.id, loc, n, { note: tx('Panimulang stock', 'Opening stock') }))); else touch();
     U.edit = null; if (S.meta.sample) { S.meta.sample = false; saveMeta(); } toast(tx('Na-save ang ', 'Saved ') + it.name); go('items/' + it.id);
@@ -388,7 +389,7 @@ document.addEventListener('submit', e => {
     const id = e.target.dataset.id, name = txt($(f === 'lform' ? 'l-name' : 'ln-name').value, 60);
     if (!name) return toast(tx('Ilagay ang pangalan ng lugar.', 'Enter the location name.'));
     if (S.locs.some(l => l.id !== id && l.name.toLowerCase() === name.toLowerCase())) return toast(tx('May lugar nang ganyan ang pangalan.', 'A location with that name already exists.'));
-    let l; if (id) { l = L(id); l.name = name; l.u = Date.now(); } else { l = { id: uid(), name, arch: false, u: Date.now() }; S.locs.push(l); }
+    let l; if (id) { l = L(id); l.name = name; l.u = Date.now(); } else { l = { id: uid(), name, arch: false, u: Date.now(), c: Math.max(Date.now(), ...S.locs.map(x => x.c + 1)) }; S.locs.push(l); }
     put([recLoc(l)]); touch(); U.edit = null; if (S.meta.sample) { S.meta.sample = false; saveMeta(); } render(); toast(tx('Na-save ang ', 'Saved ') + name);
   }
 });

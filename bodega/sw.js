@@ -1,6 +1,6 @@
 /* Bodega offline cache. Made by Dunong (https://dunong.org).
    Own scope (/bodega/) and own cache (bodega-vN): on update it deletes only its own old caches, never another app's. */
-const C='bodega-v1';
+const C='bodega-v2';
 const CODE=['/bodega/app.js','/bodega/manifest.webmanifest'];
 const FILES=['/bodega/',...CODE,'/bodega/bodega-icon.svg','/bodega/bodega-icon-192.png','/bodega/bodega-icon-512.png'];
 const keep=(k,res)=>{if(res&&res.ok&&!res.redirected){const cp=res.clone();caches.open(C).then(c=>c.put(k,cp)).catch(()=>{})}return res};
