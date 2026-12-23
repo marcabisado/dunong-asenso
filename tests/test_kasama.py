@@ -1,5 +1,5 @@
 """Browser tests for Kasama (/kasama/), the payroll app for employers. Run: tests/run_kasama.sh [group]
-Groups: accuracy, rules, reliability, backup, ui, ux (or part of a name).
+Groups: accuracy, rules, leaving, reliability, backup, ui, ux (or part of a name).
 Needs python3 with playwright, and Chrome or Playwright's Chromium. Optional: AXE=path/to/axe.min.js, SHOTS=folder.
 
 Expected numbers are worked out here in plain Python, independently of kasama/app.js and sahod/rates.js.
@@ -54,7 +54,8 @@ def month_end(y, m): return date(y, m, calendar.monthrange(y, m)[1])
 def ref_due(emp, y, m):
     """SSS: last day of the following month (household employers may pay per quarter: last day of the month after the quarter).
     PhilHealth: household employer on or before the 25th (Circular 2015-016); others by the last digit of the PEN (15th or 20th).
-    Pag-IBIG: by the first letter of the employer name (A-D 14th, E-L 19th, M-Q 24th, R-Z and numbers the last day).
+    Pag-IBIG: by the first letter of the employer name. Periods up to July 2026 (HDMF Circular 275): A-D 14th, E-L 19th, M-Q 24th,
+    R-Z and numbers the last day. From August 2026 (Circular 499-2026): A-F 7th, G-N 11th, O-Z and numbers 15th.
     A Saturday or Sunday moves to Monday."""
     ny, nm = (y + 1, 1) if m == 12 else (y, m + 1)
     if emp['type'] == 'bahay' and emp['sssFreq'] == 'q':
@@ -64,7 +65,8 @@ def ref_due(emp, y, m):
     elif emp['pen'] == '' or int(emp['pen']) <= 4: ph = date(ny, nm, 15)
     else: ph = date(ny, nm, 20)
     L = (emp['letter'] or emp['name'].strip()[:1]).upper()
-    hd = 14 if 'A' <= L <= 'D' else 19 if 'E' <= L <= 'L' else 24 if 'M' <= L <= 'Q' else month_end(ny, nm).day
+    if (y, m) >= (2026, 8): hd = 7 if 'A' <= L <= 'F' else 11 if 'G' <= L <= 'N' else 15
+    else: hd = 14 if 'A' <= L <= 'D' else 19 if 'E' <= L <= 'L' else 24 if 'M' <= L <= 'Q' else month_end(ny, nm).day
     return [next_workday(sss).isoformat(), next_workday(ph).isoformat(), next_workday(date(ny, nm, hd)).isoformat()]
 
 # ---------- helpers ----------
@@ -162,8 +164,8 @@ async def t_accuracy(ctx):
     for want in ['₱6,994.00', '₱2,022.00', '₱9,016.00']: check(want in t, 'Summary tile shows %s' % want)
     await go(pg, 'bayarin')
     t = await text(pg, '#v-bayarin')
-    # December 2026 dues: SSS 1,210 by Jan 31 (a Sunday, so Feb 1), PhilHealth 500 by Jan 25, Pag-IBIG 312 by Jan 24 (Sunday, so Jan 25; "P" is in M-Q)
-    for want in ['SSS para sa Disyembre 2026', 'Pebrero 1, 2027', '₱1,210.00', 'PhilHealth para sa Disyembre 2026', 'Enero 25, 2027', '₱500.00', 'Pag-IBIG para sa Disyembre 2026', '₱312.00']:
+    # December 2026 dues: SSS 1,210 by Jan 31 (a Sunday, so Feb 1), PhilHealth 500 by Jan 25, Pag-IBIG 312 by Jan 15 ("P" is in O-Z: 9th to 15th)
+    for want in ['SSS para sa Disyembre 2026', 'Pebrero 1, 2027', '₱1,210.00', 'PhilHealth para sa Disyembre 2026', 'Enero 25, 2027', '₱500.00', 'Pag-IBIG para sa Disyembre 2026', 'Enero 15, 2027. O-Z o numero: ika-9 hanggang ika-15', '₱312.00']:
         check(want in t, 'Dues show %s' % want)
     # 13th month: the saved December payslip plus an estimate for the other months (March prorated from the 2nd: 30 of 31 days)
     est = r2(7800 * 30 / 31) + 7800 * 8; th = r2((7800 + est) / 12)
@@ -255,6 +257,80 @@ async def t_rules(ctx):
     await pg.close()
 
 # =====================================================================
+# 2b. LEAVING: end date, prorated last month, final pay, certificate
+# =====================================================================
+async def t_leaving(ctx):
+    pg = await fresh(ctx, data=state())
+    ee = 806.0  # kasambahay at 7,800: SSS 400 + PhilHealth 250 + Pag-IBIG 156
+    mar = r2(7800 * 30 / 31)
+    w = "{id:'a',kind:'kas',start:'2026-03-02',end:'2026-09-15',wage:7800}"
+    got = await pg.evaluate("""()=>{const w=%s;const f=o=>finalPay(w,[],o);
+      return [basicFor(w,'2026-09'),basicFor(w,'2026-10'),worksIn(w,'2026-10'),covered(w,'2026-09'),covered(w,'2026-10'),
+        f({}).unpaid,f({}).th,f({}).total,f({why:'unjust'}).total,f({why:'left',forfeit:true}).total,f({why:'left'}).total,f({paid13:true}).total,f({other:500,vale:1000}).total,f({unpaid:100}).total,f({vale:1e9}).total]}""" % w)
+    th = r2((mar + 7800 * 5 + 3900) / 12); unpaid = 3900 - ee
+    exp = [3900, 0, False, True, False, unpaid, th, r2(unpaid + th), r2(unpaid + th + 3900), th, r2(unpaid + th), unpaid, r2(unpaid + th + 500 - 1000), r2(100 + th), 0]
+    check(got == exp, 'final pay of a kasambahay who left on Sep 15 (prorated month, 13th month, indemnity, forfeiture, extras):\n      got %s\n      exp %s' % (got, exp))
+    got = await pg.evaluate("""()=>{const w=%s;return [finalPay(w,[{wid:'a',period:'2026-08',basic:7800,net:6994,paid:false},{wid:'a',period:'2026-09',basic:3900,net:3094,paid:true},{wid:'b',period:'2026-08',basic:1,net:9999,paid:false}],{}).unpaid]}""" % w)
+    check(got == [6994], 'unpaid wages come from this person\'s unpaid payslips; a paid last month adds nothing (%s)' % got)
+    got = await pg.evaluate("""()=>[['2026-12-01','2026-12-20'],['2026-12-01','2026-12-31'],['2026-06-10','2026-06-19'],['2026-01-31','2026-02-28']].map(([s,e])=>{const w={id:'a',kind:'kas',start:s,end:e,wage:7800},f=finalPay(w,[],{});return [basicFor(w,e.slice(0,7)),covered(w,e.slice(0,7)),f.eligible,f.th]})""")
+    exp = [[r2(7800 * 20 / 31), False, False, 0], [7800, False, True, 650], [2600, False, False, 0], [7800, True, True, r2((r2(7800 / 31) + 7800) / 12)]]
+    check(got == exp, 'short service: under a month, exactly a month, start and end in one month, Jan 31 to Feb 28:\n      got %s\n      exp %s' % (got, exp))
+    got = await pg.evaluate("()=>{const w={id:'a',kind:'emp',start:'2025-05-05',end:'2026-12-15',wage:18000},f=finalPay(w,[],{why:'unjust',forfeit:true});return [f.unpaid,f.th,f.indemnity,f.forfeit,f.total]}")
+    b = r2(18000 * 15 / 31); exp = [r2(b - 1550), r2((18000 * 11 + b) / 12), 0, 0, r2(b - 1550 + r2((18000 * 11 + b) / 12))]
+    check(got == exp, 'employee who left on Dec 15: no kasambahay indemnity or forfeiture (%s vs %s)' % (got, exp))
+    await pg.close()
+
+    # through the screens
+    pg = await fresh(ctx, '#tao', data=state([worker()]))
+    await pg.click('[data-act=leave]')
+    await pg.fill('#w-end', '2026-02-01'); await pg.click('#wform button[type=submit]')
+    check('dapat kapareho o pagkatapos' in await text(pg, '#toast') and not (await stored(pg))['workers'][0].get('end'), 'a last day before the start date is refused')
+    await pg.fill('#w-end', '2026-12-15'); await pg.click('#wform button[type=submit]')
+    await pg.wait_for_selector('#finalpay')
+    dec = r2(7800 * 15 / 31); unpaid = r2(dec - ee); th = r2((mar + 7800 * 8 + dec) / 12)
+    t = await text(pg, '#finalpay')
+    for want in ['Huling bayad kay Ana Reyes', 'Disyembre 15, 2026', peso(unpaid), peso(th), peso(r2(unpaid + th))]: check(want in t, 'final pay card shows %s' % want)
+    check(await pg.input_value('#s-basic') == str(dec), 'the last month\'s payslip is prorated to the last day (%s)' % await pg.input_value('#s-basic'))
+    await pg.select_option('#f-why', 'unjust'); t = await text(pg, '#f-calc')
+    check(peso(3900) in t and peso(r2(unpaid + th + 3900)) in t, 'dismissed without just cause adds 15 days of wages')
+    await pg.select_option('#f-why', 'left'); check(peso(r2(unpaid + th)) in await text(pg, '#f-calc'), 'leaving without reason forfeits nothing unless the employer chooses to')
+    await pg.check('#f-forfeit'); t = await text(pg, '#f-calc'); check('− ' + peso(unpaid) in t and t.strip().endswith(peso(th)), 'ticking the Sec. 32 box withholds the unpaid wages (up to 15 days)')
+    await pg.select_option('#f-why', 'agree'); await pg.fill('#f-other', '500'); await pg.fill('#f-vale', '1000'); await pg.fill('#f-perf', 'Masipag <b>at</b> tapat.')
+    total = r2(unpaid + th + 500 - 1000); check(peso(total) in await text(pg, '#f-calc'), 'other amounts and a cash advance change the total')
+    await pg.evaluate("window.print=()=>{window.__printed=document.getElementById('printArea').innerText;window.__tags=document.querySelectorAll('#printArea b').length}")
+    await pg.click('[data-act=printfin]'); pr = await pg.evaluate("window.__printed") or ''
+    for want in ['PAHAYAG NG HULING BAYAD', 'Marso 2, 2026 hanggang Disyembre 15, 2026', peso(total), 'Tinanggap ko ang kabuuang halagang']: check(want in pr, 'printed statement has %s' % want)
+    await pg.click('[data-act=printcoe]'); pr = await pg.evaluate("window.__printed") or ''
+    for want in ['KATIBAYAN NG PAGLILINGKOD', 'Ana Reyes', 'Yaya', 'Pamilya Santos', 'mula Marso 2, 2026 hanggang Disyembre 15, 2026', 'Masipag <b>at</b> tapat.']: check(want in pr, 'certificate has %s' % want)
+    await pg.reload(); await go(pg, 'tao'); t = await text(pg, '#v-tao')
+    check('Umalis noong Disyembre 15, 2026' in t and 'Aalis na o umalis na' not in t, 'People shows that she has left')
+    f = (await stored(pg))['workers'][0]['fin']; check(f['other'] == 500 and f['vale'] == 1000 and f['why'] == 'agree', 'final pay choices are saved (%s)' % f)
+    await go(pg, 'bayarin'); t = await text(pg, '#v-bayarin')
+    check('Huling bayad kay Ana Reyes' in t and peso(total) in t, 'Dues list the final pay')
+    heads = await pg.locator('#v-bayarin .item b').all_inner_texts()
+    check('13th month pay 2026' not in heads, 'no separate Dec 24 reminder for someone paid her 13th month in the final pay (%s)' % heads[:6])
+    check(not any('Anibersaryo' in h or 'I-register' in h for h in heads), 'no anniversary or registration reminders for someone who left')
+    await pg.locator('#v-bayarin [data-paid="fin|w1"]').check(); check((await stored(pg))['paid'].get('fin|w1') == '2026-12-23', 'the final pay can be ticked as given')
+    check(not pg.errs, 'no page errors %s' % pg.errs[:3]); await pg.close()
+    # two months later: nothing more is due for her, and she is off the month's summary
+    pg = await fresh(ctx, '#bayarin', when=at(2027, 2, 10), data=state([worker(end='2026-12-15', fin={'why': 'agree'})]))
+    heads = await pg.locator('#v-bayarin .item b').all_inner_texts()
+    heads = [h for h in heads if not h.startswith('₱')]
+    check(len(heads) == 4 and all('Disyembre 2026' in h or 'Huling bayad' in h for h in heads), 'after she left, only December dues and the final pay remain (%s)' % heads)
+    await go(pg, 'buod'); check('Ana Reyes' not in await text(pg, '#v-buod table'), 'she is not on the February summary')
+    await go(pg, 'sahod'); await pg.evaluate("()=>{const e=document.getElementById('s-period');e.value='2027-01';e.dispatchEvent(new Event('change',{bubbles:true}))}")
+    check('Umalis na si Ana Reyes bago ang buwang ito' in await text(pg, '#v-sahod') and await pg.input_value('#s-basic') == '0', 'a payslip for a month after she left starts at zero with a note')
+    await pg.click('[data-setlang=en]'); t = await text(pg, '#finalpay')
+    for want in ['Final pay for Ana Reyes', 'Reason for leaving', 'TOTAL FINAL PAY', 'Print the certificate of employment']: check(want in t, 'English final pay card shows %s' % want)
+    check(not [x for x in ['Huling', 'Kabuuang', 'Dahilan', 'Sahod na'] if x in t], 'no Tagalog left on the English final pay card')
+    check(not pg.errs, 'no page errors %s' % pg.errs[:3]); await pg.close()
+    # an employee: 30 days for the final pay, no kasambahay choices
+    pg = await fresh(ctx, '#sahod', data=state([worker(kind='emp', wage=18000, start='2025-05-05', end='2026-12-15', fin={})], emp={'type': 'negosyo', 'name': 'Tindahan ni Aling Nena'}))
+    t = await text(pg, '#finalpay'); check('30 araw' in t and await pg.locator('#f-why option').count() == 3 and peso(r2(b - 1550)) in t, 'employee final pay: 30-day note, three reasons, prorated net')
+    await go(pg, 'bayarin'); check('Enero 14, 2027' in await text(pg, '#v-bayarin'), 'employee final pay is due 30 days after the last day (Jan 14, 2027)')
+    await pg.close()
+
+# =====================================================================
 # 3. RELIABILITY: odd and hostile input, broken storage, nothing sent
 # =====================================================================
 HOSTILE = '<img src=x onerror="window.__x=1"><script>window.__x=1</script>"\'&lt;'
@@ -289,6 +365,7 @@ async def t_reliability(ctx):
     cases = {'not JSON': '{oops', 'a number': '5', 'null': 'null', 'empty object': '{}', 'no lists': json.dumps({'emp': {}}),
              'worker without reg or start': json.dumps({'emp': {}, 'workers': [{'id': 'x', 'name': 'A'}, None, 5, {'id': 'y', 'start': 'bukas', 'wage': 'marami'}], 'slips': [None, {'id': 's', 'wid': 'x'}]}),
              'slip without amounts': json.dumps({'emp': {'region': 'Mars', 'pen': 'x', 'type': 9}, 'workers': [w], 'slips': [{'id': 's1', 'wid': 'w1', 'period': '2026-11'}, {'id': 's2', 'wid': 'w1', 'period': '2026-99', 'c': 'x'}, {'id': 's3', 'wid': 'gone', 'period': '2026-10'}], 'paid': {'<b>': 'x', 'sss|2026-11': '2026-12-01'}}),
+             'bad end date and choices': json.dumps({'emp': {'name': 'E'}, 'workers': [dict(w, end='2020-01-01', fin='x'), dict(w, id='w2', end='2026-12-01', fin={'why': '<b>', 'unpaid': 'x', 'other': -4, 'vale': 1e300, 'perf': 7})], 'slips': []}),
              'ids with quotes': json.dumps({'emp': {'name': 'E'}, 'workers': [dict(w, id='a"><img src=x onerror=window.__x=1>')], 'slips': []}),
              'huge and negative': json.dumps({'emp': {'name': 'E'}, 'workers': [dict(w, wage=-5), dict(w, id='w2', wage=1e308), dict(w, id='w3', start='2026-02-31'), dict(w, id='w4', start='9999-01-01')], 'slips': [{'id': 's1', 'wid': 'w1', 'period': '2026-11', 'basic': -1, 'extra': 'x', 'vale': 1e300, 'c': {'sssEE': -3, 'er': 'x'}}]})}
     for name, raw in cases.items():
@@ -300,6 +377,8 @@ async def t_reliability(ctx):
         if name == 'not JSON': check(await pg.evaluate("k=>localStorage.getItem(k+'-hindi-mabasa')", KEY) == raw, 'an unreadable record is set aside, not thrown away')
         await go(pg, 'tao'); await pg.evaluate("document.getElementById('e-addr').value='Lungsod';document.getElementById('e-addr').dispatchEvent(new Event('change',{bubbles:true}))")
         cleaned = await stored(pg)
+        if name == 'bad end date and choices':
+            ww = cleaned['workers']; check(ww[0]['end'] == '' and 'fin' not in ww[0] and ww[1]['fin'] == {'why': 'agree', 'unpaid': None, 'paid13': False, 'forfeit': False, 'other': 0, 'vale': 1e9, 'perf': '7'}, 'a last day before the start is dropped and final pay choices are bounded (%s)' % ww[1].get('fin'))
         if name == 'huge and negative':
             st = [[w['id'], w['wage']] for w in cleaned['workers']]; check(st == [['w1', 0], ['w2', 1e9]], 'bad dates are dropped and amounts are bounded (%s)' % st)
         await pg.close()
@@ -395,7 +474,7 @@ async def axe(pg, where):
     check(not res, 'axe WCAG A/AA, %s: %s' % (where, res))
 
 async def t_ui(ctx):
-    ws = [worker('a', 'Maria Concepcion Dela Cruz-Villanueva', wage=4800), worker('b', 'Ben', kind='emp', wage=125000.55, start='2025-01-06'), worker('c', 'Nita', start='2026-12-11', reg={'sss': False, 'ph': False, 'hdmf': False})]
+    ws = [worker('a', 'Maria Concepcion Dela Cruz-Villanueva', wage=4800, end='2026-12-20', fin={'why': 'left', 'forfeit': True, 'other': 250.5, 'vale': 100, 'perf': 'Masipag at mapagkakatiwalaan sa lahat ng gawain sa bahay.'}), worker('b', 'Ben', kind='emp', wage=125000.55, start='2025-01-06'), worker('c', 'Nita', start='2026-12-11', reg={'sss': False, 'ph': False, 'hdmf': False})]
     for scheme in ['light', 'dark']:
         for lang in ['tl', 'en']:
             for width in [320, 768, 1280]:
@@ -420,6 +499,25 @@ async def t_ui(ctx):
             await axe(pg, '%s %s pop-up' % (scheme, lang))
             if SHOTS: await pg.screenshot(path=os.path.join(SHOTS, 'kasama-pop-%s-%s.png' % (lang, scheme)))
             await pg.close()
+    # the guides linked from Kasama's Guide tab, both languages: phone width, dark mode, accessibility, one main heading
+    guides = []
+    for lang in ['tl', 'en']:
+        pg = await fresh(ctx, '#gabay', lang=lang, data=state(ws))
+        guides += await pg.evaluate("[...document.querySelectorAll('#mga-gabay a')].map(a=>a.getAttribute('href'))")
+        await pg.close()
+    check(len(guides) == 10 and len(set(guides)) == 10, 'Kasama links to five guides in each language (%s)' % len(guides))
+    for scheme in ['light', 'dark']:
+        gp = await ctx.new_page(); await gp.emulate_media(color_scheme=scheme); await gp.route('**/*', block)
+        await gp.set_viewport_size({'width': 320, 'height': 800}); errs = []; gp.on('pageerror', lambda e: errs.append(str(e)))
+        for h in guides:
+            r = await gp.goto(BASE + h); check(r.status == 200, 'guide %s opens' % h)
+            w = await gp.evaluate("document.documentElement.scrollWidth"); check(w <= 320, 'guide %s has no sideways scroll at 320px, %s (%s)' % (h, scheme, w))
+            check(await gp.locator('h1').count() == 1 and await gp.locator('ol.refs li').count() >= 3, 'guide %s has one main heading and a reference list' % h)
+            tx = await gp.inner_text('main'); m = BAD.search(tx) or re.search(r'[{}]', tx)
+            check(not m, 'guide %s has no broken value (%s)' % (h, tx[max(0, m.start() - 30):m.end() + 20] if m else ''))
+            await axe(gp, 'guide %s %s' % (h, scheme))
+            if SHOTS and scheme == 'light': await gp.screenshot(path=os.path.join(SHOTS, 'guide-%s.png' % h.strip('/').split('/')[-1]), full_page=True)
+        check(not errs, 'no page errors on the guides: %s' % errs[:2]); await gp.close()
     pg = await fresh(ctx, width=320, data=state(ws))
     small = await pg.evaluate("()=>[...document.querySelectorAll('button,.tabs a')].filter(e=>e.offsetParent).map(e=>[e.textContent.trim().slice(0,18),Math.round(e.getBoundingClientRect().height)]).filter(x=>x[1]<36)")
     if small: warn('some buttons are under 36px tall: %s' % small[:4])
@@ -462,7 +560,7 @@ async def t_ux(ctx):
     for f in re.findall(r"'(/[^']+)'", sw):
         rr = await ctx.request.get(BASE + f); check(rr.status == 200, 'offline file %s exists' % f)
 
-GROUPS = [('accuracy', t_accuracy), ('rules', t_rules), ('reliability', t_reliability), ('backup', t_backup), ('ui', t_ui), ('ux', t_ux)]
+GROUPS = [('accuracy', t_accuracy), ('rules', t_rules), ('leaving', t_leaving), ('reliability', t_reliability), ('backup', t_backup), ('ui', t_ui), ('ux', t_ux)]
 
 async def main():
     async with async_playwright() as p:

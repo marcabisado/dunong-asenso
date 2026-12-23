@@ -31,6 +31,14 @@ consolidation) and fails if a figure is missing from the text. Figures that can 
 1.5% installment add-on, ₱300 cash advance fee, Circular 1242), the CIC/CIBI credit report fee (₱235), and the ₱1,000,000
 small claims limit.
 
+The kasambahay guides linked from Kasama (5 guides, TL + EN) are built by `kas_gen.py`; text and references live in `kas_content.py`.
+Every peso figure and the minimum-wage table are computed from `sahod/rates.js`, so run it again after a rate or wage-order change:
+
+    python3 tools/guides/kas_gen.py .
+
+It also adds the guides' cards to `/guides/` and `/guides/en/` and their sitemap entries. The Dunong bar step at the end can touch
+other pages; revert unrelated files before committing.
+
 The government loan guides (10 guides, TL + EN: every government loan, SSS LoanLite/Emergency/Pension, GSIS, Pag-IBIG housing,
 business loans, farmer loans, LGU loans, letter templates, business plan template, requirements checklist) are built by
 `gob_gen.py` (same layout as `pera_gen.py`). Text: `gob_utang.py` (hub), `gob_sss.py`, `gob_gsis.py`, `gob_pagibig.py`,

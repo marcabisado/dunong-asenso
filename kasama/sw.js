@@ -1,6 +1,6 @@
 /* Kasama offline cache. Made by Dunong (https://dunong.org).
    Own scope (/kasama/) and own cache (kasama-vN): on update it deletes only its own old caches, never another app's. */
-const C='kasama-v2';
+const C='kasama-v3';
 /* /sahod/rates.js is the one rates file shared with Sahod: always fetched fresh when online, so both apps change together */
 const CODE=['/kasama/app.js','/sahod/rates.js','/kasama/manifest.webmanifest'];
 const FILES=['/kasama/',...CODE,'/kasama/kasama-icon.svg','/kasama/kasama-icon-192.png','/kasama/kasama-icon-512.png'];

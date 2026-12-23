@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs the Kasama tests: the Sahod/Kasama parity check (node, no browser), then the browser tests against a local copy of the site.
-# Usage: tests/run_kasama.sh [accuracy|rules|reliability|backup|ui|ux]
+# Usage: tests/run_kasama.sh [accuracy|rules|leaving|reliability|backup|ui|ux]
 # Needs: node, python3 with playwright, and Chrome or Playwright's Chromium. Optional: AXE=path/to/axe.min.js, SHOTS=folder.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

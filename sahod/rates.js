@@ -9,7 +9,11 @@ window.SAHOD_RATES = {
   // PhilHealth (UHC Law, RA 11223): 5% of monthly basic salary, floor 10,000, ceiling 100,000, split 50/50
   philhealth: { rate: 0.05, floor: 10000, ceiling: 100000, eeShare: 0.5 },
   // Pag-IBIG (HDMF Circular 460, Feb 2024): max fund salary 10,000; employee 1% if pay <= 1,500 else 2%; employer 2%
-  pagibig: { mfs: 10000, eeLowRate: 0.01, lowLimit: 1500, eeRate: 0.02, erRate: 0.02 },
+  pagibig: { mfs: 10000, eeLowRate: 0.01, lowLimit: 1500, eeRate: 0.02, erRate: 0.02,
+    // When an employer remits (used by Kasama): windows in the month after the period, by the first letter of the registered employer name.
+    // [first period it applies to, [[last letter of the group, first day, last day (0 = last day of the month)], ...]]; numbers and symbols use the last group.
+    // Pag-IBIG Circular 499-2026 (in effect Aug 21, 2026) replaced the HDMF Circular 275 schedule.
+    due: [['2000-01', [['D', 10, 14], ['L', 15, 19], ['Q', 20, 24], ['Z', 25, 0]]], ['2026-08', [['F', 1, 7], ['N', 5, 11], ['Z', 9, 15]]]] },
   // BIR monthly withholding table on compensation (TRAIN Law, RA 10963, Jan 1, 2023 onward): [over, base tax, rate]
   taxMonthly: [[0, 0, 0], [20833, 0, 0.15], [33333, 1875, 0.20], [66667, 8541.80, 0.25], [166667, 33541.80, 0.30], [666667, 183541.80, 0.35]],
   // Annual table, same law: [over, base tax, rate]

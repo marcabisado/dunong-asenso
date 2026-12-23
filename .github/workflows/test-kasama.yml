@@ -3,7 +3,7 @@ name: Test Kasama
 on:
   push:
     branches: [main]
-    paths: ['kasama/**', 'sahod/rates.js', 'sahod/app.js', 'tests/test_kasama.py', 'tests/run_kasama.sh', 'tests/payroll_parity.mjs', '.github/workflows/test-kasama.yml']
+    paths: ['kasama/**', 'sahod/rates.js', 'sahod/app.js', 'tools/guides/kas_gen.py', 'tools/guides/kas_content.py', 'tests/test_kasama.py', 'tests/run_kasama.sh', 'tests/payroll_parity.mjs', '.github/workflows/test-kasama.yml']
   pull_request:
     paths: ['kasama/**', 'sahod/rates.js', 'sahod/app.js', 'tests/test_kasama.py', 'tests/run_kasama.sh', 'tests/payroll_parity.mjs']
   workflow_dispatch:

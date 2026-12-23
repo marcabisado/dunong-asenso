@@ -11,7 +11,7 @@ const SR = (typeof window !== 'undefined' && window.SAHOD_RATES) || globalThis.S
 const RATES = { asOf: SR.checked, kasLine: SR.kasambahay.employerPaysAllBelow, coverMonths: SR.kasambahay.coverageAfterMonths,
   sss: { ee: SR.sss.eeRate, er: SR.sss.erRate, step: SR.sss.mscStep, mscMinKas: SR.kasambahay.mscMin, mscMinEmp: SR.sss.mscMin, mscMax: SR.sss.mscMax, ecLow: SR.sss.ecLow, ecHigh: SR.sss.ecHigh, ecCut: SR.sss.ecHighFrom },
   ph: { rate: SR.philhealth.rate, floor: SR.philhealth.floor, ceil: SR.philhealth.ceiling, eeShare: SR.philhealth.eeShare },
-  hdmf: { cap: SR.pagibig.mfs, eeLow: SR.pagibig.eeLowRate, lowLimit: SR.pagibig.lowLimit, ee: SR.pagibig.eeRate, er: SR.pagibig.erRate },
+  hdmf: { cap: SR.pagibig.mfs, eeLow: SR.pagibig.eeLowRate, lowLimit: SR.pagibig.lowLimit, ee: SR.pagibig.eeRate, er: SR.pagibig.erRate, due: SR.pagibig.due },
   taxFreeMonth: SR.taxMonthly[1][0], d13: SR.thirteenth.deadline };
 const MINW = SR.kasambahay.minWage;
 const ROLES_TL = ['Pangkalahatang kasambahay','Yaya','Kusinera / Kusinero','Labandera / Plantsadora','Hardinero','Iba pa'], ROLES_EN = ['General househelp','Nanny (yaya)','Cook','Laundry and ironing','Gardener','Other'];
@@ -49,9 +49,32 @@ function addMonths(d, n) { const x = new Date(d.getFullYear(), d.getMonth() + n,
 function nextWorkday(d) { const x = new Date(d); while (x.getDay() === 0 || x.getDay() === 6) x.setDate(x.getDate() + 1); return x; }
 const periodEnd = p => { const d = pd(p + '-01'); return lastDay(d.getFullYear(), d.getMonth()); };
 // Sakop na ba ng mandatory coverage sa period na ito? Kasambahay: pagkatapos ng 1 buwang serbisyo. Empleyado: mula unang araw.
-function covered(w, p) { const st = pd(w.start), end = periodEnd(p); if (st > end) return false; return w.kind !== 'kas' || addMonths(st, RATES.coverMonths) <= end; }
-function worksIn(w, p) { return pd(w.start) <= periodEnd(p); }
-function basicFor(w, p) { const st = pd(w.start), end = periodEnd(p), dim = end.getDate(); if (st > end) return 0; if (ym(st) === p) return r2(w.wage * (dim - st.getDate() + 1) / dim); return +w.wage; }
+// May petsa ng pag-alis (w.end) ang taong umalis na: walang sahod at contributions pagkatapos nito, at naka-prorate ang huling buwan.
+const endOf = w => w.end ? pd(w.end) : null;
+function worksIn(w, p) { const en = endOf(w); return pd(w.start) <= periodEnd(p) && (!en || en >= pd(p + '-01')); }
+function covered(w, p) { if (!worksIn(w, p)) return false; if (w.kind !== 'kas') return true; const en = endOf(w), last = en && en < periodEnd(p) ? en : periodEnd(p); return addMonths(pd(w.start), RATES.coverMonths) <= last; }
+function basicFor(w, p) { if (!worksIn(w, p)) return 0; const st = pd(w.start), en = endOf(w), dim = periodEnd(p).getDate();
+  const from = ym(st) === p ? st.getDate() : 1, to = en && ym(en) === p ? en.getDate() : dim, days = to - from + 1;
+  return days >= dim ? +w.wage : r2(w.wage * Math.max(0, days) / dim); }
+// Nakapagserbisyo na ba nang hindi bababa sa 1 buwan (kailangan para sa 13th month pay)?
+function servedMonth(w, asOf) { const en = endOf(w) || asOf, x = new Date(en); x.setDate(x.getDate() + 1); return addMonths(pd(w.start), 1) <= x; }
+/* Huling bayad sa taong umalis. o: {why, unpaid (null = kuwentahin), paid13, forfeit, other, vale}.
+   Kasambahay (RA 10361 Sek. 32): tinanggal nang walang makatarungang dahilan = dagdag na katumbas ng 15 araw na sahod;
+   umalis nang walang makatarungang dahilan = puwedeng hindi ibigay ang hindi pa bayad na sahod na hindi hihigit sa 15 araw. */
+function finalPay(w, slips, o) {
+  o = o || {}; const en = endOf(w); if (!en) return null;
+  const year = en.getFullYear(), lastP = ym(en), kas = w.kind === 'kas', mine = slips.filter(s => s.wid === w.id);
+  let auto = 0; for (const s of mine) if (!s.paid) auto += Math.max(0, +s.net || 0);
+  if (!mine.some(s => s.period === lastP)) auto += Math.max(0, basicFor(w, lastP) - (covered(w, lastP) ? contrib(w.kind, w.wage).ee : 0));
+  auto = r2(auto);
+  const unpaid = o.unpaid == null || o.unpaid === '' ? auto : Math.max(0, +o.unpaid || 0);
+  const eligible = servedMonth(w), th = o.paid13 || !eligible ? 0 : thirteenth(w, slips, year, true).amount;
+  const half = r2(w.wage * 15 / 30);
+  const indemnity = kas && o.why === 'unjust' ? half : 0;
+  const forfeit = kas && o.why === 'left' && o.forfeit ? r2(Math.min(unpaid, half)) : 0;
+  const other = Math.max(0, +o.other || 0), vale = Math.max(0, +o.vale || 0);
+  return { year, auto, unpaid: r2(unpaid), eligible, th, half, indemnity, forfeit, other: r2(other), vale: r2(vale), total: r2(Math.max(0, unpaid + th + indemnity - forfeit + other - vale)) };
+}
 function minWage(region, on) { const r = MINW.find(x => x[0] === region); if (!r) return null; let cur = null, next = null; for (const [d, v] of r[2]) { if (pd(d) <= on) cur = { d, v }; else if (!next) next = { d, v }; } return { name: mwName(r), cur, next }; }
 // Due date ng remittance para sa isang buwan (p = 'YYYY-MM')
 function dueDates(emp, p) {
@@ -65,11 +88,11 @@ function dueDates(emp, p) {
   else if (+emp.pen <= 4) { ph = new Date(ny, nmm, 15); phNote = '' + tx('PEN na nagtatapos sa 0-4: ika-11 hanggang ika-15','PEN ending in 0-4: 11th to 15th') + ''; }
   else { ph = new Date(ny, nmm, 20); phNote = '' + tx('PEN na nagtatapos sa 5-9: ika-16 hanggang ika-20','PEN ending in 5-9: 16th to 20th') + ''; }
   const L = (emp.letter || (emp.name || '').trim()[0] || '').toUpperCase();
-  let hd, hNote;
-  if (L >= 'A' && L <= 'D') { hd = 14; hNote = '' + tx('A-D: ika-10 hanggang ika-14','A-D: 10th to 14th') + ''; }
-  else if (L >= 'E' && L <= 'L') { hd = 19; hNote = '' + tx('E-L: ika-15 hanggang ika-19','E-L: 15th to 19th') + ''; }
-  else if (L >= 'M' && L <= 'Q') { hd = 24; hNote = '' + tx('M-Q: ika-20 hanggang ika-24','M-Q: 20th to 24th') + ''; }
-  else { hd = lastDay(ny, nmm).getDate(); hNote = '' + tx('R-Z o numero: ika-25 hanggang katapusan','R-Z or a number: 25th to the end of the month') + ''; }
+  // Pag-IBIG: ang schedule ay nasa rates.js (nagbago noong Agosto 2026), ayon sa unang letra ng pangalan ng employer
+  let sched = RATES.hdmf.due[0][1]; for (const [fromP, g] of RATES.hdmf.due) if (fromP <= p) sched = g;
+  let gi = sched.length - 1; if (L >= 'A' && L <= 'Z') gi = sched.findIndex(g => L <= g[0]);
+  const grp = sched[gi], first = gi ? String.fromCharCode(sched[gi - 1][0].charCodeAt(0) + 1) : 'A', range = first + '-' + grp[0] + (gi === sched.length - 1 ? tx(' o numero', ' or a number') : '');
+  const hd = grp[2] || lastDay(ny, nmm).getDate(), hNote = range + tx(': ika-' + grp[1] + ' hanggang ' + (grp[2] ? 'ika-' + grp[2] : 'katapusan'), ': ' + grp[1] + ' to ' + (grp[2] || 'the end of the month'));
   return { sss: { date: nextWorkday(sss), key: sssKey, label: sssLabel, note: emp.sssFreq === 'q' && emp.type === 'bahay' ? '' + tx('Quarterly: katapusan ng buwan pagkatapos ng quarter','Quarterly: last day of the month after the quarter') + '' : '' + tx('Katapusan ng kasunod na buwan','Last day of the following month') + '' },
            ph: { date: nextWorkday(ph), key: 'ph|' + p, note: phNote },
            hdmf: { date: nextWorkday(new Date(ny, nmm, hd)), key: 'hdmf|' + p, note: hNote } };
@@ -80,7 +103,7 @@ function thirteenth(w, slips, year, withEstimate) {
   if (withEstimate) for (let m = 0; m < 12; m++) { const p = year + '-' + String(m + 1).padStart(2, '0'); if (!have.has(p)) est += basicFor(w, p); }
   return { saved: r2(saved), est: r2(est), amount: r2((saved + est) / 12) };
 }
-if (typeof module !== 'undefined') module.exports = { contrib, covered, basicFor, dueDates, thirteenth, minWage, addMonths, pd, iso, RATES };
+if (typeof module !== 'undefined') module.exports = { contrib, covered, worksIn, basicFor, dueDates, thirteenth, finalPay, servedMonth, minWage, addMonths, pd, iso, RATES };
 
 /* ============ APP ============ */
 if (typeof document !== 'undefined') (function () {
@@ -108,7 +131,8 @@ function makeSlip(w, p, basic, extra, vale, cov, paid) {
 }
 /* Bawat field ay sinusuri bago gamitin, galing man sa browser o sa backup na ni-paste o pinili. Ang hindi mabasa ay hindi tinatanggap,
    kaya hindi masisira ang app ng sirang record, at walang text mula sa backup na magiging HTML o id. */
-const DAY = 864e5, BK_DAYS = 30;
+const DAY = 864e5, BK_DAYS = 30, WHYS = ['agree', 'done', 'just', 'unjust', 'left'];
+const FIN0 = () => ({ why: 'agree', unpaid: null, paid13: false, forfeit: false, other: 0, vale: 0, perf: '' });
 function cleanData(d) {
   if (d && d.app === 'dunong-kasama' && d.data) d = d.data;
   if (!d || typeof d !== 'object' || !d.emp || typeof d.emp !== 'object' || !Array.isArray(d.workers) || !Array.isArray(d.slips)) return null;
@@ -124,7 +148,9 @@ function cleanData(d) {
   for (const w of d.workers.slice(0, 500)) {
     if (!w || typeof w !== 'object' || !idOk(w.id) || ids.has(w.id) || !dateOk(w.start)) continue; ids.add(w.id);
     const g = w.reg && typeof w.reg === 'object' ? w.reg : {};
-    workers.push({ id: w.id, name: str(w.name) || '?', kind: w.kind === 'emp' ? 'emp' : 'kas', role: str(w.role, 80), start: w.start, wage: amt(w.wage), liveIn: w.liveIn !== false, reg: { sss: !!g.sss, ph: !!g.ph, hdmf: !!g.hdmf } });
+    const x = { id: w.id, name: str(w.name) || '?', kind: w.kind === 'emp' ? 'emp' : 'kas', role: str(w.role, 80), start: w.start, wage: amt(w.wage), liveIn: w.liveIn !== false, reg: { sss: !!g.sss, ph: !!g.ph, hdmf: !!g.hdmf }, end: dateOk(w.end) && w.end >= w.start ? w.end : '' };
+    if (x.end) { const f = w.fin && typeof w.fin === 'object' ? w.fin : {}; x.fin = { why: WHYS.includes(f.why) ? f.why : 'agree', unpaid: f.unpaid == null || f.unpaid === '' || !isFinite(+f.unpaid) ? null : amt(f.unpaid), paid13: !!f.paid13, forfeit: !!f.forfeit, other: amt(f.other), vale: amt(f.vale), perf: str(f.perf, 200) }; }
+    workers.push(x);
   }
   const slips = [], sids = new Set();
   for (const s of d.slips.slice(0, 20000)) {
@@ -178,9 +204,14 @@ function reminders() {
   }
   Object.values(seen).forEach(x => out.push(x));
   const y = t.getFullYear(), d13 = new Date(y, RATES.d13[1] - 1, RATES.d13[2]);
-  if (S.workers.length) out.push({ date: d13, key: '13|' + y, title: '13th month pay ' + y, note: '' + tx('Dapat maibigay nang hindi lalampas sa Disyembre 24','Must be paid on or before December 24') + '', amount: S.workers.reduce((a, w) => a + thirteenth(w, S.slips, y, true).amount, 0) });
+  // ang umalis bago ang Disyembre 24 ay binabayaran ng 13th month sa huling bayad niya, hindi rito
+  const stay = S.workers.filter(w => !(w.end && pd(w.end) < d13));
+  if (stay.length) out.push({ date: d13, key: '13|' + y, title: '13th month pay ' + y, note: '' + tx('Dapat maibigay nang hindi lalampas sa Disyembre 24','Must be paid on or before December 24') + '', amount: stay.reduce((a, w) => a + thirteenth(w, S.slips, y, true).amount, 0) });
   for (const w of S.workers) {
     const st = pd(w.start);
+    if (w.end) { const en = pd(w.end), f = finalPay(w, S.slips, w.fin), due = w.kind === 'kas' ? en : new Date(en.getFullYear(), en.getMonth(), en.getDate() + 30);
+      if ((t - en) / DAY <= 366) out.push({ date: due, key: 'fin|' + w.id, title: tx('Huling bayad kay ', 'Final pay for ') + w.name, note: w.kind === 'kas' ? tx('Ibigay sa pag-alis. Kasama ang 13th month pay hanggang sa huling araw', 'Pay on leaving. Includes 13th month pay up to the last day') : tx('Sa loob ng 30 araw mula sa pag-alis (DOLE Labor Advisory 06-20)', 'Within 30 days of leaving (DOLE Labor Advisory 06-20)'), amount: f.total });
+      continue; }
     if (w.kind === 'kas') {
       const cov = addMonths(st, RATES.coverMonths), miss = ['sss', 'ph', 'hdmf'].filter(k => !w.reg[k]);
       if (miss.length) out.push({ date: cov, key: 'reg|' + w.id, auto: true, title: '' + tx('I-register si ','Register ') + '' + w.name, note: '' + tx('Mandatory na ang coverage pagkatapos ng 1 buwang serbisyo. Kulang pa: ','Coverage is mandatory after 1 month of service. Still missing: ') + '' + miss.map(k => ({ sss: 'SSS', ph: 'PhilHealth', hdmf: 'Pag-IBIG' }[k])).join(', ') });
@@ -223,14 +254,15 @@ function vBuod() {
 }
 
 function workerForm(w) {
-  w = w || { id: '', name: '', kind: S.emp.type === 'bahay' ? 'kas' : 'emp', role: ROLES[0], start: iso(today()), wage: '', liveIn: true, reg: {} };
+  w = w || { id: '', name: '', kind: S.emp.type === 'bahay' ? 'kas' : 'emp', role: ROLES[0], start: iso(today()), wage: '', liveIn: true, reg: {}, end: '' };
   return `<form class="card" id="wform" data-id="${esc(w.id)}"><h3>${w.id ? '' + tx('I-edit si ','Edit ') + '' + esc(w.name) : '' + tx('Bagong tao','New person') + ''}</h3><div class="grid">
   <label>${tx(`Buong pangalan`,`Full name`)}<input id="w-name" required maxlength="120" value="${esc(w.name)}"></label>
   <label${tx(`>Uri<select`,`>Type<select`)} id="w-kind"><option value="kas" ${w.kind === 'kas' ? 'selected' : ''}>Kasambahay</option><option value="emp" ${w.kind === 'emp' ? 'selected' : ''}>${tx(`Empleyado ng negosyo`,`Business employee`)}</option></select></label>
   <label${tx(`>Trabaho<input`,`>Job<input`)} id="w-role" list="roles" maxlength="80" value="${esc(w.role)}"><datalist id="roles">${ROLES.map(r => `<option value="${esc(r)}">`).join('')}</datalist></label>
   <label>${tx(`Petsa ng pagsisimula`,`Start date`)}<input id="w-start" type="date" required value="${esc(w.start)}"></label>
   <label>${tx(`Buwanang sahod (₱)`,`Monthly wage (₱)`)}<input id="w-wage" type="number" min="0" max="1000000000" step="0.01" required inputmode="decimal" value="${esc(w.wage)}"></label>
-  <label${tx(`>Tirahan<select`,`>Living arrangement<select`)} id="w-live"><option value="1" ${w.liveIn ? 'selected' : ''}>Stay-in</option><option value="0" ${w.liveIn ? '' : 'selected'}>Stay-out</option></select></label></div>
+  <label${tx(`>Tirahan<select`,`>Living arrangement<select`)} id="w-live"><option value="1" ${w.liveIn ? 'selected' : ''}>Stay-in</option><option value="0" ${w.liveIn ? '' : 'selected'}>Stay-out</option></select></label>
+  ${w.id ? `<label>${tx(`Petsa ng pag-alis (iwanang blangko kung nandito pa)`,`Last day of work (leave blank if still working)`)}<input id="w-end" type="date" value="${esc(w.end || '')}"></label>` : ''}</div>
   <div class="grid"><label class="chk"><input type="checkbox" id="w-sss" ${w.reg.sss ? 'checked' : ''}>${tx(`Naka-register na sa SSS`,`Registered with SSS`)}</label><label class="chk"><input type="checkbox" id="w-ph" ${w.reg.ph ? 'checked' : ''}>${tx(`Naka-register na sa PhilHealth`,`Registered with PhilHealth`)}</label><label class="chk"><input type="checkbox" id="w-hdmf" ${w.reg.hdmf ? 'checked' : ''}>${tx(`Naka-register na sa Pag-IBIG`,`Registered with Pag-IBIG`)}</label></div>
   <div class="btns"><button class="primary" type="submit"${tx(`>I-save</button>`,`>Save</button>`)}<button type="button" data-act="cancel"${tx(`>Kanselahin</button>`,`>Cancel</button>`)}</div></form>`;
 }
@@ -238,11 +270,12 @@ function vTao() {
   const e = S.emp, t = today(), mw = minWage(e.region, t);
   const list = S.workers.map(w => {
     if (U.edit === w.id) return workerForm(w);
-    const c = contrib(w.kind, w.wage), cov = addMonths(pd(w.start), RATES.coverMonths), isCov = w.kind !== 'kas' || cov <= t;
+    const c = contrib(w.kind, w.wage), cov = addMonths(pd(w.start), RATES.coverMonths), gone = !!w.end && pd(w.end) < t, isCov = w.kind !== 'kas' || cov <= t || gone;
     const reg = k => `<span class="pill ${w.reg[k] ? 'ok' : 'bad'}">${{ sss: 'SSS', ph: 'PhilHealth', hdmf: 'Pag-IBIG' }[k]} ${w.reg[k] ? '✓' : tx('wala pa', 'not yet')}</span>`;
-    const under = w.kind === 'kas' && mw && mw.cur && w.wage < mw.cur.v;
+    const under = w.kind === 'kas' && !gone && mw && mw.cur && w.wage < mw.cur.v;
     return `<div class="card"><div class="row"><div><h3>${esc(w.name)}</h3><span class="small muted">${kindWord(w)}, ${esc(w.role)}, ${w.liveIn ? 'stay-in' : 'stay-out'}${tx(`. Nagsimula ${fdate(pd(w.start))}`,`. Started ${fdate(pd(w.start))}`)}</span></div><b class="num">${peso(w.wage)}${tx(`/buwan</b>`,`/month</b>`)}</div>
     <div class="btns">${reg('sss')}${reg('ph')}${reg('hdmf')}</div>
+    ${w.end ? `<p class="note warn small">${gone ? tx('Umalis noong ', 'Left on ') : tx('Aalis sa ', 'Leaving on ')}${fdate(pd(w.end))}. <button class="link" data-act="gofin" data-id="${w.id}">${tx('Tingnan ang huling bayad', 'See the final pay')}</button></p>` : ''}
     ${isCov ? '' : `<p class="note small">${tx(`Mandatory ang SSS, PhilHealth at Pag-IBIG simula ${fdate(cov)} (1 buwan ng serbisyo). Puwede nang i-register ngayon.`,`SSS, PhilHealth and Pag-IBIG become mandatory on ${fdate(cov)} (1 month of service). You can register now.`)}</p>`}
     ${under ? `<p class="note warn small">${tx(`Mas mababa ang sahod sa minimum na ${peso(mw.cur.v)} sa ${esc(mw.name)}.`,`The wage is below the minimum of ${peso(mw.cur.v)} in ${esc(mw.name)}.`)}</p>` : ''}
     ${w.kind !== 'kas' && w.wage > RATES.taxFreeMonth ? `<p class="note small">${tx(`Lampas ${peso(RATES.taxFreeMonth)} kada buwan ang sahod, kaya maaaring may withholding tax. Hindi ito kinukuwenta ng Kasama: tingnan sa <a href="/sahod/">Sahod</a>.`, `The wage is above ${peso(RATES.taxFreeMonth)} a month, so withholding tax may apply. Kasama does not compute it: see <a href="/sahod/">Sahod</a>.`)}</p>` : ''}
@@ -252,7 +285,7 @@ function vTao() {
     <tr><td>PhilHealth</td><td class="num">${peso(c.phEE)}</td><td class="num">${peso(c.phER)}</td></tr>
     <tr><td>Pag-IBIG</td><td class="num">${peso(c.hEE)}</td><td class="num">${peso(c.hER)}</td></tr>
     <tr class="total">${tx(`<td>Kabuuan</td>`,`<td>Total</td>`)}<td class="num">${peso(c.ee)}</td><td class="num">${peso(c.er)}</td></tr></tbody></table></div>
-    <div class="btns"><button data-act="edit" data-id="${w.id}"${tx(`>I-edit</button>`,`>Edit</button>`)}<button class="danger" data-act="delw" data-id="${w.id}">${U.arm === 'w' + w.id ? '' + tx('Sigurado? Burahin pati payslips','Sure? This also deletes their payslips') + '' : tx('Burahin', 'Delete')}</button></div></div>`;
+    <div class="btns"><button data-act="edit" data-id="${w.id}"${tx(`>I-edit</button>`,`>Edit</button>`)}${w.end ? '' : `<button data-act="leave" data-id="${w.id}">${tx('Aalis na o umalis na', 'Leaving or has left')}</button>`}<button class="danger" data-act="delw" data-id="${w.id}">${U.arm === 'w' + w.id ? '' + tx('Sigurado? Burahin pati payslips','Sure? This also deletes their payslips') + '' : tx('Burahin', 'Delete')}</button></div></div>`;
   }).join('');
   $('v-tao').innerHTML = `
   <div class="row">${tx(`<h2>Tao</h2>`,`<h2>People</h2>`)}${U.edit === 'new' ? '' : '<button class="primary" data-act="new">' + tx('Magdagdag ng tao','Add a person') + '</button>'}</div>
@@ -364,6 +397,79 @@ function slipText(s) {
   L.push('', tx('I-check ang kaltas: asenso.dunong.org/sahod', 'Check the deductions: asenso.dunong.org/sahod'));
   return L.join('\n');
 }
+/* ---------- huling bayad (final pay) at katibayan ng paglilingkod ---------- */
+const WHY = () => ({ agree: tx('Nagpaalam nang may abiso, o nagkasundo', 'Gave notice, or by agreement'), done: tx('Natapos ang kontrata', 'The contract ended'), just: tx('May makatarungang dahilan (Sek. 33 o 34 ng RA 10361)', 'For a just cause (Sec. 33 or 34 of RA 10361)'), unjust: tx('Tinanggal nang walang makatarungang dahilan', 'Dismissed without a just cause'), left: tx('Umalis nang walang makatarungang dahilan', 'Left without a justifiable reason') });
+const WHY_EMP = () => ({ agree: tx('Nag-resign', 'Resigned'), done: tx('Natapos ang kontrata', 'The contract ended'), just: tx('Tinanggal ng employer', 'Terminated by the employer') });
+function finRows(w) {
+  const f = finalPay(w, S.slips, w.fin), rows = [];
+  rows.push([tx('Sahod na hindi pa nababayaran', 'Wages not yet paid'), f.unpaid]);
+  rows.push([f.eligible ? (w.fin.paid13 ? tx('13th month pay ' + f.year + ' (naibigay na)', '13th month pay ' + f.year + ' (already paid)') : tx('13th month pay ' + f.year + ', hanggang sa huling araw', '13th month pay ' + f.year + ', up to the last day')) : tx('13th month pay (wala pang 1 buwan ang serbisyo)', '13th month pay (under 1 month of service)'), f.th]);
+  if (f.indemnity) rows.push([tx('Bayad-pinsala: katumbas ng 15 araw na sahod (Sek. 32)', 'Indemnity: equal to 15 days of wages (Sec. 32)'), f.indemnity]);
+  if (f.forfeit) rows.push([tx('Hindi ibibigay: hindi pa bayad na sahod na hanggang 15 araw (Sek. 32)', 'Forfeited: unpaid wages of up to 15 days (Sec. 32)'), -f.forfeit]);
+  if (f.other) rows.push([tx('Iba pang dapat bayaran', 'Other amounts due'), f.other]);
+  if (f.vale) rows.push([tx('Bale o utang na ibabawas', 'Cash advance or loan deducted'), -f.vale]);
+  return { f, rows };
+}
+function finCalc(w) {
+  const { f, rows } = finRows(w), own = w.fin.unpaid != null && r2(w.fin.unpaid) !== f.auto;
+  return `<div class="scroll" tabindex="0" role="region" aria-label="${tx('Talahanayan','Table')}"><table><tbody>${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${v < 0 ? '− ' + peso(-v) : peso(v)}</td></tr>`).join('')}
+  <tr class="total"><td>${tx('KABUUANG HULING BAYAD', 'TOTAL FINAL PAY')}</td><td class="num">${peso(f.total)}</td></tr></tbody></table></div>
+  ${own ? `<p class="small muted">${tx('Kuwenta ng app sa hindi pa bayad na sahod: ', 'The app\'s own figure for unpaid wages: ')}${peso(f.auto)}. ${tx('Burahin ang laman ng kahon para ito ang gamitin.', 'Clear the box to use it.')}</p>` : ''}`;
+}
+function finCard(w) {
+  const f = w.fin || (w.fin = FIN0()), kas = w.kind === 'kas', opts = kas ? WHY() : WHY_EMP(), en = pd(w.end), y = en.getFullYear();
+  if (!opts[f.why]) f.why = 'agree';
+  return `<div class="card" id="finalpay"><h3>${tx('Huling bayad kay ', 'Final pay for ')}${esc(w.name)}</h3>
+  <p class="small muted">${tx('Huling araw: ', 'Last day: ')}${fdate(en)}. ${kas ? tx('Hindi puwedeng ipitin ang sahod ng kasambahay, kaya ibigay ang huling bayad sa mismong pag-alis.', 'A kasambahay\'s wages may not be withheld, so give the final pay on the day of leaving.') : tx('Dapat maibigay ang huling bayad ng empleyado sa loob ng 30 araw mula sa pag-alis (DOLE Labor Advisory 06-20).', 'An employee\'s final pay must be released within 30 days of leaving (DOLE Labor Advisory 06-20).')}</p>
+  <div class="grid">
+  <label>${tx('Dahilan ng pag-alis', 'Reason for leaving')}<select id="f-why">${Object.keys(opts).map(k => `<option value="${k}" ${f.why === k ? 'selected' : ''}>${esc(opts[k])}</option>`).join('')}</select></label>
+  <label>${tx('Sahod na hindi pa nababayaran (₱)', 'Wages not yet paid (₱)')}<input id="f-unpaid" type="number" min="0" step="0.01" inputmode="decimal" value="${f.unpaid == null ? '' : f.unpaid}" placeholder="${finalPay(w, S.slips, f).auto}"></label>
+  <label>${tx('Iba pang dapat bayaran (₱)', 'Other amounts due (₱)')}<input id="f-other" type="number" min="0" step="0.01" inputmode="decimal" value="${f.other || ''}"></label>
+  <label>${tx('Bale o utang na ibabawas (₱)', 'Cash advance or loan to deduct (₱)')}<input id="f-vale" type="number" min="0" step="0.01" inputmode="decimal" value="${f.vale || ''}"></label>
+  <label>${tx('Tungkol sa kanyang trabaho (para sa katibayan, opsyonal)', 'About their work (for the certificate, optional)')}<input id="f-perf" maxlength="200" value="${esc(f.perf)}" placeholder="${tx('Hal. Masipag at mapagkakatiwalaan.', 'E.g. Hardworking and trustworthy.')}"></label></div>
+  <label class="chk"><input type="checkbox" id="f-paid13" ${f.paid13 ? 'checked' : ''}>${tx('Naibigay na ang 13th month pay niya para sa ' + y, 'Their 13th month pay for ' + y + ' has already been paid')}</label>
+  ${kas && f.why === 'left' ? `<label class="chk"><input type="checkbox" id="f-forfeit" ${f.forfeit ? 'checked' : ''}>${tx('Huwag ibigay ang hindi pa bayad na sahod na hanggang 15 araw (pinapayagan ng Sek. 32, hindi sapilitan)', 'Do not pay unpaid wages of up to 15 days (allowed by Sec. 32, not required)')}</label>` : ''}
+  <div id="f-calc">${finCalc(w)}</div>
+  <label class="chk"><input type="checkbox" data-paid="fin|${w.id}" ${S.paid['fin|' + w.id] ? 'checked' : ''}>${tx('Naibigay na ang huling bayad', 'The final pay has been given')}</label>
+  <div class="btns"><button class="primary" data-act="printfin">${tx('I-print ang pahayag ng huling bayad', 'Print the final pay statement')}</button><button data-act="copyfin">${tx('Kopyahin bilang text', 'Copy as text')}</button><button data-act="printcoe">${tx('I-print ang katibayan ng paglilingkod', 'Print the certificate of employment')}</button></div>
+  <p class="small muted">${kas ? tx('Ang sahod na hindi pa bayad ay galing sa payslips na hindi pa namamarkahang bayad at sa naka-prorate na huling buwan. Ang 13th month pay ay kabuuang basic na sahod sa taon hanggang sa huling araw, hinati sa 12. Hindi napapalitan ng pera ang hindi nagamit na leave ng kasambahay (Sek. 29). Kapag humingi siya ng katibayan ng paglilingkod, ibigay sa loob ng 5 araw (Sek. 35). I-report din sa SSS, PhilHealth at Pag-IBIG na umalis na siya. <a href="/guides/pag-alis-ng-kasambahay-huling-sahod/">Basahin ang gabay</a>.', 'Unpaid wages come from payslips not yet marked as paid and from the prorated last month. 13th month pay is the total basic wage for the year up to the last day, divided by 12. A kasambahay\'s unused leave is not convertible to cash (Sec. 29). If they ask for a certificate of employment, give it within 5 days (Sec. 35). Also report the separation to SSS, PhilHealth and Pag-IBIG. <a href="/guides/en/kasambahay-final-pay-and-termination/">Read the guide</a>.') : tx('Ang sahod na hindi pa bayad ay galing sa payslips na hindi pa namamarkahang bayad at sa naka-prorate na huling buwan. Hindi kinukuwenta rito ang separation pay, ang bayad sa hindi nagamit na leave at ang tax: ilagay sa Iba pang dapat bayaran kung mayroon. Ibigay ang certificate of employment sa loob ng 3 araw mula sa paghingi. I-report din sa SSS, PhilHealth at Pag-IBIG na umalis na siya.', 'Unpaid wages come from payslips not yet marked as paid and from the prorated last month. Separation pay, unused leave pay and tax are not computed here: enter them under Other amounts due if any. Give the certificate of employment within 3 days of a request. Also report the separation to SSS, PhilHealth and Pag-IBIG.')}</p></div>`;
+}
+function finDoc(w) {
+  const { f, rows } = finRows(w), opts = w.kind === 'kas' ? WHY() : WHY_EMP();
+  return `<div class="doc"><h3>${tx('PAHAYAG NG HULING BAYAD', 'FINAL PAY STATEMENT')}</h3>
+  <table><tbody><tr><td>Employer</td><td><b>${esc(S.emp.name)}</b><br>${esc(S.emp.addr)}</td></tr><tr><td>${kindWord(w)}</td><td><b>${esc(w.name)}</b><br>${esc(w.role)}</td></tr>
+  <tr><td>${tx('Panahon ng paglilingkod', 'Period of service')}</td><td>${fdate(pd(w.start))} ${tx('hanggang', 'to')} ${fdate(pd(w.end))}</td></tr><tr><td>${tx('Dahilan ng pag-alis', 'Reason for leaving')}</td><td>${esc(opts[w.fin.why] || '')}</td></tr></tbody></table>
+  <table style="margin-top:12px"><tbody>${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${v < 0 ? '− ' + peso(-v) : peso(v)}</td></tr>`).join('')}
+  <tr class="total"><td>${tx('KABUUANG HULING BAYAD', 'TOTAL FINAL PAY')}</td><td class="num">${peso(f.total)}</td></tr></tbody></table>
+  <p style="margin-top:12px">${tx('Tinanggap ko ang kabuuang halagang nakasaad sa itaas.', 'I received the total amount stated above.')}</p>
+  <div class="sign"><div>${tx(`Tinanggap ni: `,`Received by: `)}${esc(w.name)}${tx(`<br>Petsa:`,`<br>Date:`)}</div><div>${tx(`Binayaran ni: `,`Paid by: `)}${esc(S.emp.name)}${tx(`<br>Petsa:`,`<br>Date:`)}</div></div></div>`;
+}
+function finText(w) {
+  const { f, rows } = finRows(w), L = [tx('PAHAYAG NG HULING BAYAD', 'FINAL PAY STATEMENT'), 'Employer: ' + S.emp.name, kindWord(w) + ': ' + w.name + ' (' + w.role + ')', tx('Paglilingkod: ', 'Service: ') + fdate(pd(w.start)) + tx(' hanggang ', ' to ') + fdate(pd(w.end)), ''];
+  rows.forEach(([k, v]) => L.push(k + ': ' + (v < 0 ? '- ' + peso(-v) : peso(v))));
+  L.push(tx('KABUUANG HULING BAYAD', 'TOTAL FINAL PAY') + ': ' + peso(f.total));
+  return L.join('\n');
+}
+function coeDoc(w) {
+  const e = S.emp, perf = (w.fin && w.fin.perf || '').trim();
+  return `<div class="doc"><h3>${tx('KATIBAYAN NG PAGLILINGKOD', 'CERTIFICATE OF EMPLOYMENT')}</h3>
+  <p>${tx('Pinatutunayan nito na si', 'This is to certify that')} <b>${esc(w.name)}</b> ${tx('ay naglingkod bilang', 'worked as')} ${esc(w.role)} ${tx(w.kind === 'kas' ? '(kasambahay) kay' : 'sa', w.kind === 'kas' ? '(kasambahay) for' : 'at')} <b>${esc(e.name)}</b>${e.addr ? ', ' + esc(e.addr) + ',' : ''} ${tx('mula', 'from')} ${fdate(pd(w.start))} ${tx('hanggang', 'to')} ${fdate(pd(w.end))}.</p>
+  ${perf ? `<p>${esc(perf)}</p>` : ''}
+  <p>${tx('Ibinibigay ang katibayang ito sa kanyang kahilingan, para sa anumang legal na layunin.', 'This certificate is issued at their request, for whatever lawful purpose it may serve.')}</p>
+  <p>${tx('Nilagdaan ngayong ______________________ sa ', 'Signed on ______________________ at ')}${esc(e.addr || '________________')}.</p>
+  <div class="sign"><div>${esc(e.name)}<br>Employer</div><div>${tx('Contact number', 'Contact number')}</div></div></div>`;
+}
+function finRead(w) {
+  const g = id => $(id), f = w.fin || (w.fin = FIN0());
+  if (g('f-why')) f.why = g('f-why').value;
+  if (g('f-unpaid')) f.unpaid = g('f-unpaid').value.trim() === '' ? null : amount(g('f-unpaid').value);
+  if (g('f-other')) f.other = amount(g('f-other').value);
+  if (g('f-vale')) f.vale = amount(g('f-vale').value);
+  if (g('f-perf')) f.perf = g('f-perf').value.slice(0, 200);
+  if (g('f-paid13')) f.paid13 = g('f-paid13').checked;
+  f.forfeit = g('f-forfeit') ? g('f-forfeit').checked : false;
+}
+
 function calcBox() {
   const w = W(U.wid); if (!w) return '';
   const basic = amount($('s-basic').value), extra = amount($('s-extra').value), vale = amount($('s-vale').value), cov = $('s-cov').checked;
@@ -390,7 +496,8 @@ function vSahod() {
     <label>${tx(`Dagdag: overtime, bonus (₱)`,`Additions: overtime, bonus (₱)`)}<input id="s-extra" type="number" min="0" step="0.01" inputmode="decimal" value="${ex ? ex.extra : 0}"></label>
     <label>${tx(`Bale / cash advance na ibabawas (₱)`,`Cash advance to deduct (₱)`)}<input id="s-vale" type="number" min="0" step="0.01" inputmode="decimal" value="${ex ? ex.vale : 0}"></label></div>
     <label class="chk"><input type="checkbox" id="s-cov" ${cov ? 'checked' : ''}>${tx(`Isama ang SSS, PhilHealth at Pag-IBIG ngayong buwan`,`Include SSS, PhilHealth and Pag-IBIG this month`)}</label>
-    ${!works ? tx('<p class="note warn small">Hindi pa nagsisimula si ' + esc(w.name) + ' sa buwang ito.</p>', '<p class="note warn small">' + esc(w.name) + ' has not started yet in this month.</p>') : ''}
+    ${!works ? (w.end && pd(w.end) < pd(p + '-01') ? tx('<p class="note warn small">Umalis na si ' + esc(w.name) + ' bago ang buwang ito.</p>', '<p class="note warn small">' + esc(w.name) + ' had already left before this month.</p>') : tx('<p class="note warn small">Hindi pa nagsisimula si ' + esc(w.name) + ' sa buwang ito.</p>', '<p class="note warn small">' + esc(w.name) + ' has not started yet in this month.</p>')) : ''}
+    ${works && w.end && ym(pd(w.end)) === p ? '<p class="small muted">' + tx('Huling buwan: naka-prorate ang sahod hanggang sa huling araw (' + fdate(pd(w.end)) + '). Palitan kung iba ang usapan.', 'Last month: the wage is prorated up to the last day (' + fdate(pd(w.end)) + '). Change it if you agreed otherwise.') + '</p>' : ''}
     ${works && w.kind === 'kas' && !covered(w, p) ? '<p class="note small">' + tx('Wala pang 1 buwan ang serbisyo sa katapusan ng buwang ito, kaya hindi pa mandatory ang contributions. I-check ang kahon kung gusto nang simulan.','Service is under 1 month at the end of this month, so contributions are not yet mandatory. Tick the box if you want to start now.') + '</p>' : ''}
     ${works && ym(pd(w.start)) === p ? '<p class="small muted">' + tx('Unang buwan: naka-prorate ang sahod ayon sa araw mula nang magsimula. Palitan kung iba ang usapan.','First month: the wage is prorated by the days since the start date. Change it if you agreed otherwise.') + '</p>' : ''}
     <div id="s-calc"></div>
@@ -401,7 +508,7 @@ function vSahod() {
   const hist = S.slips.slice().sort((a, b) => b.period.localeCompare(a.period)).map(s => { const x = W(s.wid);
     return `<div class="item"><div><b>${esc(x ? x.name : '' + tx('(nabura)','(deleted)') + '')}</b> <span class="small muted">${fper(s.period)}</span> <span class="pill ${s.paid ? 'ok' : 'warn'}">${s.paid ? tx('Bayad na', 'Paid') : '' + tx('Hindi pa bayad','Not yet paid') + ''}</span></div><div class="num"><b>${peso(s.net)}</b></div>
     <div class="btns" style="grid-column:1/-1"><button data-act="view" data-id="${s.id}"${tx(`>Tingnan</button>`,`>View</button>`)}<button data-act="paid" data-id="${s.id}">${s.paid ? '' + tx('Ibalik sa hindi bayad','Mark as unpaid') + '' : '' + tx('Markahang bayad','Mark as paid') + ''}</button><button class="danger" data-act="dels" data-id="${s.id}">${U.arm === 's' + s.id ? tx('Sigurado?', 'Sure?') : tx('Burahin', 'Delete')}</button></div></div>`; }).join('');
-  $('v-sahod').innerHTML = `${tx(`<h2>Sahod at payslip</h2>`,`<h2>Pay and payslips</h2>`)}${top}
+  $('v-sahod').innerHTML = `${tx(`<h2>Sahod at payslip</h2>`,`<h2>Pay and payslips</h2>`)}${top}${w && w.end ? finCard(w) : ''}
   ${v ? `<div class="card" id="slipview"><div class="row"><h3>Payslip</h3><div class="btns"><button data-act="printslip"${tx(`>I-print</button>`,`>Print</button>`)}<button data-act="copyslip"${tx(`>Kopyahin bilang text</button>`,`>Copy as text</button>`)}<button data-act="closeview"${tx(`>Isara</button>`,`>Close</button>`)}</div></div>${slipDoc(v)}</div>` : ''}
   <div class="card"><h3>${tx(`Naka-save na payslips`,`Saved payslips`)}</h3><div class="list">${hist || '<p class="muted">' + tx('Wala pa.','None yet.') + '</p>'}</div><p class="small muted">${tx(`Itago ang kopya ng payslips nang 3 taon.`,`Keep copies of payslips for 3 years.`)}</p></div>`;
   if (w) $('s-calc').innerHTML = calcBox();
@@ -413,7 +520,7 @@ function vBayarin() {
     return `<tr><td><b>${esc(w.name)}</b></td><td class="num">${peso(t.saved)}</td><td class="num">${U.est ? peso(t.est) : '-'}</td><td class="num"><b>${peso(t.amount)}</b></td></tr>`; }).join('');
   $('v-bayarin').innerHTML = `${tx(`<h2>Bayarin at due dates</h2>`,`<h2>Dues and due dates</h2>`)}
   <div class="card"><div class="list">${rs.map(remHtml).join('') || '<p class="muted">' + tx('Wala pang bayarin. Magdagdag ng tao sa Tao.','No dues yet. Add a person under People.') + '</p>'}</div>
-  <p class="small muted">${tx(`Kapag Sabado o Linggo ang deadline, inilipat na ito sa kasunod na Lunes. Hindi kasama ang holidays, kaya i-check kung may pasok. Kasama sa halaga ang kaltas sa manggagawa at ambag ng employer.`,`A deadline that falls on a Saturday or Sunday is moved to the following Monday. Holidays are not counted, so check whether offices are open. Amounts include the deduction from the worker and the employer share.`)}</p></div>
+  <p class="small muted">${tx(`Kapag Sabado o Linggo ang deadline, inilipat na ito sa kasunod na Lunes. Hindi kasama ang holidays, kaya i-check kung may pasok. Kasama sa halaga ang kaltas sa manggagawa at ambag ng employer. Bago ang schedule ng Pag-IBIG mula Agosto 2026 (Circular 499-2026): mas maaga na ito, at online na ang hulog sa Virtual Pag-IBIG for Employers (eSRS).`,`A deadline that falls on a Saturday or Sunday is moved to the following Monday. Holidays are not counted, so check whether offices are open. Amounts include the deduction from the worker and the employer share. Pag-IBIG has a new schedule from August 2026 (Circular 499-2026): it is earlier now, and remittances go online through Virtual Pag-IBIG for Employers (eSRS).`)}</p></div>
   <div class="card"><div class="row"><h3>13th month pay ${y}</h3><label class="chk small"><input type="checkbox" id="b-est" ${U.est ? 'checked' : ''}>${tx(`Isama ang tantiya sa buwang walang payslip`,`Include an estimate for months without a payslip`)}</label></div>
   <div class="scroll" tabindex="0" role="region" aria-label="${tx('Talahanayan','Table')}"><table><thead><tr>${tx(`<th>Tao</th>`,`<th>Person</th>`)}<th class="num">${tx(`Basic mula sa payslips`,`Basic pay from payslips`)}</th><th class="num"${tx(`>Tantiya</th>`,`>Estimate</th>`)}<th class="num">13th month</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="muted">' + tx('Wala pang nakalista.','No one listed yet.') + '</td></tr>'}</tbody></table></div>
   <p class="small muted">${tx(`Kuwenta: kabuuang basic na sahod na kinita sa taon, hinati sa 12. May karapatan dito ang kasambahay na nakapagserbisyo nang hindi bababa sa 1 buwan. Ibigay nang hindi lalampas sa Disyembre 24, o sa pag-alis kung aalis bago matapos ang taon.`,`Formula: total basic pay earned in the year, divided by 12. A kasambahay who has served at least 1 month is entitled to it. Pay it on or before December 24, or on leaving if the worker leaves before the year ends.`)}</p></div>`;
@@ -493,6 +600,7 @@ function vGabay() {
   <li>${tx(`<b>Kasama</b> (ito): para sa nagpapasahod. Listahan ng tao, payslip, hulog ng employer, due dates at kontrata.`, `<b>Kasama</b> (this app): for whoever pays the wages. A list of people, payslips, the employer share, due dates and a contract.`)}</li>
   <li>${tx(`<b><a href="/sahod/">Sahod</a></b>: para sa empleyado. Take-home pay kasama ang withholding tax, 13th month pay at tax nito, at Pag-IBIG MP2. Walang sine-save.`, `<b><a href="/sahod/">Sahod</a></b>: for the employee. Take-home pay with withholding tax, 13th month pay and its tax, and Pag-IBIG MP2. Nothing is saved.`)}</li></ul>
   <p class="small muted">${tx(`Puwedeng i-check ng manggagawa ang kaltas sa payslip niya sa <a href="/sahod/#kontribusyon">Sahod › Kontribusyon</a>.`, `A worker can check the deductions on their payslip in <a href="/sahod/#contributions">Sahod › Contributions</a>.`)}</p></div>
+  <div class="card prose" id="mga-gabay"><h3>${tx(`Mga gabay na may sanggunian`,`Guides with references`)}</h3><ul><li>${tx(`<a href="/guides/paano-magpasahod-ng-kasambahay/">Paano magpasahod ng kasambahay nang tama</a>`, `<a href="/guides/en/how-to-pay-a-kasambahay/">How to pay a kasambahay correctly</a>`)}</li><li>${tx(`<a href="/guides/sss-philhealth-pag-ibig-ng-kasambahay/">SSS, PhilHealth at Pag-IBIG ng kasambahay: magkano at kailan</a>`, `<a href="/guides/en/kasambahay-sss-philhealth-pag-ibig-contributions/">SSS, PhilHealth and Pag-IBIG for a kasambahay: how much and when</a>`)}</li><li>${tx(`<a href="/guides/minimum-wage-ng-kasambahay/">Minimum na sahod ng kasambahay sa bawat rehiyon</a>`, `<a href="/guides/en/kasambahay-minimum-wage-by-region/">Kasambahay minimum wage in every region</a>`)}</li><li>${tx(`<a href="/guides/kontrata-ng-kasambahay/">Kontrata ng kasambahay: ano ang dapat nakasulat</a>`, `<a href="/guides/en/kasambahay-employment-contract/">Kasambahay contract: what it must say</a>`)}</li><li>${tx(`<a href="/guides/pag-alis-ng-kasambahay-huling-sahod/">Pag-alis ng kasambahay: abiso, huling sahod at 13th month pay</a>`, `<a href="/guides/en/kasambahay-final-pay-and-termination/">When a kasambahay leaves: notice, final pay and 13th month pay</a>`)}</li></ul></div>
   <div class="card prose"><h3>${tx(`Ano ang dapat matanggap ng kasambahay`,`What a kasambahay must receive`)}</h3><ul>
   <li>${tx(`Sahod na hindi bababa sa minimum ng rehiyon`,`A wage not below the regional minimum`)}${mw && mw.cur ? tx(' (' + peso(mw.cur.v) + ' sa ' + esc(mw.name) + ')', ' (' + peso(mw.cur.v) + ' in ' + esc(mw.name) + ')') : ''}${tx(`, bayad nang cash kahit isang beses kada buwan, may payslip.`,`, paid in cash at least once a month, with a payslip.`)}</li>
   ${tx(`<li>SSS, PhilHealth at Pag-IBIG pagkatapos ng 1 buwang serbisyo.</li>`,`<li>SSS, PhilHealth and Pag-IBIG after 1 month of service.</li>`)}
@@ -510,7 +618,7 @@ function vGabay() {
   <tr><td>Pag-IBIG</td><td>${tx(`2% (1% kung ₱1,500 pababa)`,`2% (1% if ₱1,500 or less)`)}</td><td>${tx(`2% (hanggang ₱10,000 na sahod, kaya ₱200 ang pinakamataas)`,`2% (on up to ₱10,000 of wage, so ₱200 at most)`)}</td></tr></tbody></table></div>
   <p class="small muted">${tx(`MSC ang monthly salary credit ng SSS: ang sahod na ni-round sa pinakamalapit na ₱500, mula ₱1,000 (kasambahay) o ₱5,000 (empleyado) hanggang ₱35,000.`,`MSC is the SSS monthly salary credit: the wage rounded to the nearest ₱500, from ₱1,000 (kasambahay) or ₱5,000 (employee) up to ₱35,000.`)}</p></div>
   <div class="card prose"><h3>${tx(`Para sa maliit na negosyo`,`For small businesses`)}</h3><p>${tx(`Sa Tao, piliin ang Empleyado ng negosyo. Laging may kaltas ang empleyado sa SSS, PhilHealth at Pag-IBIG, at sakop na siya mula sa unang araw. Hindi kinukuwenta ng app na ito ang arawang minimum wage ng negosyo, at ang withholding tax ay nasa Sahod.`,`Under People, choose Business employee. An employee always has SSS, PhilHealth and Pag-IBIG deductions and is covered from day one. This app does not compute the daily minimum wage for businesses, and withholding tax is in Sahod.`)}</p></div>
-  <div class="card prose"><h3>${tx(`Saan galing ang numero`,`Where the numbers come from`)}</h3><p>${tx(`Rates at minimum na sahod ayon sa pagkakaalam noong ${RATES.asOf}: SSS Circular 2024-006 at 2024-007, PhilHealth 5% premium, HDMF Circular 460, RA 10361, at regional wage orders ng NWPC. Nagbabago ang mga ito. Bago magbayad, i-check ang halaga sa sss.gov.ph, philhealth.gov.ph, pagibigfund.gov.ph at nwpc.dole.gov.ph. Gabay lang ang app na ito at hindi legal na payo.`,`Rates and minimum wages as last checked on ${RATES.asOf}: SSS Circular 2024-006 and 2024-007, the 5% PhilHealth premium, HDMF Circular 460, RA 10361, and NWPC regional wage orders. These change. Before paying, check the amounts at sss.gov.ph, philhealth.gov.ph, pagibigfund.gov.ph and nwpc.dole.gov.ph. This app is a guide only and is not legal advice.`)}</p></div>`;
+  <div class="card prose"><h3>${tx(`Saan galing ang numero`,`Where the numbers come from`)}</h3><p>${tx(`Rates at minimum na sahod ayon sa pagkakaalam noong ${RATES.asOf}: SSS Circular 2024-006 at 2024-007, PhilHealth 5% premium, HDMF Circular 460 at Pag-IBIG Circular 499-2026, RA 10361, at regional wage orders ng NWPC. Nagbabago ang mga ito. Bago magbayad, i-check ang halaga sa sss.gov.ph, philhealth.gov.ph, pagibigfund.gov.ph at nwpc.dole.gov.ph. Gabay lang ang app na ito at hindi legal na payo.`,`Rates and minimum wages as last checked on ${RATES.asOf}: SSS Circular 2024-006 and 2024-007, the 5% PhilHealth premium, HDMF Circular 460 and Pag-IBIG Circular 499-2026, RA 10361, and NWPC regional wage orders. These change. Before paying, check the amounts at sss.gov.ph, philhealth.gov.ph, pagibigfund.gov.ph and nwpc.dole.gov.ph. This app is a guide only and is not legal advice.`)}</p></div>`;
 }
 
 /* ---------- render at events ---------- */
@@ -559,22 +667,33 @@ document.addEventListener('click', e => {
   else if (a === 'paid') { const s = S.slips.find(x => x.id === id); if (s) { s.paid = !s.paid; touch(); render(); } }
   else if (a === 'printslip') { const s = S.slips.find(x => x.id === U.view); if (s) printHtml(slipDoc(s)); }
   else if (a === 'copyslip') { const s = S.slips.find(x => x.id === U.view); if (s) copy(slipText(s), '' + tx('Nakopya ang payslip','Payslip copied') + ''); }
+  else if (a === 'leave') { U.edit = id; render(); const x = $('w-end'); if (x) { x.scrollIntoView({ block: 'center' }); x.focus(); } toast(tx('Ilagay ang petsa ng pag-alis, tapos I-save.', 'Enter the last day of work, then Save.')); }
+  else if (a === 'gofin') { const w = W(id); if (!w || !w.end) return; U.wid = id; U.period = w.end.slice(0, 7); U.view = null; go('sahod'); const c = $('finalpay'); if (c) c.scrollIntoView({ block: 'start' }); }
+  else if (a === 'printfin') { const w = W(U.wid); if (w && w.end) printHtml(finDoc(w)); }
+  else if (a === 'printcoe') { const w = W(U.wid); if (w && w.end) printHtml(coeDoc(w)); }
+  else if (a === 'copyfin') { const w = W(U.wid); if (w && w.end) copy(finText(w), tx('Nakopya ang huling bayad', 'Final pay copied')); }
   else if (a === 'printk') printHtml(contractDoc());
   else if (a === 'copyk') copy($('k-doc').innerText, '' + tx('Nakopya ang kontrata','Contract copied') + '');
 });
 document.addEventListener('submit', e => {
   e.preventDefault();
   if (e.target.id === 'wform') {
-    const id = e.target.dataset.id, w = { id: id || uid(), name: $('w-name').value.trim(), kind: $('w-kind').value, role: $('w-role').value.trim() || ROLES[0], start: $('w-start').value, wage: amount($('w-wage').value), liveIn: $('w-live').value === '1', reg: { sss: $('w-sss').checked, ph: $('w-ph').checked, hdmf: $('w-hdmf').checked } };
+    const id = e.target.dataset.id, w = { id: id || uid(), name: $('w-name').value.trim(), kind: $('w-kind').value, role: $('w-role').value.trim() || ROLES[0], start: $('w-start').value, wage: amount($('w-wage').value), liveIn: $('w-live').value === '1', reg: { sss: $('w-sss').checked, ph: $('w-ph').checked, hdmf: $('w-hdmf').checked }, end: $('w-end') ? $('w-end').value : '' };
     if (!w.name || !/^(19|20)\d\d-\d\d-\d\d$/.test(w.start)) { toast(tx('Ilagay ang pangalan at tamang petsa ng pagsisimula.', 'Enter the name and a valid start date.')); return; }
+    if (w.end && (!/^(19|20)\d\d-\d\d-\d\d$/.test(w.end) || w.end < w.start)) { toast(tx('Ang petsa ng pag-alis ay dapat kapareho o pagkatapos ng petsa ng pagsisimula.', 'The last day must be on or after the start date.')); return; }
+    const old = id ? W(id) : null; if (w.end) w.fin = (old && old.fin) || FIN0();
     if (id) S.workers[S.workers.findIndex(x => x.id === id)] = w; else S.workers.push(w);
-    U.edit = null; touch(); render(); toast('' + tx('Na-save si ','Saved ') + '' + w.name);
+    U.edit = null; touch();
+    if (w.end && !(old && old.end)) { U.wid = w.id; U.period = w.end.slice(0, 7); U.view = null; go('sahod'); toast(tx('Naitala ang pag-alis. Tingnan ang huling bayad sa ibaba.', 'Departure recorded. See the final pay below.')); const c = $('finalpay'); if (c) c.scrollIntoView({ block: 'start' }); return; }
+    render(); toast('' + tx('Na-save si ','Saved ') + '' + w.name);
   }
 });
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.paid) { if (t.checked) S.paid[t.dataset.paid] = iso(today()); else delete S.paid[t.dataset.paid]; touch(); render(); }
   else if (t.id === 's-wid') { U.wid = t.value; U.view = null; render(); }
+  else if (/^f-(why|paid13|forfeit)$/.test(t.id)) { const w = W(U.wid); if (w && w.end) { finRead(w); touch(); render(); } }
+  else if (/^f-/.test(t.id)) { const w = W(U.wid); if (w && w.end) { finRead(w); touch(); } }
   else if (t.id === 's-period') { const v = t.value.trim(); if (/^(19|20)\d\d-(0[1-9]|1[0-2])$/.test(v)) { U.period = v; U.view = null; render(); } else { t.value = U.period; toast(tx('Isulat ang buwan nang ganito: ', 'Write the month like this: ') + U.period); } }
   else if (t.id === 'b-est') { U.est = t.checked; render(); }
   else if (t.id === 'k-wid') $('k-doc').innerHTML = contractDoc();
@@ -584,6 +703,7 @@ document.addEventListener('change', e => {
 document.addEventListener('input', e => {
   const id = e.target.id || '';
   if (id === 'popstop' || id === 'bk' || id === 'bkpick') return;
+  if (/^f-(unpaid|other|vale|perf)$/.test(id)) { const w = W(U.wid); if (w && w.end) { finRead(w); save(); $('f-calc').innerHTML = finCalc(w); } return; }
   if (/^s-(basic|extra|vale|cov)$/.test(id)) $('s-calc').innerHTML = calcBox();
   else if (id.startsWith('k-') && id !== 'k-wid') $('k-doc').innerHTML = contractDoc();
 });

@@ -85,7 +85,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--accent)
 .popcard h2{font-size:1.25rem}
 details summary{cursor:pointer;padding:6px 0}
 details ol{margin:8px 0;padding-left:22px;display:grid;gap:6px}
-.doc{background:#fff;color:#111;border:1px solid var(--line);border-radius:6px;padding:22px;font-size:.95rem;line-height:1.5;overflow-wrap:anywhere}
+.doc{background:#fff;color:#111;border:1px solid var(--line);border-radius:6px;padding:22px;font-size:.95rem;line-height:1.5;overflow-wrap:break-word}
 .doc h3{font-family:var(--body);font-size:1.05rem;text-align:center;margin-bottom:10px}
 .doc table td,.doc table th{border-color:#ccc;color:#111}
 .doc p{margin:0 0 8px}
@@ -97,7 +97,7 @@ details ol{margin:8px 0;padding-left:22px;display:grid;gap:6px}
 #printArea{display:none}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block}body{background:#fff}.doc{border:0;padding:0}}
 #eco{margin:12px 0 0}
-#eco a,footer.credit a,.prose a,.note a{color:var(--accent);font-weight:700}
+#eco a,footer.credit a,.prose a,.note a,p.small a{color:var(--accent);font-weight:700}
 footer.credit{text-align:center;padding:0 16px 40px;font-size:.875rem;line-height:1.7}
 </style>
 </head>
