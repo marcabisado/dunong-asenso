@@ -99,18 +99,54 @@ function sample() {
   const w1 = { id: 'w1', name: '' + tx('Nena Cruz (halimbawa)','Nena Cruz (sample)') + '', kind: 'kas', role: ROLES[1], start: iso(a), wage: 8000, liveIn: true, reg: { sss: true, ph: false, hdmf: false } };
   const w2 = { id: 'w2', name: '' + tx('Liza Ramos (halimbawa)','Liza Ramos (sample)') + '', kind: 'kas', role: ROLES[2], start: iso(b), wage: 7800, liveIn: true, reg: { sss: false, ph: false, hdmf: false } };
   const slips = [-2, -1].map(n => { const p = ym(addMonths(new Date(t.getFullYear(), t.getMonth(), 1), n)); return makeSlip(w1, p, 8000, 0, 0, true, true); });
-  return { sample: true, emp: { name: '' + tx('Pamilya Reyes (halimbawa)','Reyes family (sample)') + '', addr: 'Parañaque City', type: 'bahay', region: 'NCR', pen: '', letter: '', sssFreq: 'm' }, workers: [w1, w2], slips, paid: Object.fromEntries(['sss', 'ph', 'hdmf'].map(k => [k + '|' + slips[0].period, iso(t)])) };
+  return { sample: true, emp: { name: '' + tx('Pamilya Reyes (halimbawa)','Reyes family (sample)') + '', addr: 'Parañaque City', type: 'bahay', region: 'NCR', pen: '', letter: '', sssFreq: 'm' }, workers: [w1, w2], slips, paid: Object.fromEntries(['sss', 'ph', 'hdmf'].map(k => [k + '|' + slips[0].period, iso(t)])), meta: { bkAt: 0, chg: 0, seen: 0, snz: 0, nopop: false } };
 }
+const amount = v => { v = +v; return isFinite(v) && v > 0 ? r2(Math.min(v, 1e9)) : 0; }; // walang negative, walang NaN, may hangganan
 function makeSlip(w, p, basic, extra, vale, cov, paid) {
-  const c = cov ? contrib(w.kind, w.wage) : ZERO;
-  return { id: uid(), wid: w.id, period: p, wage: +w.wage, basic: r2(+basic || 0), extra: r2(+extra || 0), vale: r2(+vale || 0), cov: !!cov, c, net: r2((+basic || 0) + (+extra || 0) - c.ee - (+vale || 0)), paid: !!paid, made: iso(today()) };
+  const c = cov ? contrib(w.kind, w.wage) : ZERO; basic = amount(basic); extra = amount(extra); vale = amount(vale);
+  return { id: uid(), wid: w.id, period: p, wage: +w.wage, basic, extra, vale, cov: !!cov, c, net: r2(basic + extra - c.ee - vale), paid: !!paid, made: iso(today()) };
 }
-let S; try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-if (!S || !S.emp) S = sample();
+/* Bawat field ay sinusuri bago gamitin, galing man sa browser o sa backup na ni-paste o pinili. Ang hindi mabasa ay hindi tinatanggap,
+   kaya hindi masisira ang app ng sirang record, at walang text mula sa backup na magiging HTML o id. */
+const DAY = 864e5, BK_DAYS = 30;
+function cleanData(d) {
+  if (d && d.app === 'dunong-kasama' && d.data) d = d.data;
+  if (!d || typeof d !== 'object' || !d.emp || typeof d.emp !== 'object' || !Array.isArray(d.workers) || !Array.isArray(d.slips)) return null;
+  const str = (v, n) => (typeof v === 'string' || typeof v === 'number' ? String(v) : '').slice(0, n || 120);
+  const amt = v => { v = +v; return isFinite(v) && v > 0 ? r2(Math.min(v, 1e9)) : 0; };
+  const idOk = v => typeof v === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(v);
+  const dateOk = v => typeof v === 'string' && /^(19|20)\d\d-\d\d-\d\d$/.test(v) && iso(pd(v)) === v;
+  const perOk = v => typeof v === 'string' && /^(19|20)\d\d-(0[1-9]|1[0-2])$/.test(v);
+  const e = d.emp, ids = new Set();
+  const emp = { name: str(e.name), addr: str(e.addr, 200), type: e.type === 'negosyo' ? 'negosyo' : 'bahay', region: MINW.some(r => r[0] === e.region) ? e.region : MINW[0][0],
+    pen: /^\d$/.test(String(e.pen)) ? String(e.pen) : '', letter: str(e.letter, 1).toUpperCase(), sssFreq: e.sssFreq === 'q' ? 'q' : 'm' };
+  const workers = [];
+  for (const w of d.workers.slice(0, 500)) {
+    if (!w || typeof w !== 'object' || !idOk(w.id) || ids.has(w.id) || !dateOk(w.start)) continue; ids.add(w.id);
+    const g = w.reg && typeof w.reg === 'object' ? w.reg : {};
+    workers.push({ id: w.id, name: str(w.name) || '?', kind: w.kind === 'emp' ? 'emp' : 'kas', role: str(w.role, 80), start: w.start, wage: amt(w.wage), liveIn: w.liveIn !== false, reg: { sss: !!g.sss, ph: !!g.ph, hdmf: !!g.hdmf } });
+  }
+  const slips = [], sids = new Set();
+  for (const s of d.slips.slice(0, 20000)) {
+    if (!s || typeof s !== 'object' || !idOk(s.id) || sids.has(s.id) || !ids.has(s.wid) || !perOk(s.period)) continue; sids.add(s.id);
+    const c0 = s.c && typeof s.c === 'object' ? s.c : {}, c = { low: !!c0.low };
+    for (const k of ['msc', 'sssEE', 'sssER', 'ec', 'phEE', 'phER', 'hEE', 'hER']) c[k] = amt(c0[k]);
+    c.ee = r2(c.sssEE + c.phEE + c.hEE); c.er = r2(c.sssER + c.ec + c.phER + c.hER);
+    const basic = amt(s.basic), extra = amt(s.extra), vale = amt(s.vale);
+    slips.push({ id: s.id, wid: s.wid, period: s.period, wage: amt(s.wage), basic, extra, vale, cov: !!s.cov, c, net: r2(basic + extra - c.ee - vale), paid: !!s.paid, made: dateOk(s.made) ? s.made : '' });
+  }
+  const paid = {};
+  if (d.paid && typeof d.paid === 'object') for (const k of Object.keys(d.paid).slice(0, 5000)) if (/^[A-Za-z0-9|_-]{1,60}$/.test(k) && dateOk(d.paid[k])) paid[k] = d.paid[k];
+  const m = d.meta && typeof d.meta === 'object' ? d.meta : {}, ms = v => { v = +v; return isFinite(v) && v > 0 ? v : 0; };
+  return { sample: d.sample === true, emp, workers, slips, paid, meta: { bkAt: ms(m.bkAt), chg: Math.min(ms(m.chg), 1e6), seen: ms(m.seen), snz: ms(m.snz), nopop: m.nopop === true } };
+}
+let S = null;
+try { const raw = localStorage.getItem(KEY); if (raw) { let d = null; try { d = JSON.parse(raw); } catch (e) {} S = cleanData(d);
+  if (!S) try { localStorage.setItem(KEY + '-hindi-mabasa', raw); } catch (e) {} } } catch (e) {}
+if (!S) S = sample();
+if (!S.meta) S.meta = { bkAt: 0, chg: 0, seen: 0, snz: 0, nopop: false };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
-const boot = (window.claude && window.claude.hot && window.claude.hot.data) || {};
-const U = { tab: 'buod', period: boot.period || ym(today()), wid: boot.wid || null, edit: null, view: null, arm: null, est: true };
-try { window.claude && window.claude.hot && window.claude.hot.snapshot && window.claude.hot.snapshot(() => ({ period: U.period, wid: U.wid })); } catch (e) {}
+const U = { tab: 'buod', period: ym(today()), wid: null, edit: null, view: null, arm: null, est: true, pend: null, pop: null };
 try { if ('serviceWorker' in navigator && location.pathname.indexOf('/kasama/') === 0) navigator.serviceWorker.register('/kasama/sw.js', { scope: '/kasama/' }).catch(() => {}); } catch (e) {}
 const W = id => S.workers.find(w => w.id === id);
 function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 2200); }
@@ -133,8 +169,10 @@ function reminders() {
   for (let n = -2; n <= 0; n++) {
     const p = ym(addMonths(first, n)), tot = agencyTotals(p); if (!tot.n) continue;
     const dd = dueDates(S.emp, p);
-    if (!seen[dd.sss.key]) seen[dd.sss.key] = { date: dd.sss.date, key: dd.sss.key, title: '' + tx('SSS para sa ','SSS for ') + '' + dd.sss.label, note: dd.sss.note, amount: 0 };
-    seen[dd.sss.key].amount += tot.sss;
+    if (!seen[dd.sss.key]) seen[dd.sss.key] = { date: dd.sss.date, key: dd.sss.key, title: '' + tx('SSS para sa ','SSS for ') + '' + dd.sss.label, note: dd.sss.note, amount: 0, whole: false };
+    const sq = seen[dd.sss.key];
+    if (S.emp.sssFreq === 'q' && S.emp.type === 'bahay') { if (!sq.whole) { sq.whole = true; const d0 = pd(p + '-01'), q0 = Math.floor(d0.getMonth() / 3) * 3; for (let i = 0; i < 3; i++) sq.amount += agencyTotals(ym(new Date(d0.getFullYear(), q0 + i, 1))).sss; } }
+    else sq.amount += tot.sss;
     out.push({ date: dd.ph.date, key: dd.ph.key, title: '' + tx('PhilHealth para sa ','PhilHealth for ') + '' + fper(p), note: dd.ph.note, amount: tot.ph });
     out.push({ date: dd.hdmf.date, key: dd.hdmf.key, title: '' + tx('Pag-IBIG para sa ','Pag-IBIG for ') + '' + fper(p), note: dd.hdmf.note, amount: tot.hdmf });
   }
@@ -146,7 +184,7 @@ function reminders() {
     if (w.kind === 'kas') {
       const cov = addMonths(st, RATES.coverMonths), miss = ['sss', 'ph', 'hdmf'].filter(k => !w.reg[k]);
       if (miss.length) out.push({ date: cov, key: 'reg|' + w.id, auto: true, title: '' + tx('I-register si ','Register ') + '' + w.name, note: '' + tx('Mandatory na ang coverage pagkatapos ng 1 buwang serbisyo. Kulang pa: ','Coverage is mandatory after 1 month of service. Still missing: ') + '' + miss.map(k => ({ sss: 'SSS', ph: 'PhilHealth', hdmf: 'Pag-IBIG' }[k])).join(', ') });
-      let ann = new Date(st); while (ann < t) ann = addMonths(ann, 12);
+      let ann = addMonths(st, 12); for (let k = 2; ann < t; k++) ann = addMonths(st, 12 * k);
       if ((ann - t) / 864e5 <= 45) out.push({ date: ann, key: 'sil|' + w.id + '|' + ann.getFullYear(), title: '' + tx('Anibersaryo ng serbisyo ni ','Service anniversary of ') + '' + w.name, note: '' + tx('May 5 araw na service incentive leave na may bayad kada taon pagkatapos ng 1 taon','5 days of paid service incentive leave a year, after 1 year of service') + '' });
     }
   }
@@ -180,18 +218,18 @@ function vBuod() {
     <div class="tile"><span class="small muted">${tx(`Kabuuang gastos ng employer`,`Total cost to the employer`)}</span><b>${peso(cost)}</b></div>
   </div>
   <div class="card"><h3>${tx(`Kailangang asikasuhin`,`Needs attention`)}</h3><div class="list">${rs.map(remHtml).join('') || '<p class="muted">' + tx('Wala pang nakabinbin. Magdagdag ng tao sa Tao.','Nothing pending. Add a person under People.') + '</p>'}</div><div><button class="link" data-go="bayarin">${tx(`Tingnan lahat ng bayarin`,`See all dues`)}</button></div></div>
-  <div class="card"><h3>${tx(`Hatian ngayong buwan`,`This month, who pays what`)}</h3><div class="scroll"><table><thead><tr>${tx(`<th>Tao</th>`,`<th>Person</th>`)}${tx(`<th class="num">Sahod</th>`,`<th class="num">Wage</th>`)}<th class="num">${tx(`Kaltas sa kanya`,`Deducted from worker`)}</th><th class="num">${tx(`Ambag ng employer`,`Employer share`)}</th><th class="num">Net</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="muted">' + tx('Wala pang nakalista.','No one listed yet.') + '</td></tr>'}</tbody></table></div>
+  <div class="card"><h3>${tx(`Hatian ngayong buwan`,`This month, who pays what`)}</h3><div class="scroll" tabindex="0" role="region" aria-label="${tx('Talahanayan','Table')}"><table><thead><tr>${tx(`<th>Tao</th>`,`<th>Person</th>`)}${tx(`<th class="num">Sahod</th>`,`<th class="num">Wage</th>`)}<th class="num">${tx(`Kaltas sa kanya`,`Deducted from worker`)}</th><th class="num">${tx(`Ambag ng employer`,`Employer share`)}</th><th class="num">Net</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="muted">' + tx('Wala pang nakalista.','No one listed yet.') + '</td></tr>'}</tbody></table></div>
   <div class="btns"><button class="primary" data-go="sahod">${tx(`Gumawa ng payslip`,`Make a payslip`)}</button><button data-go="tao">${tx(`Magdagdag ng tao`,`Add a person`)}</button></div></div>`;
 }
 
 function workerForm(w) {
   w = w || { id: '', name: '', kind: S.emp.type === 'bahay' ? 'kas' : 'emp', role: ROLES[0], start: iso(today()), wage: '', liveIn: true, reg: {} };
   return `<form class="card" id="wform" data-id="${esc(w.id)}"><h3>${w.id ? '' + tx('I-edit si ','Edit ') + '' + esc(w.name) : '' + tx('Bagong tao','New person') + ''}</h3><div class="grid">
-  <label>${tx(`Buong pangalan`,`Full name`)}<input id="w-name" required value="${esc(w.name)}"></label>
+  <label>${tx(`Buong pangalan`,`Full name`)}<input id="w-name" required maxlength="120" value="${esc(w.name)}"></label>
   <label${tx(`>Uri<select`,`>Type<select`)} id="w-kind"><option value="kas" ${w.kind === 'kas' ? 'selected' : ''}>Kasambahay</option><option value="emp" ${w.kind === 'emp' ? 'selected' : ''}>${tx(`Empleyado ng negosyo`,`Business employee`)}</option></select></label>
-  <label${tx(`>Trabaho<input`,`>Job<input`)} id="w-role" list="roles" value="${esc(w.role)}"><datalist id="roles">${ROLES.map(r => `<option value="${esc(r)}">`).join('')}</datalist></label>
+  <label${tx(`>Trabaho<input`,`>Job<input`)} id="w-role" list="roles" maxlength="80" value="${esc(w.role)}"><datalist id="roles">${ROLES.map(r => `<option value="${esc(r)}">`).join('')}</datalist></label>
   <label>${tx(`Petsa ng pagsisimula`,`Start date`)}<input id="w-start" type="date" required value="${esc(w.start)}"></label>
-  <label>${tx(`Buwanang sahod (₱)`,`Monthly wage (₱)`)}<input id="w-wage" type="number" min="0" step="0.01" required inputmode="decimal" value="${esc(w.wage)}"></label>
+  <label>${tx(`Buwanang sahod (₱)`,`Monthly wage (₱)`)}<input id="w-wage" type="number" min="0" max="1000000000" step="0.01" required inputmode="decimal" value="${esc(w.wage)}"></label>
   <label${tx(`>Tirahan<select`,`>Living arrangement<select`)} id="w-live"><option value="1" ${w.liveIn ? 'selected' : ''}>Stay-in</option><option value="0" ${w.liveIn ? '' : 'selected'}>Stay-out</option></select></label></div>
   <div class="grid"><label class="chk"><input type="checkbox" id="w-sss" ${w.reg.sss ? 'checked' : ''}>${tx(`Naka-register na sa SSS`,`Registered with SSS`)}</label><label class="chk"><input type="checkbox" id="w-ph" ${w.reg.ph ? 'checked' : ''}>${tx(`Naka-register na sa PhilHealth`,`Registered with PhilHealth`)}</label><label class="chk"><input type="checkbox" id="w-hdmf" ${w.reg.hdmf ? 'checked' : ''}>${tx(`Naka-register na sa Pag-IBIG`,`Registered with Pag-IBIG`)}</label></div>
   <div class="btns"><button class="primary" type="submit"${tx(`>I-save</button>`,`>Save</button>`)}<button type="button" data-act="cancel"${tx(`>Kanselahin</button>`,`>Cancel</button>`)}</div></form>`;
@@ -209,8 +247,8 @@ function vTao() {
     ${under ? `<p class="note warn small">${tx(`Mas mababa ang sahod sa minimum na ${peso(mw.cur.v)} sa ${esc(mw.name)}.`,`The wage is below the minimum of ${peso(mw.cur.v)} in ${esc(mw.name)}.`)}</p>` : ''}
     ${w.kind !== 'kas' && w.wage > RATES.taxFreeMonth ? `<p class="note small">${tx(`Lampas ${peso(RATES.taxFreeMonth)} kada buwan ang sahod, kaya maaaring may withholding tax. Hindi ito kinukuwenta ng Kasama: tingnan sa <a href="/sahod/">Sahod</a>.`, `The wage is above ${peso(RATES.taxFreeMonth)} a month, so withholding tax may apply. Kasama does not compute it: see <a href="/sahod/">Sahod</a>.`)}</p>` : ''}
     ${c.low ? '<p class="note small">' + tx('Sahod na mas mababa sa ₱5,000: employer ang magbabayad ng buong contributions, walang kaltas sa kasambahay.','Wage below ₱5,000: the employer pays all contributions, with no deduction from the kasambahay.') + '</p>' : ''}
-    <div class="scroll"><table><thead><tr>${tx(`<th>Kada buwan</th>`,`<th>Per month</th>`)}<th class="num">${tx(`Kaltas sa kanya`,`Deducted from worker`)}</th><th class="num">${tx(`Ambag ng employer`,`Employer share`)}</th></tr></thead><tbody>
-    <tr><td>SSS <span class="small muted">(MSC ${peso(c.msc)})</span></td><td class="num">${peso(c.sssEE)}</td><td class="num">${peso(c.sssER + c.ec)} <span class="small muted">${tx(`kasama EC `,`incl. EC `)}${peso(c.ec)}</span></td></tr>
+    <div class="scroll" tabindex="0" role="region" aria-label="${tx('Talahanayan','Table')}"><table><thead><tr>${tx(`<th>Kada buwan</th>`,`<th>Per month</th>`)}<th class="num">${tx(`Kaltas sa kanya`,`Deducted from worker`)}</th><th class="num">${tx(`Ambag ng employer`,`Employer share`)}</th></tr></thead><tbody>
+    <tr><td>SSS <span class="small muted">(MSC ${peso(c.msc)}${tx(`; kasama sa employer ang EC na `,`; the employer amount includes EC of `)}${peso(c.ec)})</span></td><td class="num">${peso(c.sssEE)}</td><td class="num">${peso(c.sssER + c.ec)}</td></tr>
     <tr><td>PhilHealth</td><td class="num">${peso(c.phEE)}</td><td class="num">${peso(c.phER)}</td></tr>
     <tr><td>Pag-IBIG</td><td class="num">${peso(c.hEE)}</td><td class="num">${peso(c.hER)}</td></tr>
     <tr class="total">${tx(`<td>Kabuuan</td>`,`<td>Total</td>`)}<td class="num">${peso(c.ee)}</td><td class="num">${peso(c.er)}</td></tr></tbody></table></div>
@@ -220,17 +258,84 @@ function vTao() {
   <div class="row">${tx(`<h2>Tao</h2>`,`<h2>People</h2>`)}${U.edit === 'new' ? '' : '<button class="primary" data-act="new">' + tx('Magdagdag ng tao','Add a person') + '</button>'}</div>
   ${U.edit === 'new' ? workerForm() : ''}${list || (U.edit ? '' : '<p class="muted">' + tx('Wala pang nakalista.','No one listed yet.') + '</p>')}
   <form class="card" id="eform"><h3>Employer</h3><div class="grid">
-  <label>${tx(`Pangalan ng employer`,`Employer name`)}<input id="e-name" value="${esc(e.name)}"></label>
-  <label>Address<input id="e-addr" value="${esc(e.addr)}"></label>
+  <label>${tx(`Pangalan ng employer`,`Employer name`)}<input id="e-name" maxlength="120" value="${esc(e.name)}"></label>
+  <label>Address<input id="e-addr" maxlength="200" value="${esc(e.addr)}"></label>
   <label>${tx(`Uri ng employer`,`Type of employer`)}<select id="e-type"><option value="bahay" ${e.type === 'bahay' ? 'selected' : ''}>${tx(`Sambahayan (household)`,`Household`)}</option><option value="negosyo" ${e.type === 'negosyo' ? 'selected' : ''}>${tx(`Maliit na negosyo`,`Small business`)}</option></select></label>
   <label>${tx(`Rehiyon (para sa minimum na sahod ng kasambahay)`,`Region (for the kasambahay minimum wage)`)}<select id="e-region">${MINW.map(r => `<option value="${r[0]}" ${e.region === r[0] ? 'selected' : ''}>${esc(mwName(r))}</option>`).join('')}</select></label>
   <label>${tx(`Bayad sa SSS`,`SSS payments`)}<select id="e-sssFreq"><option value="m" ${e.sssFreq === 'm' ? 'selected' : ''}>${tx(`Buwan-buwan`,`Monthly`)}</option><option value="q" ${e.sssFreq === 'q' ? 'selected' : ''}>${tx(`Kada quarter (household lang)`,`Quarterly (households only)`)}</option></select></label>
   <label>${tx(`Huling digit ng PhilHealth Employer No.`,`Last digit of PhilHealth Employer No.`)}<select id="e-pen"><option value="">${tx(`Hindi alam`,`Not sure`)}</option>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<option ${e.pen === String(n) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
   <label>${tx(`Unang letra ng pangalan sa Pag-IBIG`,`First letter of the name on Pag-IBIG`)}<input id="e-letter" maxlength="1" value="${esc(e.letter)}" placeholder="${esc((e.name || '').trim()[0] || '')}"></label></div>
   <p class="small muted">${mw && mw.cur ? tx('Minimum na sahod ng kasambahay sa ' + esc(mw.name) + ': ' + peso(mw.cur.v) + ' kada buwan (mula ' + fdate(pd(mw.cur.d)) + ').', 'Kasambahay minimum wage in ' + esc(mw.name) + ': ' + peso(mw.cur.v) + ' a month (since ' + fdate(pd(mw.cur.d)) + ').') : ''} ${mw && mw.next ? tx('Magiging ' + peso(mw.next.v) + ' sa ' + fdate(pd(mw.next.d)) + '.', 'It becomes ' + peso(mw.next.v) + ' on ' + fdate(pd(mw.next.d)) + '.') : ''}</p></form>
-  <div class="card"><h3>Backup</h3><p class="small muted">${tx(`Naka-save ang lahat sa browser na ito lang. Kopyahin ang backup at itago, o i-paste dito para maibalik sa ibang device.`,`Everything is saved in this browser only. Copy the backup and keep it, or paste it here to restore on another device.`)}</p>
-  <textarea id="bk" rows="3" placeholder="${tx(`I-paste dito ang backup`,`Paste the backup here`)}"></textarea>
-  <div class="btns"><button data-act="bkcopy"${tx(`>Kopyahin ang backup</button>`,`>Copy backup</button>`)}<button data-act="bkload"${tx(`>Ibalik mula sa na-paste</button>`,`>Restore from pasted text</button>`)}<button class="danger" data-act="wipe">${U.arm === 'wipe' ? '' + tx('Sigurado? Buburahin lahat','Sure? This deletes everything') + '' : '' + tx('Burahin lahat ng data','Delete all data') + ''}</button></div></div>`;
+  ${backupCard()}`;
+}
+
+/* ---------- backup: ang records ay nasa browser lang, kaya laging may paalala ---------- */
+const hasRecords = () => !S.sample && (S.workers.length > 0 || S.slips.length > 0);
+const bkAge = () => S.meta.bkAt ? Math.max(0, Math.floor((Date.now() - S.meta.bkAt) / DAY)) : Infinity;
+const bkLevel = () => !S.meta.bkAt || bkAge() >= BK_DAYS * 3 ? 'bad' : bkAge() >= BK_DAYS ? 'warn' : 'ok';
+function bkText() { const a = bkAge();
+  if (!S.meta.bkAt) return '⚠️ ' + tx('Wala pang backup. Nasa browser na ito lang ang records mo.', 'No backup yet. Your records are only in this browser.');
+  return (bkLevel() === 'ok' ? '✓ ' : '⚠️ ') + tx('Huling backup: ', 'Last backup: ') + (a === 0 ? tx('ngayon', 'today') : a === 1 ? tx('kahapon', 'yesterday') : a + tx(' araw na ang nakaraan', ' days ago')); }
+function bkCount(d) { return tx(d.workers.length + ' tao at ' + d.slips.length + ' payslip', d.workers.length + (d.workers.length === 1 ? ' person and ' : ' people and ') + d.slips.length + (d.slips.length === 1 ? ' payslip' : ' payslips')); }
+function bkRisks() { return '<ul><li>' + [tx('nawala, nanakaw o nasira ang phone', 'the phone is lost, stolen or broken'), tx('na-clear ang browser data, history o cache', 'browser data, history or cache is cleared'), tx('na-reset o pinalitan ang phone', 'the phone is reset or replaced'), tx('kusang nagbura ang phone dahil puno na ang storage', 'the phone deletes data on its own because storage is full'), tx('sa iPhone: mga 7 araw na hindi nabuksan sa Safari', 'on iPhone: about 7 days without opening it in Safari')].join('</li><li>') + '</li></ul>'; }
+function backupCard() {
+  const pend = U.pend ? `<div class="note warn" id="bkconfirm"><p><b>${tx('Papalitan ang records sa browser na ito.', 'This replaces the records in this browser.')}</b> ${tx('Ngayon: ', 'Now: ')}${bkCount(S)}. ${tx('Sa backup: ', 'In the backup: ')}${bkCount(U.pend)}.</p><div class="btns" style="margin-top:8px"><button class="danger" data-act="bkyes">${tx('Oo, palitan', 'Yes, replace')}</button><button data-act="bkno">${tx('Huwag', 'Cancel')}</button></div></div>` : '';
+  return `<div class="card" id="backup"><h3>Backup</h3>
+  <p class="note ${bkLevel() === 'ok' || !hasRecords() ? '' : 'warn'} small" id="bkstat">${hasRecords() ? esc(bkText()) : tx('Kapag may sarili ka nang records, dito makikita kung kailan ang huling backup.', 'Once you have your own records, the date of your last backup shows here.')}</p>
+  <p class="small">${tx('Walang account ang Kasama, kaya <b>nasa browser na ito lang</b> ang listahan ng tao at payslips. Walang kopya sa internet o sa Dunong, at hindi namin ito maibabalik kapag nawala. Mawawala ang lahat kapag:', 'Kasama has no account, so the list of people and the payslips are <b>only in this browser</b>. There is no copy online or with Dunong, and we cannot bring them back if they are lost. Everything is lost if:')}</p>
+  <div class="small prose">${bkRisks()}</div>
+  <p class="small">${tx('Gumawa ng backup <b>pagkatapos ng bawat payslip</b> at itago ito sa labas ng phone: ipadala sa sarili sa Messenger, sa Google Drive o sa email. May pangalan at sahod ng mga tao ang file, kaya huwag ipasa sa iba.', 'Make a backup <b>after every payslip</b> and keep it outside the phone: send it to yourself on Messenger, to Google Drive or by email. The file holds names and wages, so do not pass it to others.')}</p>
+  <div class="btns"><button class="primary" data-act="bkfile">💾 ${tx('I-download ang backup file', 'Download the backup file')}</button><button data-act="bkcopy">${tx('Kopyahin bilang text', 'Copy as text')}</button></div>
+  <h3>${tx('Ibalik ang backup', 'Restore a backup')}</h3>
+  <label>${tx('Piliin ang backup file', 'Choose the backup file')}<input type="file" id="bkpick" accept=".json,application/json,text/plain"></label>
+  <label>${tx('O i-paste dito ang backup na text', 'Or paste the backup text here')}<textarea id="bk" rows="3"></textarea></label>
+  <div class="btns"><button data-act="bkload">${tx('Ibalik mula sa na-paste', 'Restore from pasted text')}</button></div>
+  ${pend}
+  <details><summary><b>📱 ${tx('Paano lumipat sa bagong phone', 'How to move to a new phone')}</b></summary><ol class="small">
+  <li>${tx('<b>Sa lumang phone:</b> pindutin ang I-download ang backup file.', '<b>On the old phone:</b> press Download the backup file.')}</li>
+  <li>${tx('<b>Ipadala ang file sa sarili mo:</b> sa Messenger, Google Drive o email.', '<b>Send the file to yourself:</b> on Messenger, Google Drive or by email.')}</li>
+  <li>${tx('<b>Sa bagong phone:</b> buksan ang asenso.dunong.org/kasama/ sa browser na lagi mong gagamitin, gaya ng Chrome. Kung ilalagay sa Home Screen, ilagay muna bago mag-restore at doon na buksan.', '<b>On the new phone:</b> open asenso.dunong.org/kasama/ in the browser you will always use, such as Chrome. If you will add it to the Home Screen, add it first, before restoring, and open it from there.')}</li>
+  <li>${tx('<b>I-download ang backup file</b> papunta sa bagong phone, tapos piliin ito sa Tao › Ibalik ang backup.', '<b>Download the backup file</b> onto the new phone, then choose it under People › Restore a backup.')}</li>
+  <li>${tx('<b>Suriin kung kumpleto</b> ang tao at payslips. Huwag munang burahin o i-reset ang lumang phone hangga\'t hindi kumpleto ang bago.', '<b>Check that everyone and every payslip is there.</b> Do not delete or reset the old phone until the new one is complete.')}</li></ol>
+  <p class="small muted">${tx('Magkahiwalay ang records ng bawat browser. Ang Chrome, ang browser sa loob ng Facebook o Messenger, at ang app sa Home Screen ng iPhone ay may kanya-kanyang records. Buksan ang Kasama sa iisang paraan lang.', 'Each browser keeps its own records. Chrome, the browser inside Facebook or Messenger, and an app on the iPhone Home Screen each have separate records. Always open Kasama the same way.')}</p></details>
+  <div class="btns"><button class="danger" data-act="wipe">${U.arm === 'wipe' ? '' + tx('Sigurado? Buburahin lahat','Sure? This deletes everything') + '' : '' + tx('Burahin lahat ng data','Delete all data') + ''}</button></div></div>`;
+}
+const bkJson = () => JSON.stringify({ app: 'dunong-kasama', v: 1, at: Date.now(), data: S });
+function bkDone() { S.meta.bkAt = Date.now(); S.meta.chg = 0; S.meta.seen = S.meta.seen || Date.now(); save(); closePop(); render(); }
+function bkDownload() {
+  try { const a = document.createElement('a'), url = URL.createObjectURL(new Blob([bkJson()], { type: 'application/json' }));
+    a.href = url; a.download = 'kasama-backup-' + iso(today()) + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    bkDone(); toast(tx('Na-download ang backup. Itago ito sa labas ng phone.', 'Backup downloaded. Keep it outside the phone.')); }
+  catch (e) { toast(tx('Hindi ma-download dito. Gamitin ang Kopyahin bilang text.', 'Cannot download here. Use Copy as text.')); }
+}
+function bkRead(text) {
+  let d = null; try { d = cleanData(JSON.parse(text)); } catch (e) {}
+  if (!d) { toast(tx('Hindi mabasa ang backup. Piliin ang buong file o i-paste ang buong text.', 'Could not read the backup. Choose the whole file or paste the whole text.')); return; }
+  d.sample = false;
+  if (hasRecords()) { U.pend = d; render(); const c = $('bkconfirm'); if (c) c.scrollIntoView({ block: 'center' }); } else bkApply(d);
+}
+function bkApply(d) { S = d; U.pend = null; U.edit = null; U.view = null; U.wid = null; S.meta.bkAt = Date.now(); S.meta.chg = 0; S.meta.seen = S.meta.seen || Date.now(); save(); render(); toast(tx('Naibalik na ang backup: ', 'Backup restored: ') + bkCount(S)); }
+/* Paalala (pop-up): unang beses kapag may sariling records na, tapos kapag lampas BK_DAYS araw na ang backup at may nabago.
+   Isang beses lang kada araw ("Mamaya na"); ang "Huwag nang ipaalala" ay para sa pop-up lang, nananatili ang linya sa itaas. */
+function popDue() { const m = S.meta, now = Date.now(); if (!hasRecords()) return null;
+  if (!m.bkAt && !m.seen) return 'first';
+  if (m.nopop || now < (m.snz || 0) || !(m.chg > 0)) return null;
+  return now - (m.bkAt || m.seen) >= BK_DAYS * DAY ? 'due' : null; }
+function showPop(kind) {
+  if (U.pop) return; U.pop = kind; U.popFocus = document.activeElement;
+  const a = bkAge(), title = kind === 'first' ? tx('Mahalaga: i-backup ang records mo', 'Important: back up your records') : !S.meta.bkAt ? tx('Wala ka pang backup', 'You have no backup yet') : a + tx(' araw nang walang backup', ' days without a backup');
+  $('pop').innerHTML = `<div class="popcard" role="dialog" aria-modal="true" aria-labelledby="poptitle"><h2 id="poptitle">💾 ${esc(title)}</h2>
+  <p>${tx('Walang account ang Kasama, kaya <b>nasa browser na ito lang</b> ang listahan ng tao at payslips. Hindi namin ito maibabalik kapag nawala. Mawawala ang lahat kapag:', 'Kasama has no account, so the list of people and the payslips are <b>only in this browser</b>. We cannot bring them back if they are lost. Everything is lost if:')}</p>
+  <div class="prose">${bkRisks()}</div>
+  <p>${tx('Ang backup ay isang maliit na file. Itago ito sa labas ng phone: sa Messenger, Google Drive o email.', 'A backup is one small file. Keep it outside the phone: on Messenger, Google Drive or email.')}</p>
+  <div class="btns"><button class="primary" data-act="popbk">💾 ${tx('I-backup ngayon', 'Back up now')}</button><button data-act="poplater">${tx('Mamaya na', 'Later')}</button></div>
+  <label class="chk small"><input type="checkbox" id="popstop">${tx('Huwag nang ipaalala sa pop-up (makikita mo pa rin ang paalala sa loob ng app)', 'Do not remind me with a pop-up (you will still see the note inside the app)')}</label></div>`;
+  $('pop').hidden = false; const b = $('pop').querySelector('button'); if (b) b.focus();
+}
+function closePop(later) {
+  if (!U.pop) return; const stop = $('popstop') && $('popstop').checked;
+  S.meta.seen = S.meta.seen || Date.now(); if (stop) S.meta.nopop = true; if (later) S.meta.snz = Date.now() + DAY; save();
+  U.pop = null; $('pop').hidden = true; $('pop').innerHTML = ''; try { U.popFocus && U.popFocus.focus && U.popFocus.focus(); } catch (e) {}
 }
 
 function slipDoc(s) {
@@ -261,9 +366,9 @@ function slipText(s) {
 }
 function calcBox() {
   const w = W(U.wid); if (!w) return '';
-  const basic = +$('s-basic').value || 0, extra = +$('s-extra').value || 0, vale = +$('s-vale').value || 0, cov = $('s-cov').checked;
+  const basic = amount($('s-basic').value), extra = amount($('s-extra').value), vale = amount($('s-vale').value), cov = $('s-cov').checked;
   const c = cov ? contrib(w.kind, w.wage) : ZERO, net = r2(basic + extra - c.ee - vale);
-  return `<div class="scroll"><table><tbody>
+  return `<div class="scroll" tabindex="0" role="region" aria-label="${tx('Talahanayan','Table')}"><table><tbody>
   <tr>${tx(`<td>Kabuuang kita</td>`,`<td>Gross pay</td>`)}<td class="num">${peso(basic + extra)}</td></tr>
   <tr><td>${tx(`Kaltas: SSS`,`Deduction: SSS`)}</td><td class="num">${peso(c.sssEE)}</td></tr><tr><td>${tx(`Kaltas: PhilHealth`,`Deduction: PhilHealth`)}</td><td class="num">${peso(c.phEE)}</td></tr><tr><td>${tx(`Kaltas: Pag-IBIG`,`Deduction: Pag-IBIG`)}</td><td class="num">${peso(c.hEE)}</td></tr>
   ${vale ? `<tr><td>${tx(`Kaltas: bale</td>`,`Deduction: cash advance</td>`)}<td class="num">${peso(vale)}</td></tr>` : ''}
@@ -280,7 +385,7 @@ function vSahod() {
     const ex = S.slips.find(x => x.wid === w.id && x.period === p), works = worksIn(w, p), cov = ex ? ex.cov : covered(w, p);
     top = `<div class="card"><div class="grid">
     ${tx(`<label>Para kay<select`,`<label>For<select`)} id="s-wid">${S.workers.map(x => `<option value="${x.id}" ${x.id === w.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
-    ${tx(`<label>Buwan<input`,`<label>Month<input`)} id="s-period" type="month" value="${p}"></label>
+    ${tx(`<label>Buwan<input`,`<label>Month<input`)} id="s-period" type="month" pattern="\\d{4}-\\d{2}" placeholder="2026-12" value="${p}"></label>
     <label>${tx(`Sahod na binayaran ngayong buwan (₱)`,`Wage paid this month (₱)`)}<input id="s-basic" type="number" min="0" step="0.01" inputmode="decimal" value="${ex ? ex.basic : basicFor(w, p)}"></label>
     <label>${tx(`Dagdag: overtime, bonus (₱)`,`Additions: overtime, bonus (₱)`)}<input id="s-extra" type="number" min="0" step="0.01" inputmode="decimal" value="${ex ? ex.extra : 0}"></label>
     <label>${tx(`Bale / cash advance na ibabawas (₱)`,`Cash advance to deduct (₱)`)}<input id="s-vale" type="number" min="0" step="0.01" inputmode="decimal" value="${ex ? ex.vale : 0}"></label></div>
@@ -310,7 +415,7 @@ function vBayarin() {
   <div class="card"><div class="list">${rs.map(remHtml).join('') || '<p class="muted">' + tx('Wala pang bayarin. Magdagdag ng tao sa Tao.','No dues yet. Add a person under People.') + '</p>'}</div>
   <p class="small muted">${tx(`Kapag Sabado o Linggo ang deadline, inilipat na ito sa kasunod na Lunes. Hindi kasama ang holidays, kaya i-check kung may pasok. Kasama sa halaga ang kaltas sa manggagawa at ambag ng employer.`,`A deadline that falls on a Saturday or Sunday is moved to the following Monday. Holidays are not counted, so check whether offices are open. Amounts include the deduction from the worker and the employer share.`)}</p></div>
   <div class="card"><div class="row"><h3>13th month pay ${y}</h3><label class="chk small"><input type="checkbox" id="b-est" ${U.est ? 'checked' : ''}>${tx(`Isama ang tantiya sa buwang walang payslip`,`Include an estimate for months without a payslip`)}</label></div>
-  <div class="scroll"><table><thead><tr>${tx(`<th>Tao</th>`,`<th>Person</th>`)}<th class="num">${tx(`Basic mula sa payslips`,`Basic pay from payslips`)}</th><th class="num"${tx(`>Tantiya</th>`,`>Estimate</th>`)}<th class="num">13th month</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="muted">' + tx('Wala pang nakalista.','No one listed yet.') + '</td></tr>'}</tbody></table></div>
+  <div class="scroll" tabindex="0" role="region" aria-label="${tx('Talahanayan','Table')}"><table><thead><tr>${tx(`<th>Tao</th>`,`<th>Person</th>`)}<th class="num">${tx(`Basic mula sa payslips`,`Basic pay from payslips`)}</th><th class="num"${tx(`>Tantiya</th>`,`>Estimate</th>`)}<th class="num">13th month</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="muted">' + tx('Wala pang nakalista.','No one listed yet.') + '</td></tr>'}</tbody></table></div>
   <p class="small muted">${tx(`Kuwenta: kabuuang basic na sahod na kinita sa taon, hinati sa 12. May karapatan dito ang kasambahay na nakapagserbisyo nang hindi bababa sa 1 buwan. Ibigay nang hindi lalampas sa Disyembre 24, o sa pag-alis kung aalis bago matapos ang taon.`,`Formula: total basic pay earned in the year, divided by 12. A kasambahay who has served at least 1 month is entitled to it. Pay it on or before December 24, or on leaving if the worker leaves before the year ends.`)}</p></div>`;
 }
 
@@ -399,7 +504,7 @@ function vGabay() {
   <p class="small muted">${tx(`Ayon sa IRR ng Batas Kasambahay, hindi kasama sa depinisyon ng kasambahay ang family driver at ang paminsan-minsan lang na nagtatrabaho.`,`Under the IRR of the Batas Kasambahay, family drivers and people who work only occasionally are not covered by the definition of kasambahay.`)}</p></div>
   <div class="card prose"><h3>${tx(`Sino ang magbabayad ng contributions`,`Who pays the contributions`)}</h3>
   <p>${tx(`Kapag <b>mas mababa sa ₱5,000</b> ang buwanang sahod ng kasambahay, employer ang sasagot ng lahat. Kapag <b>₱5,000 pataas</b>, may bahagi ang kasambahay na kinakaltas sa sahod. Dahil ₱5,500 pataas na ang minimum sa lahat ng rehiyon, halos lahat ay nasa pangalawang kaso.`,`When the monthly wage of the kasambahay is <b>below ₱5,000</b>, the employer pays everything. At <b>₱5,000 or more</b>, the kasambahay has a share that is deducted from the wage. Since the minimum is now ₱5,500 or more in every region, almost everyone falls under the second case.`)}</p>
-  <div class="scroll"><table><thead><tr><th></th>${tx(`<th>Kasambahay / empleyado</th>`,`<th>Kasambahay / employee</th>`)}<th>Employer</th></tr></thead><tbody>
+  <div class="scroll" tabindex="0" role="region" aria-label="${tx('Talahanayan','Table')}"><table><thead><tr><th></th>${tx(`<th>Kasambahay / empleyado</th>`,`<th>Kasambahay / employee</th>`)}<th>Employer</th></tr></thead><tbody>
   <tr><td>SSS</td>${tx(`<td>5% ng MSC</td>`,`<td>5% of MSC</td>`)}<td>${tx(`10% ng MSC, dagdag EC na ₱10 (₱30 kung MSC ₱15,000 pataas)`,`10% of MSC, plus EC of ₱10 (₱30 if MSC is ₱15,000 or more)`)}</td></tr>
   <tr><td>PhilHealth</td><td>2.5%</td><td>${tx(`2.5% (5% lahat; minimum na base ₱10,000, kaya ₱500 ang pinakamababa)`,`2.5% (5% in all; the minimum base is ₱10,000, so ₱500 is the lowest)`)}</td></tr>
   <tr><td>Pag-IBIG</td><td>${tx(`2% (1% kung ₱1,500 pababa)`,`2% (1% if ₱1,500 or less)`)}</td><td>${tx(`2% (hanggang ₱10,000 na sahod, kaya ₱200 ang pinakamataas)`,`2% (on up to ₱10,000 of wage, so ₱200 at most)`)}</td></tr></tbody></table></div>
@@ -419,10 +524,13 @@ function render() {
   document.querySelectorAll('.tabs a').forEach(a => a.getAttribute('href') === '#' + U.tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   TABS.forEach(t => $('v-' + t).classList.toggle('on', t === U.tab));
   $('banner').innerHTML = S.sample ? '<div class="banner"><span><b>' + tx('Halimbawa lang ang nakikita mo.','You are looking at sample data.') + '</b> ' + tx('Hindi totoong tao ang nakalista.','The people listed are not real.') + '</span><button data-act="start">' + tx('Burahin ang halimbawa at magsimula','Clear the sample and start') + '</button></div>' : '';
+  $('bkline').innerHTML = hasRecords() ? `<p class="note ${bkLevel() === 'ok' ? '' : bkLevel() === 'bad' ? 'bad' : 'warn'} small bkline"><span>${esc(bkText())}</span>${bkLevel() === 'ok' ? '' : `<button data-act="gobk">${tx('I-backup', 'Back up')}</button>`}</p>` : '';
   VIEWS[U.tab]();
+  if (!U.pop && !U.edit && !U.pend) { const k = popDue(); if (k) showPop(k); }
 }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && U.pop) closePop(true); else if (e.key === 'Tab' && U.pop) { const f = [...$('pop').querySelectorAll('button,input')]; if (!f.length) return; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); } } });
 function go(t) { if (location.hash === '#' + t) { U.keep = false; render(); } else location.hash = t; window.scrollTo(0, 0); }
-function touch() { if (S.sample) { S.sample = false; } save(); }
+function touch() { if (S.sample) { S.sample = false; } S.meta.chg = (S.meta.chg || 0) + 1; save(); }
 function arm(k) { if (U.arm === k) { U.arm = null; return true; } U.arm = k; render(); return false; }
 
 document.addEventListener('click', e => {
@@ -430,15 +538,21 @@ document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, id = b.dataset.id;
-  if (a === 'start') { S = { sample: false, emp: { name: '', addr: '', type: 'bahay', region: 'NCR', pen: '', letter: '', sssFreq: 'm' }, workers: [], slips: [], paid: {} }; save(); U.edit = 'new'; U.wid = null; U.view = null; U.keep = true; go('tao'); }
+  if (a === 'start') { S = { sample: false, emp: { name: '', addr: '', type: 'bahay', region: 'NCR', pen: '', letter: '', sssFreq: 'm' }, workers: [], slips: [], paid: {}, meta: { bkAt: 0, chg: 0, seen: 0, snz: 0, nopop: false } }; save(); U.edit = 'new'; U.wid = null; U.view = null; U.keep = true; go('tao'); }
   else if (a === 'new') { U.edit = 'new'; render(); }
   else if (a === 'edit') { U.edit = id; render(); }
   else if (a === 'cancel') { U.edit = null; render(); }
   else if (a === 'delw') { if (arm('w' + id)) { S.workers = S.workers.filter(w => w.id !== id); S.slips = S.slips.filter(s => s.wid !== id); touch(); render(); } }
   else if (a === 'dels') { if (arm('s' + id)) { S.slips = S.slips.filter(s => s.id !== id); if (U.view === id) U.view = null; touch(); render(); } }
   else if (a === 'wipe') { if (arm('wipe')) { try { localStorage.removeItem(KEY); } catch (x) {} S = sample(); U.edit = null; U.view = null; render(); toast('' + tx('Nabura na. Halimbawa ulit ang nakikita.','Deleted. Showing the sample again.') + ''); } }
-  else if (a === 'bkcopy') copy(JSON.stringify(S), '' + tx('Nakopya ang backup','Backup copied') + '');
-  else if (a === 'bkload') { try { const d = JSON.parse($('bk').value); if (!d.emp || !Array.isArray(d.workers) || !Array.isArray(d.slips)) throw 0; d.paid = d.paid || {}; S = d; save(); render(); toast('' + tx('Naibalik na ang backup','Backup restored') + ''); } catch (x) { toast('' + tx('Hindi mabasa ang backup. I-paste ang buong text.','Could not read the backup. Paste the whole text.') + ''); } }
+  else if (a === 'bkfile') bkDownload();
+  else if (a === 'bkcopy') navigator.clipboard.writeText(bkJson()).then(() => { bkDone(); toast(tx('Nakopya ang backup. I-paste at itago ito sa labas ng phone.', 'Backup copied. Paste it somewhere outside the phone.')); }, () => toast(tx('Hindi makopya. Gamitin ang I-download ang backup file.', 'Could not copy. Use Download the backup file.')));
+  else if (a === 'bkload') bkRead($('bk').value);
+  else if (a === 'bkyes') { if (U.pend) bkApply(U.pend); }
+  else if (a === 'bkno') { U.pend = null; render(); }
+  else if (a === 'popbk') bkDownload();
+  else if (a === 'poplater') closePop(true);
+  else if (a === 'gobk') { go('tao'); const c = $('backup'); if (c) c.scrollIntoView({ block: 'start' }); }
   else if (a === 'saveslip') { const w = W(U.wid); if (!w) return; const s = makeSlip(w, U.period, $('s-basic').value, $('s-extra').value, $('s-vale').value, $('s-cov').checked, false); const ex = S.slips.find(x => x.wid === w.id && x.period === U.period); if (ex) { s.id = ex.id; s.paid = ex.paid; S.slips[S.slips.indexOf(ex)] = s; } else S.slips.push(s); U.view = s.id; touch(); render(); toast('' + tx('Na-save ang payslip','Payslip saved') + ''); const v = $('slipview'); if (v) v.scrollIntoView({ block: 'start' }); }
   else if (a === 'view') { U.view = id; render(); const v = $('slipview'); if (v) v.scrollIntoView({ block: 'start' }); }
   else if (a === 'closeview') { U.view = null; render(); }
@@ -451,8 +565,8 @@ document.addEventListener('click', e => {
 document.addEventListener('submit', e => {
   e.preventDefault();
   if (e.target.id === 'wform') {
-    const id = e.target.dataset.id, w = { id: id || uid(), name: $('w-name').value.trim(), kind: $('w-kind').value, role: $('w-role').value.trim() || ROLES[0], start: $('w-start').value, wage: r2(+$('w-wage').value || 0), liveIn: $('w-live').value === '1', reg: { sss: $('w-sss').checked, ph: $('w-ph').checked, hdmf: $('w-hdmf').checked } };
-    if (!w.name || !w.start) return;
+    const id = e.target.dataset.id, w = { id: id || uid(), name: $('w-name').value.trim(), kind: $('w-kind').value, role: $('w-role').value.trim() || ROLES[0], start: $('w-start').value, wage: amount($('w-wage').value), liveIn: $('w-live').value === '1', reg: { sss: $('w-sss').checked, ph: $('w-ph').checked, hdmf: $('w-hdmf').checked } };
+    if (!w.name || !/^(19|20)\d\d-\d\d-\d\d$/.test(w.start)) { toast(tx('Ilagay ang pangalan at tamang petsa ng pagsisimula.', 'Enter the name and a valid start date.')); return; }
     if (id) S.workers[S.workers.findIndex(x => x.id === id)] = w; else S.workers.push(w);
     U.edit = null; touch(); render(); toast('' + tx('Na-save si ','Saved ') + '' + w.name);
   }
@@ -461,16 +575,18 @@ document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.paid) { if (t.checked) S.paid[t.dataset.paid] = iso(today()); else delete S.paid[t.dataset.paid]; touch(); render(); }
   else if (t.id === 's-wid') { U.wid = t.value; U.view = null; render(); }
-  else if (t.id === 's-period') { if (t.value) { U.period = t.value; U.view = null; render(); } }
+  else if (t.id === 's-period') { const v = t.value.trim(); if (/^(19|20)\d\d-(0[1-9]|1[0-2])$/.test(v)) { U.period = v; U.view = null; render(); } else { t.value = U.period; toast(tx('Isulat ang buwan nang ganito: ', 'Write the month like this: ') + U.period); } }
   else if (t.id === 'b-est') { U.est = t.checked; render(); }
   else if (t.id === 'k-wid') $('k-doc').innerHTML = contractDoc();
+  else if (t.id === 'bkpick') { const f = t.files && t.files[0]; if (!f) return; if (f.size > 5e6) { toast(tx('Masyadong malaki ang file para maging backup ng Kasama.', 'That file is too large to be a Kasama backup.')); t.value = ''; return; } const r = new FileReader(); r.onload = () => bkRead(String(r.result || '')); r.onerror = () => toast(tx('Hindi mabasa ang file.', 'Could not read the file.')); r.readAsText(f); }
   else if (t.id && t.id.startsWith('e-')) { const k = t.id.slice(2); S.emp[k] = k === 'letter' ? t.value.trim().toUpperCase() : t.value; touch(); render(); }
 });
 document.addEventListener('input', e => {
   const id = e.target.id || '';
+  if (id === 'popstop' || id === 'bk' || id === 'bkpick') return;
   if (/^s-(basic|extra|vale|cov)$/.test(id)) $('s-calc').innerHTML = calcBox();
   else if (id.startsWith('k-') && id !== 'k-wid') $('k-doc').innerHTML = contractDoc();
 });
-addEventListener('hashchange', () => { if (U.keep) U.keep = false; else U.edit = null; U.arm = null; render(); });
+addEventListener('hashchange', () => { if (U.keep) U.keep = false; else U.edit = null; U.arm = null; U.pend = null; render(); });
 render();
 })();

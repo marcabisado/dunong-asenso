@@ -50,7 +50,11 @@ Last full check: 2026-12-21
 
 ## Payroll rates (Sahod and Kasama, both from `sahod/rates.js`)
 
-Kasama (`/kasama/`, for employers) has no rates of its own: it loads `sahod/rates.js`. Change a value there once and both apps change. After any change run `node tests/payroll_parity.mjs`.
+Kasama (`/kasama/`, for employers) has no rates of its own: it loads `sahod/rates.js`. Change a value there once and both apps change. After any change run `node tests/payroll_parity.mjs` and `tests/run_kasama.sh` (its expected numbers are written in plain Python in `tests/test_kasama.py`, so a real rate change fails on purpose there too).
+
+Payroll rates last checked: 2026-12-23 (SSS, PhilHealth and Pag-IBIG had announced no change for 2027; DOLE Labor Advisory No. 21 s.2026 and the ₱90,000 cap confirmed; all 21 kasambahay minimum-wage rows match the NWPC list as of 2026-12-17). Remittance due dates used by Kasama: SSS last day of the following month, or of the month after the quarter for a household paying quarterly; PhilHealth on or before the 25th for a household employer (Circular 2015-016), by PEN last digit for others; Pag-IBIG by the first letter of the employer name.
+
+To do in January 2027: the Sahod page and guides say "2026" in their titles and table headings (rates are unchanged, so only the labels), and `year` in `sahod/rates.js`. The 13th month deadline year now follows the calendar by itself.
 
 | Rate | Current value | Official source to check | Also written in |
 |---|---|---|---|

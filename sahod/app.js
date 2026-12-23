@@ -109,7 +109,7 @@ function thirteenth(){
   const pay=earned/12,free=Math.max(0,R.thirteenth.taxFreeCap-other),taxablePart=Math.max(0,pay-free);
   const card=el('div',{class:'rcard'});
   card.append(el('p',{class:'lbl'},L('13th month pay mo','Your 13th month pay')),el('p',{class:'big1'},peso(pay)));
-  const dl=R.thirteenth.deadline,MTL=['Enero','Pebrero','Marso','Abril','Mayo','Hunyo','Hulyo','Agosto','Setyembre','Oktubre','Nobyembre','Disyembre'],MEN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const dl=R.thirteenth.deadline.slice();dl[0]=Math.max(dl[0],new Date().getFullYear());const MTL=['Enero','Pebrero','Marso','Abril','Mayo','Hunyo','Hulyo','Agosto','Setyembre','Oktubre','Nobyembre','Disyembre'],MEN=['January','February','March','April','May','June','July','August','September','October','November','December'];
   card.append(el('p',{class:'sub1'},L('Dapat matanggap hanggang '+MTL[dl[1]-1]+' '+dl[2]+', '+dl[0],'Due by '+MEN[dl[1]-1]+' '+dl[2]+', '+dl[0])));
   const tb=el('div',{class:'lines'});
   tb.append(line(L('Kabuuang basic salary ngayong taon','Total basic salary this year'),peso(earned)),line(L('÷ 12','÷ 12'),peso(pay),'big'),

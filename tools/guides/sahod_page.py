@@ -42,7 +42,7 @@ def build(head0, style, dfam, analytics):
            "font-src https://fonts.gstatic.com; img-src 'self' data: https://dunong.org; connect-src 'self' https://cloudflareinsights.com https://*.cloudflareinsights.com; "
            "worker-src 'self'; manifest-src 'self'; "
            "object-src 'none'; base-uri 'none'; form-action 'none'")
-    title = "Sahod · 13th month pay calculator, take-home pay, SSS, PhilHealth, Pag-IBIG at MP2"
+    title = "Sahod · 13th month pay at take-home pay calculator"
     desc = "Libreng salary calculator 2026: take-home pay pagkatapos ng SSS, PhilHealth, Pag-IBIG at tax, 13th month pay na may ₱90,000 tax exemption, contribution table, at kita sa Pag-IBIG MP2."
     extra = """<style>
 .lbl2{font-size:14px;color:var(--soft);margin:0 0 6px}

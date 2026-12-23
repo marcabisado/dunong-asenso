@@ -34,6 +34,7 @@ GROUPS = {
                      "how-to-start-a-sari-sari-store", "how-to-use-dunong-tinda", "managing-customer-credit-utang",
                      "pricing-and-markup-for-sari-sari-stores", "simple-inventory-for-small-stores", "stock-count-adjustments-and-suppliers"],
 }
+GROUPS["og-kasama.png"] = ["kasama"]
 BY_SLUG = {slug: img for img, slugs in GROUPS.items() for slug in slugs}
 OG = re.compile(r'(<meta property="og:image" content=")https://asenso\.dunong\.org/og[-a-z]*\.png(")')
 TW = re.compile(r'(<meta name="twitter:image" content=")https://asenso\.dunong\.org/og[-a-z]*\.png(")')

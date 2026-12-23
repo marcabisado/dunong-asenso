@@ -2,7 +2,7 @@
 // Both apps load this same file, so a rate is changed once, here. See RATES.md for sources and where else each value appears.
 // When a rate changes: update it here, update the guides listed in RATES.md, and change "checked".
 window.SAHOD_RATES = {
-  checked: '2026-12-13',
+  checked: '2026-12-23',
   year: 2026,
   // SSS Circular 2024-006 (from Jan 2025, unchanged in 2026): 15% of MSC; employee 5%, employer 10%; MSC above 20,000 goes to MPF
   sss: { eeRate: 0.05, erRate: 0.10, mscMin: 5000, mscMax: 35000, mscStep: 500, regularMax: 20000, ecLow: 10, ecHigh: 30, ecHighFrom: 15000 },

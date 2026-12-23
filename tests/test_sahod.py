@@ -407,6 +407,11 @@ async def t_intelligence(ctx):
     pg = await fresh(ctx, when=at(2026, 12, 23), lang='en')
     check('1 day left' in await pg.inner_text('#s13'), 'English says "1 day left", not "1 days left"')
     await pg.close()
+    # the deadline year follows the calendar, so January never shows last year's deadline
+    for when, want in [(at(2026, 12, 26), 'Disyembre 24, 2026'), (at(2027, 1, 5), 'Disyembre 24, 2027')]:
+        pg = await fresh(ctx, '#13th-month', when=when); await fill(pg, {'tbasic': '20000'})
+        t = await pg.inner_text('#tres'); check(want in t, 'on %s the 13th month result says %s (%s)' % (when.date(), want, t[:90].replace('\n', ' ')))
+        await pg.close()
 
 # =====================================================================
 # 4. UI: layout on small phones, dark mode, accessibility, sizes

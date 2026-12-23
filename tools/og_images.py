@@ -1,7 +1,8 @@
 """Share-preview images (1200x630) for Dunong Asenso.
 
 Run from the repo root:  python3 tools/og_images.py
-Writes og.png (whole section), og-sahod.png, og-hiram.png, og-puhunan.png and og-tinda.png.
+Writes og.png (whole section), og-sahod.png, og-hiram.png, og-puhunan.png, og-tinda.png and og-kasama.png.
+One image only: python3 tools/og_images.py og-kasama.png
 Needs: pip install cairocffi, and the Inter / Inter Display fonts.
 """
 import math
@@ -26,6 +27,8 @@ IMAGES = {
                            sub="Costing para sa home baker at food seller", foot="Libre · Beta · asenso.dunong.org/puhunan", icon="cookie", beta=True),
     "og-tinda.png": dict(label="Tinda · Dunong Asenso", title="Libreng POS para sa sari-sari store at carinderia",
                          sub="Benta, utang, stock at kita", foot="Libre · Beta · Gumagana offline · asenso.dunong.org/tinda", icon="store", beta=True),
+    "og-kasama.png": dict(label="Kasama · Dunong Asenso", title="Payroll para sa may kasambahay o maliit na negosyo",
+                          sub="Hulog, 13th month, payslip at due dates", foot="Libre · Beta · asenso.dunong.org/kasama", icon="people", beta=True),
 }
 
 
@@ -101,6 +104,11 @@ def icon(c, kind, x, y, s):
         c.set_source_rgb(*TILE)
         rrect(c, bx + s * 0.08, cy + s * 0.02, s * 0.18, s * 0.14, s * 0.015); c.fill()
         c.rectangle(cx + s * 0.05, cy + s * 0.02, s * 0.13, s * 0.22); c.fill()
+    elif kind == "people":
+        # an employer in front and a worker beside: two separate figures, the nearer one larger
+        for dx, dy, k in ((0.15, -0.03, 0.8), (-0.11, 0.02, 1.0)):
+            c.arc(cx + dx * s, cy + (dy - 0.13 * k) * s, 0.085 * k * s, 0, 2 * math.pi); c.fill()
+            rrect(c, cx + (dx - 0.14 * k) * s, cy + (dy - 0.02 * k) * s, 0.28 * k * s, 0.26 * k * s, 0.1 * k * s); c.fill()
     elif kind == "cookie":
         c.arc(cx, cy, s * 0.3, 0, 2 * math.pi); c.fill()
         c.set_source_rgb(*TILE)
@@ -143,6 +151,9 @@ def make(name, d):
 
 
 if __name__ == "__main__":
+    import sys
     for n, d in IMAGES.items():
+        if len(sys.argv) > 1 and n not in sys.argv[1:]:
+            continue
         make(n, d)
         print("wrote", n)
