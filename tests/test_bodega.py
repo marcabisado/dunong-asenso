@@ -1,16 +1,19 @@
 """Browser tests for Bodega (/bodega/), the inventory app for companies and churches. Run: tests/run_bodega.sh [group]
-Groups: stock, flows, count, places, backup, reliability, ui, ux (or part of a name).
+Groups: stock, flows, count, places, buy, money, backup, reliability, ui, ux (or part of a name).
 Needs python3 with playwright, and Chrome or Playwright's Chromium. Optional: AXE=path/to/axe.min.js, SHOTS=folder.
 
 Expected stock is worked out here in plain Python (a dict of item, location -> quantity), independently of bodega/app.js."""
 import asyncio, json, os, random, re, sys, time
+from datetime import datetime, timedelta, timezone
 from playwright.async_api import async_playwright
 
 BASE = os.environ.get('BASE', 'http://127.0.0.1:8005')
 AXE = os.environ.get('AXE', '')
 SHOTS = os.environ.get('SHOTS', '')
 ONLY = sys.argv[1] if len(sys.argv) > 1 else ''
-TABS = ['buod', 'items', 'galaw', 'bilang', 'lugar', 'iba']
+TABS = ['buod', 'items', 'galaw', 'bilang', 'bili', 'pera', 'lugar', 'iba']
+MANILA = timezone(timedelta(hours=8))
+def day(n=0): return (datetime.now(MANILA) + timedelta(days=n)).strftime('%Y-%m-%d')
 BAD = re.compile(r'NaN|undefined|Infinity|\[object|\bnull\b')
 HOSTILE = ['<img src=x onerror=window.__x=1>', '"><script>window.__x=1</script>', "';window.__x=1;//", '=HYPERLINK("http://x","y")', '{{7*7}} ${7*7} 😀 ñ']
 fails, warns = [], []
@@ -60,7 +63,7 @@ async def qty(pg, item, loc):
 async def state(pg): return await pg.evaluate("JSON.parse(BODEGA.bkJson())")
 def same(a, b):
     k = lambda m: m['id']
-    return sorted(a['moves'], key=k) == sorted(b['moves'], key=k) and a['items'] == b['items'] and a['locs'] == b['locs']
+    return sorted(a['moves'], key=k) == sorted(b['moves'], key=k) and sorted(a['ents'], key=k) == sorted(b['ents'], key=k) and all(a[x] == b[x] for x in ['items', 'locs', 'sups', 'pos', 'bills'])
 async def body_ok(pg, where):
     t = await pg.inner_text('body'); m = BAD.search(t); check(not m, '%s: page shows "%s"' % (where, m.group(0) if m else ''))
 
@@ -218,6 +221,132 @@ async def t_places(ctx):
     check([i['name'] for i in a['items']] == [i['name'] for i in b['items']], 'items keep their order after a reload')
     await body_ok(pg, 'places'); check(not pg.errs, 'no page errors %s' % pg.errs[:3]); await pg.close()
 
+# ---------- buy: suppliers and purchase orders ----------
+async def add_sup(pg, name, terms=''):
+    await go(pg, 'bili/sup/new'); await pg.fill('#s-name', name); await pg.fill('#s-terms', str(terms)); await pg.click('#sform button.primary'); await pg.wait_for_timeout(60)
+async def t_buy(ctx):
+    await ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
+    pg = await page(ctx)
+    await add_loc(pg, 'Site A'); await add_item(pg, 'Semento', 'sako'); await add_item(pg, 'Pako', 'kg')
+    await go(pg, 'bili/po/new'); check('supplier' in (await pg.inner_text('#v-bili')).lower() and await pg.locator('#poform').count() == 0, 'a PO needs a supplier first')
+    await add_sup(pg, 'RJ Hardware', 'abc'); check('terms' in (await toast(pg)).lower(), 'terms must be a number of days')
+    await pg.fill('#s-terms', '15'); await pg.click('#sform button.primary'); await pg.wait_for_timeout(60)
+    await add_sup(pg, 'rj hardware'); check('ganyan' in await toast(pg), 'two suppliers cannot share a name')
+    sid = (await state(pg))['sups'][0]['id']
+    # new PO with two lines
+    await go(pg, 'bili/po/new'); await pg.wait_for_selector('#poform')
+    await pg.fill('[data-pl="0"][data-f=name]', 'Wala nito'); await pg.fill('[data-pl="0"][data-f=qty]', '40'); await pg.click('[data-st=ordered]'); check('Linya 1' in await toast(pg), 'an unknown item on a line is refused')
+    await pg.fill('[data-pl="0"][data-f=name]', 'Semento'); await pg.fill('[data-pl="0"][data-f=price]', '262')
+    await pg.click('[data-act=poline]'); check(await pg.input_value('[data-pl="0"][data-f=qty]') == '40', 'adding a line keeps what was typed')
+    await pg.fill('[data-pl="1"][data-f=name]', 'Pako'); await pg.fill('[data-pl="1"][data-f=qty]', '6'); await pg.fill('[data-pl="1"][data-f=price]', '95')
+    await pg.click('[data-act=poline]'); await pg.fill('[data-pl="2"][data-f=name]', 'pako'); await pg.fill('[data-pl="2"][data-f=qty]', '4')
+    check('₱11,050.00' in await pg.inner_text('#po-total'), 'running total: %s' % await pg.inner_text('#po-total'))
+    await pg.click('[data-st=ordered]'); await pg.wait_for_timeout(80)
+    st = await state(pg); po = st['pos'][0]; pid = po['id']
+    check(po['no'] == 'PO-0001' and po['st'] == 'ordered' and len(po['lines']) == 2 and po['lines'][1]['qty'] == 10 and po['lines'][1]['price'] == 95, 'PO saved; the same item on two lines is merged: %s' % po['lines'])
+    check(await pg.evaluate("BODEGA.poTotal(BODEGA.state.pos[0])") == 11430 and await qty(pg, 'Semento', 'Main bodega') == 0, 'a PO by itself does not change stock')
+    # copy to send
+    await pg.click('[data-act=pocopy]'); clip = await pg.evaluate("navigator.clipboard.readText()"); check('PO-0001' in clip and 'RJ Hardware' in clip and '40 sako' in clip and '₱11,430.00' in clip, 'copied order text: %s' % clip[:120])
+    # receive part of it
+    await pg.click('a[href="#bili/po/%s/rcv"]' % pid); await pg.wait_for_selector('#rform')
+    r = pg.locator('[data-rcv]'); check(await r.nth(0).input_value() == '40' and await r.nth(1).input_value() == '10', 'receive form starts with what is still due')
+    check(await pg.input_value('#rc-due') == day(15), 'payable due date follows the supplier terms (15 days): %s' % await pg.input_value('#rc-due'))
+    await r.nth(0).fill('25'); await r.nth(1).fill(''); await pg.fill('#rc-ref', 'DR 77'); check('₱6,550.00' in await pg.inner_text('#rc-amt'), 'value received updates as you type')
+    await pg.select_option('#rc-loc', label='Site A'); await pg.click('#rform button.primary'); await pg.wait_for_timeout(80)
+    st = await state(pg); b = st['bills'][0]; m = st['moves'][-1]
+    check(await qty(pg, 'Semento', 'Site A') == 25 and await qty(pg, 'Semento', 'Main bodega') == 0, 'received stock goes to the chosen location')
+    check(m['po'] == pid and m['price'] == 262 and m['note'] == 'DR 77' and m['who'] == 'RJ Hardware', 'the stock-in remembers its PO, price and DR')
+    check(await pg.evaluate("BODEGA.poState(BODEGA.state.pos[0])") == 'part', 'PO is partly received')
+    check(b['kind'] == 'pay' and b['amt'] == 6550 and b['due'] == day(15) and b['po'] == pid and b['sup'] == sid and b['ref'] == 'DR 77', 'a payable is made for what came in: %s' % b)
+    check(st['items'][0]['cost'] == 262, 'item cost follows the PO price')
+    t = await pg.inner_text('#v-bili'); check('Baguhin' not in t and 'Kanselahin' not in t and 'Isara kahit kulang' in t, 'after a receipt: no edit or cancel, but can close as is')
+    # receive the rest, without a payable
+    await go(pg, 'bili/po/%s/rcv' % pid); r = pg.locator('[data-rcv]'); check(await r.nth(0).input_value() == '15' and await r.nth(1).input_value() == '10', 'second receipt offers the remainder')
+    await r.nth(1).fill('x'); await pg.click('#rform button.primary'); check(await qty(pg, 'Semento', 'Main bodega') == 0, 'a bad number stops the receipt')
+    await r.nth(1).fill('10'); await pg.uncheck('#rc-bill'); await pg.click('#rform button.primary'); await pg.wait_for_timeout(80)
+    check(await pg.evaluate("BODEGA.poState(BODEGA.state.pos[0])") == 'done' and len((await state(pg))['bills']) == 1, 'fully received; no payable when unticked')
+    check(await pg.locator('a[href$="/rcv"]').count() == 0, 'nothing more to receive on a complete PO')
+    # reversing a receipt reopens the PO
+    await go(pg, 'galaw'); await pg.locator('#hist [data-act=rev]').first.click(); await pg.locator('#hist [data-act=rev]').first.click()
+    check(await pg.evaluate("BODEGA.poState(BODEGA.state.pos[0])") == 'part' and 'Pera' in await toast(pg), 'reversing a receipt reopens the PO and points to the payable')
+    await go(pg, 'bili/po/' + pid); await pg.click('[data-act=poclose]'); await pg.click('[data-act=poclose]'); check(await pg.evaluate("BODEGA.poState(BODEGA.state.pos[0])") == 'closed', 'close as is')
+    # price history on the item, supplier page total
+    await go(pg, 'items/' + st['items'][0]['id']); check('RJ Hardware' in await pg.inner_text('#prices') and '₱262.00' in await pg.inner_text('#prices'), 'item page lists purchase prices')
+    await go(pg, 'bili/sup/' + sid); check('₱6,550.00' in await pg.inner_text('#v-bili'), 'supplier page shows what is still owed')
+    # draft, edit, order, cancel
+    await pg.click('a[href="#bili/po/new/%s"]' % sid); await pg.wait_for_selector('#poform'); await pg.fill('[data-pl="0"][data-f=name]', 'Pako'); await pg.fill('[data-pl="0"][data-f=qty]', '3'); await pg.click('[data-st=draft]'); await pg.wait_for_timeout(80)
+    st = await state(pg); p2 = st['pos'][1]; check(p2['no'] == 'PO-0002' and p2['st'] == 'draft' and p2['lines'][0]['price'] == 0, 'a draft PO with no price')
+    await pg.click('a[href="#bili/po/%s/edit"]' % p2['id']); await pg.wait_for_selector('#poform'); check(await pg.input_value('[data-pl="0"][data-f=qty]') == '3', 'edit opens with the saved lines')
+    await pg.fill('[data-pl="0"][data-f=qty]', '5'); await pg.click('[data-st=draft]'); await pg.wait_for_timeout(80)
+    st = await state(pg); check(len(st['pos']) == 2 and st['pos'][1]['lines'][0]['qty'] == 5 and st['pos'][1]['no'] == 'PO-0002', 'editing keeps the same PO')
+    await pg.click('[data-act=poorder]'); check(await pg.evaluate("BODEGA.poState(BODEGA.state.pos[1])") == 'ordered', 'mark as ordered')
+    await pg.click('[data-act=pocancel]'); check(await pg.evaluate("BODEGA.poState(BODEGA.state.pos[1])") == 'ordered', 'cancel asks twice'); await pg.click('[data-act=pocancel]'); check(await pg.evaluate("BODEGA.poState(BODEGA.state.pos[1])") == 'cancel', 'cancelled')
+    await go(pg, 'bili'); check(await pg.locator('#polist').count() == 0 and '(2)' in await pg.inner_text('#v-bili'), 'closed and cancelled POs leave the open list')
+    # archived supplier is not offered for new POs
+    await go(pg, 'bili/sup/' + sid); await pg.click('[data-act=sarch]'); await add_sup(pg, 'Iba Supply'); await go(pg, 'bili/po/new'); check('RJ Hardware' not in await pg.inner_text('#po-sup'), 'archived supplier is not offered')
+    a = await state(pg); await pg.reload(); await pg.wait_for_selector('html[data-ready]'); b2 = await state(pg); check(same(a, b2), 'suppliers, POs and payables survive a reload')
+    check(await pg.evaluate("BODEGA.poState(BODEGA.state.pos[0])") == 'closed' and await pg.evaluate("BODEGA.bal(BODEGA.state.bills[0])") == 6550, 'PO status and balance are the same after a reload')
+    for h in ['bili', 'bili/sups', 'bili/po/' + pid, 'bili/po/nope', 'bili/sup/nope', 'bili/po/%s/rcv' % pid]:
+        await go(pg, h); await body_ok(pg, 'buy ' + h[:12])
+    check(not pg.errs, 'no page errors %s' % pg.errs[:3]); await pg.close()
+
+# ---------- money: payables, receivables, loans that never come back ----------
+async def add_bill(pg, kind, who, amt, due='', date=None, ref=''):
+    await go(pg, 'pera/%s/new' % kind); await pg.fill('#b-who', who); await pg.fill('#b-amt', str(amt)); await pg.fill('#b-due', due); await pg.fill('#b-ref', ref)
+    if date: await pg.fill('#b-date', date)
+    await pg.click('#bform button.primary'); await pg.wait_for_timeout(60)
+async def pay(pg, amt, note=''):
+    await pg.fill('#e-amt', str(amt)); await pg.fill('#e-note', note); await pg.click('#eform button.primary'); await pg.wait_for_timeout(50)
+async def t_money(ctx):
+    pg = await page(ctx)
+    B = "BODEGA.bal(BODEGA.state.bills[%d])"
+    await add_bill(pg, 'pay', 'Meralco', 0); check(len((await state(pg))['bills']) == 0, 'zero is not an amount')
+    await add_bill(pg, 'pay', 'Meralco', 100, due=day(-3), date=day(0)); check('due date' in (await toast(pg)).lower() and len((await state(pg))['bills']) == 0, 'a due date before the date is refused')
+    await add_bill(pg, 'pay', 'Meralco', '3,500.50', due=day(1), ref='SOA Dec'); check(await pg.evaluate(B % 0) == 3500.5 and '#pera/b/' in pg.url, 'payable saved and opened')
+    check(await pg.input_value('#e-amt') == '3500.5', 'payment form starts with the balance')
+    await pay(pg, 4000); check(await pg.evaluate(B % 0) == 3500.5 and 'Higit' in await toast(pg), 'cannot pay more than the balance')
+    await pay(pg, 'abc'); await pay(pg, -5); check(await pg.evaluate(B % 0) == 3500.5, 'bad amounts are refused')
+    await pay(pg, 1000, 'GCash 123'); check(await pg.evaluate(B % 0) == 2500.5 and '₱2,500.50' in await pg.inner_text('#bbal'), 'partial payment leaves 2,500.50')
+    check(await pg.locator('[data-act=bvoid]').count() == 0, 'a bill with a payment cannot be voided')
+    await pg.click('[data-act=erev]'); check(await pg.evaluate(B % 0) == 2500.5, 'reversing a payment asks twice'); await pg.click('[data-act=erev]')
+    st = await state(pg); check(await pg.evaluate(B % 0) == 3500.5 and len(st['ents']) == 2 and st['ents'][1]['amt'] == -1000 and st['ents'][1]['rev'] == st['ents'][0]['id'], 'a reversed payment is a new entry; the first stays')
+    check(await pg.locator('[data-act=erev]').count() == 0, 'reversed entries cannot be reversed again')
+    await pay(pg, 3500.5); check(await pg.evaluate(B % 0) == 0 and await pg.locator('#eform').count() == 0, 'paid in full closes the bill')
+    await go(pg, 'pera'); check(await pg.locator('#blist').count() == 0 and '₱0.00' in await pg.inner_text('#ptotal') and '(1)' in await pg.inner_text('#v-pera'), 'a settled bill leaves the open list')
+    # centavos do not drift
+    await add_bill(pg, 'pay', 'Tubig', 0.3); await pay(pg, 0.1); await pay(pg, 0.2); check(await pg.evaluate(B % 1) == 0, '0.10 + 0.20 settles 0.30 exactly')
+    # void
+    await add_bill(pg, 'pay', 'Mali', 999); await pg.click('[data-act=bvoid]'); check((await state(pg))['bills'][2]['void'] is False, 'void asks twice'); await pg.click('[data-act=bvoid]')
+    check((await state(pg))['bills'][2]['void'] is True and await pg.locator('#eform').count() == 0, 'a voided bill takes no payments')
+    # due levels on the summary
+    await add_bill(pg, 'pay', 'Upa', 12000, due=day(3)); await add_bill(pg, 'pay', 'Internet', 1500, due=day(40)); await add_bill(pg, 'rec', 'G. Reyes', 85000, due=day(-1), date=day(-10), ref='Billing 2')
+    await go(pg, 'buod'); d = await pg.inner_text('#dues'); check('Upa' in d and 'Malapit na' in d and 'G. Reyes' in d and 'Lampas na' in d and 'Internet' not in d and 'Mali' not in d, 'summary lists what is overdue or due within 7 days: %s' % d.replace('\n', ' ')[:160])
+    t = await pg.inner_text('#v-buod'); check('₱13,500.00' in t and '₱85,000.00' in t, 'summary totals: to pay 13,500, to collect 85,000')
+    r = await pg.evaluate("[BODEGA.dueLevel('2026-01-01','2026-01-02','2026-01-09'), BODEGA.dueLevel('2026-01-02','2026-01-02','2026-01-09'), BODEGA.dueLevel('2026-01-09','2026-01-02','2026-01-09'), BODEGA.dueLevel('2026-01-10','2026-01-02','2026-01-09'), BODEGA.dueLevel('','2026-01-02','2026-01-09'), BODEGA.parseAmt('1,234.567'), BODEGA.parseAmt('x')]")
+    check(r == ['over', 'soon', 'soon', '', '', 1234.57, None], 'due-date and peso helpers: %s' % r)
+    # receivable: collect part, move the due date
+    await pg.click('#dues a:has-text("G. Reyes")'); await pg.wait_for_selector('#eform'); await pay(pg, 50000, 'tseke 001'); check(await pg.evaluate(B % 5) == 35000, 'collection leaves 35,000 to collect')
+    await pg.fill('#bd-due', day(20)); await pg.dispatch_event('#bd-due', 'change'); await go(pg, 'buod'); check('G. Reyes' not in await pg.inner_text('#dues'), 'moving the due date clears the overdue alert')
+    await go(pg, 'pera/rec'); check('G. Reyes' in await pg.inner_text('#blist') and '₱35,000.00' in await pg.inner_text('#ptotal'), 'receivables list and total')
+    # lent items that are never coming back
+    await add_item(pg, 'Upuan', 'pc', '', '', opening=[10]); await move(pg, 'lend', 'Upuan', 6, 'Main bodega', who='Brgy. San Roque')
+    await go(pg, 'galaw/ret'); await pg.select_option('#g-how', 'loss'); await pg.fill('#g-qty', '2'); await pg.fill('#g-note', 'nasira'); await pg.click('#g-save'); await pg.wait_for_timeout(50)
+    ln = await pg.evaluate("BODEGA.openLoans()"); check(ln[0]['left'] == 4 and await qty(pg, 'Upuan', 'Main bodega') == 4, 'a loss closes part of the loan and puts nothing back in stock')
+    await go(pg, 'galaw'); rows = pg.locator('#hist .item'); n = await rows.count()
+    for i in range(n):
+        if 'Pahiram' in await rows.nth(i).inner_text(): await rows.nth(i).locator('[data-act=rev]').click(); await rows.nth(i).locator('[data-act=rev]').click(); break
+    check(await qty(pg, 'Upuan', 'Main bodega') == 4 and 'naisauli' in await toast(pg), 'a loan with a loss on it cannot be reversed first')
+    await pg.locator('#hist [data-act=rev]').first.click(); await pg.locator('#hist [data-act=rev]').first.click(); ln = await pg.evaluate("BODEGA.openLoans()"); check(ln[0]['left'] == 6, 'reversing the loss puts it back on the lent list')
+    await move(pg, 'ret', qty=6); check(await pg.evaluate("BODEGA.openLoans().length") == 0 and await qty(pg, 'Upuan', 'Main bodega') == 10, 'then a full return closes it')
+    # CSV, reload
+    await go(pg, 'iba')
+    async with pg.expect_download() as dl: await pg.click('[data-act=csvbills]')
+    csv = open(await (await dl.value).path(), encoding='utf-8-sig').read(); check('Receivable,G. Reyes' in csv and ',85000,50000,35000,Open,' in csv and 'Void' in csv and 'Settled' in csv, 'payables and receivables CSV: %s' % csv[-200:].replace('\r\n', ' | '))
+    a = await state(pg); await pg.reload(); await pg.wait_for_selector('html[data-ready]'); b = await state(pg); check(same(a, b) and await pg.evaluate(B % 5) == 35000, 'bills and payments survive a reload')
+    for h in ['pera', 'pera/rec', 'pera/b/nope', 'pera/pay/new', 'pera/rec/new', 'pera/b/' + a['bills'][0]['id'], 'pera/b/' + a['bills'][2]['id']]:
+        await go(pg, h); await body_ok(pg, 'money ' + h[:12])
+    check(not pg.errs, 'no page errors %s' % pg.errs[:3]); await pg.close()
+
 # ---------- backup ----------
 async def t_backup(ctx):
     pg = await page(ctx)
@@ -239,12 +368,22 @@ async def t_backup(ctx):
     for name, body in [('x.json', 'not json'), ('y.json', '{"app":"dunong-tinda"}'), ('z.json', '{"app":"dunong-bodega","locs":[],"items":[],"moves":[]}')]:
         await p2.set_input_files('#bkpick', files=[{'name': name, 'mimeType': 'application/json', 'buffer': body.encode()}]); await p2.wait_for_timeout(120)
         check('Hindi ito backup' in await toast(p2) and await p2.locator('#bkask').count() == 0, 'refuses %s' % name)
+    v1 = dict(before); [v1.pop(k) for k in ['sups', 'pos', 'bills', 'ents']]
+    await p2.set_input_files('#bkpick', files=[{'name': 'v1.json', 'mimeType': 'application/json', 'buffer': json.dumps(v1).encode()}]); await p2.wait_for_selector('#bkask'); await p2.click('#bkyes'); await p2.wait_for_timeout(200)
+    st = await state(p2); check(len(st['moves']) == 3 and st['sups'] == [] and st['bills'] == [], 'a backup from the first test version still restores')
     evil = {'app': 'dunong-bodega', 'meta': {'co': HOSTILE[0], 'me': HOSTILE[1]}, 'locs': [{'id': 'aaaaaaaa', 'name': HOSTILE[0]}, {'id': '../etc', 'name': 'bad id'}, 'junk'],
             'items': [{'id': 'bbbbbbbb', 'name': HOSTILE[1], 'unit': HOSTILE[0], 'cat': HOSTILE[2], 'cost': 'NaN', 'min': {'aaaaaaaa': '1e400', '__proto__': 5}}, {'id': 'cccccccc'}],
             'moves': [{'id': 'dddddddd', 't': 'in', 'at': 1, 'item': 'bbbbbbbb', 'loc': 'aaaaaaaa', 'q': 5, 'who': HOSTILE[0], 'note': HOSTILE[1]}, {'id': 'eeeeeeee', 't': 'evil', 'at': 1, 'item': 'bbbbbbbb', 'loc': 'aaaaaaaa', 'q': 5},
-                      {'id': 'ffffffff', 't': 'in', 'at': 1, 'item': 'bbbbbbbb', 'loc': 'aaaaaaaa', 'q': 'Infinity'}, {'id': 'gggggggg', 't': 'in', 'at': 1, 'item': 'nope', 'loc': 'aaaaaaaa', 'q': 1}, {'id': 'dddddddd', 't': 'in', 'at': 1, 'item': 'bbbbbbbb', 'loc': 'aaaaaaaa', 'q': 100}]}
+                      {'id': 'ffffffff', 't': 'in', 'at': 1, 'item': 'bbbbbbbb', 'loc': 'aaaaaaaa', 'q': 'Infinity'}, {'id': 'gggggggg', 't': 'in', 'at': 1, 'item': 'nope', 'loc': 'aaaaaaaa', 'q': 1}, {'id': 'dddddddd', 't': 'in', 'at': 1, 'item': 'bbbbbbbb', 'loc': 'aaaaaaaa', 'q': 100}],
+            'sups': [{'id': 'ssssssss', 'name': HOSTILE[0], 'terms': 'NaN', 'phone': HOSTILE[1]}, {'id': 'x'}, None],
+            'pos': [{'id': 'pppppppp', 'no': HOSTILE[0], 'sup': 'ssssssss', 'loc': 'aaaaaaaa', 'date': 'soon', 'st': 'weird', 'lines': [{'item': 'bbbbbbbb', 'qty': 3, 'price': 'NaN'}, {'item': 'bbbbbbbb', 'qty': 9}, {'item': 'nope', 'qty': 1}]}, {'id': 'qqqqqqqq', 'sup': 'nope', 'loc': 'aaaaaaaa', 'lines': [{'item': 'bbbbbbbb', 'qty': 1}]}, {'id': 'rrrrrrrr', 'sup': 'ssssssss', 'loc': 'aaaaaaaa', 'lines': 'x'}],
+            'bills': [{'id': 'b1b1b1b1', 'kind': 'pay', 'who': HOSTILE[1], 'amt': 500, 'due': 'never', 'sup': 'nope', 'po': 'pppppppp'}, {'id': 'b2b2b2b2', 'kind': 'pay', 'who': 'x', 'amt': -5}, {'id': 'b3b3b3b3', 'kind': 'steal', 'who': 'x', 'amt': 5}, {'id': 'b4b4b4b4', 'kind': 'rec', 'who': '', 'amt': 5}],
+            'ents': [{'id': 'e1e1e1e1', 'bill': 'b1b1b1b1', 'amt': 200, 'at': 5, 'note': HOSTILE[0]}, {'id': 'e2e2e2e2', 'bill': 'nope', 'amt': 1, 'at': 5}, {'id': 'e3e3e3e3', 'bill': 'b1b1b1b1', 'amt': 'Infinity', 'at': 5}, {'id': 'e1e1e1e1', 'bill': 'b1b1b1b1', 'amt': 100, 'at': 5}]}
     await p2.set_input_files('#bkpick', files=[{'name': 'evil.json', 'mimeType': 'application/json', 'buffer': json.dumps(evil).encode()}]); await p2.wait_for_selector('#bkask'); await p2.click('#bkyes'); await p2.wait_for_timeout(200)
     st = await state(p2); check(len(st['locs']) == 1 and len(st['items']) == 1 and len(st['moves']) == 1 and st['items'][0]['cost'] == 0 and st['items'][0]['min'] == {}, 'a hostile backup is cleaned field by field: %s' % json.dumps(st)[:200])
+    check(len(st['sups']) == 1 and st['sups'][0]['terms'] == 0 and len(st['pos']) == 1 and st['pos'][0]['st'] == 'draft' and st['pos'][0]['lines'] == [{'item': 'bbbbbbbb', 'qty': 9, 'price': 0}] and len(st['bills']) == 1 and 'sup' not in st['bills'][0] and st['bills'][0].get('po') == 'pppppppp' and st['bills'][0]['due'] == '' and len(st['ents']) == 1 and await p2.evaluate('BODEGA.bal(BODEGA.state.bills[0])') == 300, 'hostile suppliers, POs, bills and payments are cleaned too: %s' % json.dumps([st['sups'], st['pos'], st['bills'], st['ents']])[:300])
+    for h in ['bili/sup/ssssssss', 'pera/b/b1b1b1b1', 'bili/sups', 'pera']:
+        await go(p2, h); await body_ok(p2, 'hostile backup ' + h)
     for t in TABS:
         await go(p2, t); await body_ok(p2, 'hostile backup ' + t)
     await go(p2, 'items/bbbbbbbb'); await go(p2, 'galaw')
@@ -271,6 +410,13 @@ async def t_reliability(ctx):
     for i, h in enumerate(HOSTILE):
         await add_item(pg, h, h[:16], h[:40], '', opening=[2, 0]); await add_loc(pg, h + str(i))
         await move(pg, 'lend', h, 1, 'Main bodega', who=h, note=h)
+    for i, h in enumerate(HOSTILE[:3]):
+        await go(pg, 'bili/sup/new'); await pg.fill('#s-name', h + str(i)); await pg.fill('#s-contact', h); await pg.fill('#s-phone', h[:40]); await pg.fill('#s-note', h); await pg.click('#sform button.primary'); await pg.wait_for_timeout(40)
+        await go(pg, 'pera/rec/new'); await pg.fill('#b-who', h); await pg.fill('#b-amt', '10'); await pg.fill('#b-ref', h[:40]); await pg.fill('#b-note', h); await pg.click('#bform button.primary'); await pg.wait_for_timeout(40); await pg.fill('#e-amt', '1'); await pg.fill('#e-note', h); await pg.click('#eform button.primary')
+    await go(pg, 'bili/po/new'); await pg.fill('[data-pl="0"][data-f=name]', HOSTILE[0]); await pg.fill('[data-pl="0"][data-f=qty]', '2'); await pg.fill('#po-note', HOSTILE[1]); await pg.click('[data-st=ordered]'); await pg.wait_for_timeout(60)
+    check(len((await state(pg))['pos']) == 1, 'a PO for a hostile-named item saves as plain text')
+    for h in ['bili', 'bili/sups', 'pera/rec', 'bili/po/' + (await state(pg))['pos'][0]['id'], 'bili/sup/' + (await state(pg))['sups'][0]['id'], 'pera/b/' + (await state(pg))['bills'][0]['id']]:
+        await go(pg, h); await body_ok(pg, 'hostile ' + h[:10])
     await go(pg, 'iba'); await pg.fill('#m-co', HOSTILE[0]); await pg.fill('#m-me', HOSTILE[1]); await pg.keyboard.press('Tab')
     for t in TABS:
         await go(pg, t); await body_ok(pg, 'hostile ' + t)
@@ -301,13 +447,22 @@ async def t_reliability(ctx):
     await p3.evaluate("new Promise(r => { const q = indexedDB.open('dunong-bodega'); q.onsuccess = () => { const d = q.result, t = d.transaction('recs','readwrite'), s = t.objectStore('recs'); s.getAll().onsuccess = e => { for (const x of e.target.result) if (x.k === 'loc') s.delete(x.id) }; t.oncomplete = () => { d.close(); r() } } })")
     await p3.reload(); await p3.wait_for_selector('html[data-ready]'); check('Hindi mabasa' in await p3.inner_text('#banner'), 'unreadable records: a banner says so')
     n = await p3.evaluate("new Promise(r => { const q = indexedDB.open('dunong-bodega'); q.onsuccess = () => { q.result.transaction('moves').objectStore('moves').count().onsuccess = e => r(e.target.result) } })"); check(n == 1, 'unreadable records are not overwritten by the sample'); await c3.close()
+    # a phone that used the first test version (database version 1, no money store) upgrades with its records intact
+    c5 = await ctx.browser.new_context(viewport={'width': 390, 'height': 800}, service_workers='block'); p5 = await c5.new_page(); await p5.goto(BASE + '/bodega/manifest.webmanifest')
+    await p5.evaluate("new Promise(r => { const q = indexedDB.open('dunong-bodega', 1); q.onupgradeneeded = () => { q.result.createObjectStore('recs', { keyPath: 'id' }); q.result.createObjectStore('moves', { keyPath: 'id' }) }; q.onsuccess = () => { const d = q.result, t = d.transaction(['recs', 'moves'], 'readwrite'); t.objectStore('recs').put({ id: 'meta', co: 'Luma', sample: false }); t.objectStore('recs').put({ id: 'Loldloc001', k: 'loc', name: 'Lumang bodega', u: 1 }); t.objectStore('recs').put({ id: 'Iolditem01', k: 'item', name: 'Lumang item', unit: 'pc', u: 1 }); t.objectStore('moves').put({ id: 'oldmove001', t: 'in', at: 5, item: 'olditem01', loc: 'oldloc001', q: 9 }); t.oncomplete = () => { d.close(); r() } } })")
+    errs5 = []; p5.on('pageerror', lambda e: errs5.append(str(e))); await p5.goto(BASE + '/bodega/'); await p5.wait_for_selector('html[data-ready]')
+    check(await qty(p5, 'Lumang item', 'Lumang bodega') == 9 and (await state(p5))['meta']['co'] == 'Luma', 'records from the first test version are kept after the update')
+    await go(p5, 'pera/pay/new'); await p5.fill('#b-who', 'X'); await p5.fill('#b-amt', '50'); await p5.click('#bform button.primary'); await p5.wait_for_timeout(60); await p5.fill('#e-amt', '20'); await p5.click('#eform button.primary'); await p5.wait_for_timeout(100)
+    await p5.reload(); await p5.wait_for_selector('html[data-ready]'); check(await p5.evaluate('BODEGA.state.bills.length && BODEGA.bal(BODEGA.state.bills[0])') == 30 and not errs5, 'the updated phone saves payments (%s)' % errs5[:2]); await c5.close()
     # speed with a big bodega
     c4 = await ctx.browser.new_context(viewport={'width': 390, 'height': 800}, service_workers='block'); p4 = await page(c4, start=False)
     big = {'app': 'dunong-bodega', 'meta': {'co': 'Malaki'}, 'locs': [{'id': 'loc%05d' % i, 'name': 'Lugar %d' % i} for i in range(6)], 'items': [{'id': 'itm%05d' % i, 'name': 'Item %05d' % i, 'cat': 'Cat %d' % (i % 20), 'unit': 'pc', 'min': {'loc00000': 5}} for i in range(3000)],
-           'moves': [{'id': 'mv%06d' % i, 't': 'in' if i % 3 else 'out', 'at': 1700000000000 + i * 60000, 'item': 'itm%05d' % (i % 3000), 'loc': 'loc%05d' % (i % 6), 'q': 7 if i % 3 else -2} for i in range(40000)]}
+           'moves': [dict({'id': 'mv%06d' % i, 't': 'in' if i % 3 else 'out', 'at': 1700000000000 + i * 60000, 'item': 'itm%05d' % (i % 3000), 'loc': 'loc%05d' % (i % 6), 'q': 7 if i % 3 else -2}, **({'po': 'po%05d' % (i % 600), 'price': 10} if i % 3 else {})) for i in range(40000)],
+           'sups': [{'id': 'sup%05d' % i, 'name': 'Supplier %d' % i, 'c': i + 1} for i in range(80)], 'pos': [{'id': 'po%05d' % i, 'no': 'PO-%04d' % (i + 1), 'sup': 'sup%05d' % (i % 80), 'loc': 'loc00000', 'date': '2026-11-01', 'st': 'ordered', 'c': i + 1, 'lines': [{'item': 'itm%05d' % ((i * 5 + j) % 3000), 'qty': 50, 'price': 10} for j in range(5)]} for i in range(600)],
+           'bills': [{'id': 'bil%05d' % i, 'kind': 'pay' if i % 2 else 'rec', 'who': 'Supplier %d' % (i % 80), 'amt': 1000 + i, 'date': '2026-11-01', 'due': day(i % 60 - 20), 'c': i + 1} for i in range(2000)], 'ents': [{'id': 'ent%05d' % i, 'bill': 'bil%05d' % (i % 2000), 'amt': 100, 'at': 1700000000000 + i} for i in range(6000)]}
     await go(p4, 'iba'); await p4.set_input_files('#bkpick', files=[{'name': 'big.json', 'mimeType': 'application/json', 'buffer': json.dumps(big).encode()}]); await p4.wait_for_selector('#bkask'); await p4.click('#bkyes'); await p4.wait_for_function("BODEGA.state.items.length === 3000")
     await p4.wait_for_timeout(1500); t0 = time.time(); await p4.reload(); await p4.wait_for_selector('html[data-ready]'); dt = time.time() - t0; check(dt < 6, 'opens in %.1fs with 3,000 items and 40,000 movements' % dt)
-    for h in ['items', 'galaw', 'buod', 'bilang']:
+    for h in ['items', 'galaw', 'buod', 'bilang', 'bili', 'pera', 'bili/sups', 'bili/po/po00007']:
         t0 = time.time(); await go(p4, h); await p4.evaluate("document.body.offsetHeight"); dt = time.time() - t0; check(dt < 2, '%s tab draws in %.2fs with a big bodega' % (h, dt))
     t0 = time.time(); await move(p4, 'in', 'Item 00007', 3, 'Lugar 0'); dt = time.time() - t0; check(dt < 3, 'saving a movement takes %.2fs with a big bodega' % dt); await c4.close()
 
@@ -316,12 +471,15 @@ async def t_ui(ctx):
     for lang in ['tl', 'en']:
         for w, scheme in [(320, 'light'), (390, 'dark'), (1280, 'light')]:
             c = await ctx.browser.new_context(viewport={'width': w, 'height': 760}, color_scheme=scheme, service_workers='block'); pg = await page(c, lang, start=False)
-            views = TABS + ['items/smplitem01', 'items/new', 'galaw/xfer', 'galaw/lend', 'galaw/ret', 'galaw/adj']
+            views = TABS + ['items/smplitem01', 'items/new', 'galaw/xfer', 'galaw/lend', 'galaw/ret', 'galaw/adj', 'bili/sups', 'bili/sup/smplsupp01', 'bili/sup/new', 'bili/po/new', 'bili/po/smplpord01', 'bili/po/smplpord01/rcv', 'pera/rec', 'pera/pay/new', 'pera/rec/new', 'pera/b/smplbill01', 'pera/b/smplbill03']
             for h in views:
                 await go(pg, h)
                 if h == 'bilang': await pg.click('#cstart button.primary'); await pg.wait_for_selector('#cform')
                 over = await pg.evaluate("document.documentElement.scrollWidth - window.innerWidth"); check(over <= 1, '%s %dpx %s: page is %dpx too wide' % (lang, w, h, over))
                 await body_ok(pg, '%s %s' % (lang, h))
+                if lang == 'en' and w == 390:
+                    left = await pg.evaluate("(() => { const tl = /\\b(ang|mga|sa|ng|na|hindi|wala|lugar|galaw|bilang|ilan|pangalan|petsa|halaga|kabuuan)\\b/i; return document.querySelector('main').innerText.split(/\\n/).filter(s => tl.test(s)).slice(0, 3) })()")
+                    check(not left, 'English %s has Tagalog left: %s' % (h, left))
                 small = await pg.evaluate("[...document.querySelectorAll('main button, main a.btn, main select, main input:not([type=checkbox]):not([type=file])')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 36).map(e => (e.textContent || e.id).trim().slice(0, 20))"); check(not small, '%s %s: small tap targets %s' % (lang, h, small[:4]))
                 if AXE and w != 1280:
                     await pg.route('**/__axe.js', lambda r: r.fulfill(body=open(AXE).read(), content_type='application/javascript')); await pg.add_script_tag(url=BASE + '/__axe.js'); r = await pg.evaluate("axe.run(document, {runOnly: ['wcag2a', 'wcag2aa']}).then(r => r.violations.map(v => v.id + ': ' + v.nodes[0].html.slice(0, 90)))"); check(not r, '%s %s %s accessibility: %s' % (lang, scheme, h, r[:3]))
@@ -374,7 +532,7 @@ async def t_ux(ctx):
     except Exception as e: check(False, 'opens with no internet: %s' % str(e)[:120])
     await c2.close()
 
-GROUPS = [('stock', t_stock), ('flows', t_flows), ('count', t_count), ('places', t_places), ('backup', t_backup), ('reliability', t_reliability), ('ui', t_ui), ('ux', t_ux)]
+GROUPS = [('stock', t_stock), ('flows', t_flows), ('count', t_count), ('places', t_places), ('buy', t_buy), ('money', t_money), ('backup', t_backup), ('reliability', t_reliability), ('ui', t_ui), ('ux', t_ux)]
 
 async def main():
     async with async_playwright() as p:

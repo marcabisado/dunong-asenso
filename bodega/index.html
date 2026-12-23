@@ -104,6 +104,12 @@ a.item:hover b{text-decoration:underline}
 a.btn,label.btn{display:inline-flex;align-items:center;text-decoration:none}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .bkline .btn{padding:6px 12px;min-height:36px}
+.seg a[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.poline{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:end;border-top:1px solid var(--line);padding:10px 0}
+.poline label:first-child{grid-column:1/-1}
+.poline button{padding:9px 0}
+a.tile{color:inherit;text-decoration:none;display:block}
+#eform{margin-top:4px}
 .top h1 span.beta,.beta{display:inline-block;background:#f6c343;color:#3a2a00;font:800 .7rem var(--body);padding:2px 7px;border-radius:6px;vertical-align:middle;letter-spacing:.04em}
 .count input{max-width:120px;text-align:right}
 h2 .pill{vertical-align:middle}
@@ -116,7 +122,7 @@ h2 .pill{vertical-align:middle}
   <span class="lang" role="group" aria-label="Wika / Language"><button type="button" data-setlang="tl">Tagalog</button><button type="button" data-setlang="en">English</button></span>
 </header>
 <nav class="tabs" aria-label="Mga bahagi"><div class="wrap">
-  <a href="#buod">Buod</a><a href="#items">Items</a><a href="#galaw">Galaw</a><a href="#bilang">Bilang</a><a href="#lugar">Lugar</a><a href="#iba">Iba pa</a>
+  <a href="#buod">Buod</a><a href="#items">Items</a><a href="#galaw">Galaw</a><a href="#bilang">Bilang</a><a href="#bili">Bili</a><a href="#pera">Pera</a><a href="#lugar">Lugar</a><a href="#iba">Iba pa</a>
 </div></nav>
 
 <main class="wrap">
@@ -127,6 +133,8 @@ h2 .pill{vertical-align:middle}
   <section class="view" id="v-items"></section>
   <section class="view" id="v-galaw"></section>
   <section class="view" id="v-bilang"></section>
+  <section class="view" id="v-bili"></section>
+  <section class="view" id="v-pera"></section>
   <section class="view" id="v-lugar"></section>
   <section class="view" id="v-iba"></section>
 </main>

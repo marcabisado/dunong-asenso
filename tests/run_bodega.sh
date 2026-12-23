@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs the Bodega browser tests against a local copy of the site.
-# Usage: tests/run_bodega.sh [stock|flows|count|places|backup|reliability|ui|ux]
+# Usage: tests/run_bodega.sh [stock|flows|count|places|buy|money|backup|reliability|ui|ux]
 # Needs: python3 with playwright, and Chrome or Playwright's Chromium. Optional: AXE=path/to/axe.min.js, SHOTS=folder.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
