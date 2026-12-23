@@ -1,4 +1,5 @@
-// All payroll rates and rules used by Sahod, in one place. See RATES.md for sources and where else each value appears.
+// All payroll rates and rules used by Sahod (for employees, /sahod/) AND Kasama (for employers, /kasama/), in one place.
+// Both apps load this same file, so a rate is changed once, here. See RATES.md for sources and where else each value appears.
 // When a rate changes: update it here, update the guides listed in RATES.md, and change "checked".
 window.SAHOD_RATES = {
   checked: '2026-12-13',
@@ -16,5 +17,33 @@ window.SAHOD_RATES = {
   // 13th month pay (PD 851; DOLE Labor Advisory No. 21, s. 2026) and tax exemption of 13th month pay and other benefits (RA 10963)
   thirteenth: { deadline: [2026, 12, 24], taxFreeCap: 90000 },
   // Pag-IBIG MP2: latest declared dividend (for 2025, announced Feb 27, 2026); minimum 500 per payment; 5-year term
+  // Kasambahay (RA 10361, Batas Kasambahay; SSS Circular 2024-007). Used by Kasama, and by Sahod's note for a kasambahay.
+  // employerPaysAllBelow: a monthly wage under this means the employer pays every contribution and nothing is deducted (Sec. 30).
+  // mscMin: the kasambahay SSS table starts lower than the regular one. coverageAfterMonths: SSS, PhilHealth and Pag-IBIG become mandatory.
+  // minWage: monthly minimum per region, [id, name, [[effective date, pesos], ...]] from the regional wage orders (nwpc.dole.gov.ph).
+  kasambahay: { employerPaysAllBelow: 5000, mscMin: 1000, coverageAfterMonths: 1, minWageChecked: '2026-12-23',
+    minWage: [
+      ['NCR', 'NCR (Metro Manila)', [['2026-02-07',7800]]],
+      ['CAR', 'CAR (Cordillera)', [['2025-12-30',6600],['2027-01-02',7000]]],
+      ['I', 'Region I (Ilocos)', [['2026-12-14',7150]]],
+      ['II', 'Region II (Cagayan Valley)', [['2026-12-16',7000]]],
+      ['III', 'Region III (Central Luzon)', [['2025-10-30',6500],['2026-12-30',7500]]],
+      ['IVA', 'Region IV-A (Calabarzon)', [['2026-10-26',7500]]],
+      ['IVB', 'Region IV-B (MIMAROPA)', [['2026-01-01',7000]]],
+      ['V', 'Region V (Bicol)', [['2025-04-05',6000]]],
+      ['VI', 'Region VI (Western Visayas)', [['2026-11-20',7000]]],
+      ['VII', 'Region VII (Central Visayas)', [['2026-10-14',7500]]],
+      ['VIIIa', 'Region VIII: lungsod at 1st class na bayan', [['2025-12-08',6400]]],
+      ['VIIIb', 'Region VIII: ibang bayan', [['2025-12-08',5800]]],
+      ['IXa', 'Region IX: lungsod at 1st class na bayan', [['2026-05-20',6000]]],
+      ['IXb', 'Region IX: ibang bayan', [['2026-05-20',5500]]],
+      ['X', 'Region X (Northern Mindanao)', [['2026-01-16',6500]]],
+      ['XI', 'Region XI (Davao)', [['2026-03-13',6500]]],
+      ['XII', 'Region XII (SOCCSKSARGEN)', [['2026-11-22',6450]]],
+      ['XIII', 'Region XIII (Caraga)', [['2026-01-03',6500]]],
+      ['BARMM', 'BARMM', [['2026-01-08',5500]]],
+      ['NIRa', 'Negros Occidental', [['2026-11-20',7000]]],
+      ['NIRb', 'Negros Oriental at Siquijor', [['2026-10-14',7500]]]
+    ] },
   mp2: { rate: 0.0712, rateYear: 2025, history: [[2025, 0.0712], [2024, 0.0710]], min: 500, years: 5 }
 };

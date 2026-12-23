@@ -120,6 +120,7 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;font-weight:600
   <div id="mres" aria-live="polite"></div>
  </div>
  <p class="hint"><span data-ab="tl">Mga rate para sa 2026. Huling sinuri:</span><span data-ab="en">Rates for 2026. Last checked:</span> <span class="ratesChecked"></span></p>
+ <p class="hint" id="tokasama"><span data-ab="tl">👥 <b>Para ito sa empleyado.</b> Ikaw ba ang nagpapasahod? Para sa may kasambahay o maliit na negosyo, gamitin ang <a href="/kasama/">Kasama</a>: payslip, hulog ng employer at due dates, gamit ang parehong rates.</span><span data-ab="en">👥 <b>This is for employees.</b> Do you pay wages? For a household with a kasambahay or a small business, use <a href="/kasama/">Kasama</a>: payslips, the employer share and due dates, using the same rates.</span></p>
 </section>
 
 <section class="art">

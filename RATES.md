@@ -48,7 +48,9 @@ Last full check: 2026-12-21
 | Landbank AGRISENSO Plus | 3%–4% for SFF/ARBs (sources differ) | landbank.com | `gob_saka.py` |
 | LGU programs (Muntinlupa, Parañaque, Pasig, QC, Manila, Valenzuela, Marikina) | see `gob_lgu.py` | city websites and news | `gob_lgu.py`, hub |
 
-## Payroll rates (Sahod, `sahod/rates.js`)
+## Payroll rates (Sahod and Kasama, both from `sahod/rates.js`)
+
+Kasama (`/kasama/`, for employers) has no rates of its own: it loads `sahod/rates.js`. Change a value there once and both apps change. After any change run `node tests/payroll_parity.mjs`.
 
 | Rate | Current value | Official source to check | Also written in |
 |---|---|---|---|
@@ -58,6 +60,8 @@ Last full check: 2026-12-21
 | BIR withholding tax on compensation | TRAIN table from Jan 1, 2023: ₱0 up to ₱20,833/month (₱250,000/yr), 15/20/25/30/35% | bir.gov.ph (withholding tax table, revenue regulations) | `kaltas-sa-sahod`, `salary-deductions-and-take-home-pay` (full table + examples); Sahod FAQ |
 | 13th month pay | 1/12 of basic salary; deadline Dec 24 (DOLE Labor Advisory each year, No. 21 s.2026); tax-free up to ₱90,000 with other benefits (RA 10963) | dole.gov.ph advisories; Congress bills raising the ₱90,000 cap | `paano-kuwentahin-ang-13th-month-pay`, `how-to-compute-13th-month-pay`; Sahod FAQ; update `deadline` every year after DOLE's advisory (usually November) |
 | Pag-IBIG MP2 dividend | 7.12% for 2025 (announced Feb 27, 2026); next declaration usually Feb–Mar | Pag-IBIG news releases (PNA, GMA, MB) | `pag-ibig-mp2`, `pag-ibig-mp2-savings-guide` (rate and ₱71,842 example); financial literacy guides from `tools/guides/pera_*.py` (MP2 vs others, where to put savings, inflation, scams; scenario tables in `pera_saan.py`); Sahod FAQ; `mp2.rate`, `rateYear`, `history` |
+| Kasambahay rules (`kasambahay` block; used by Kasama and by Sahod's note) | employer pays every contribution when the monthly wage is under ₱5,000 (RA 10361 Sec. 30); kasambahay SSS table starts at MSC ₱1,000 (SSS Circular 2024-007); coverage mandatory after 1 month of service | sss.gov.ph circulars; dole.gov.ph (Batas Kasambahay) | Kasama's Guide tab and contract text (`kasama/app.js`) |
+| Kasambahay monthly minimum wage per region (`kasambahay.minWage`, checked 2026-12-23) | NCR ₱7,800; Regions I ₱7,150, II ₱7,000, III ₱6,500 (₱7,500 from 2026-12-30), IV-A ₱7,500, IV-B ₱7,000, V ₱6,000, VI ₱7,000, VII ₱7,500, VIII ₱6,400/₱5,800, IX ₱6,000/₱5,500, X ₱6,500, XI ₱6,500, XII ₱6,450, Caraga ₱6,500, CAR ₱6,600 (₱7,000 from 2027-01-02), BARMM ₱5,500, Negros Occidental ₱7,000, Negros Oriental and Siquijor ₱7,500. **Taken mostly from a secondary source: confirm each against its wage order.** | nwpc.dole.gov.ph (wage orders for domestic workers) | Kasama only |
 | NCR minimum wage (used as the example in the daily-to-monthly guide) | ₱755 non-agriculture, ₱718 agriculture and small retail/service/manufacturing, from Sep 26, 2026 (Wage Order NCR-28); NCR-27 (₱780 from Jan 20, 2027) is in court and not implemented | nwpc.dole.gov.ph (daily minimum wage rates, wage order matrix); dole.gov.ph news | `arawang-sahod-sa-buwanang-sahod`, `daily-rate-to-monthly-salary` (₱755 and ₱718 in the text, the conversion table rows, the take-home table and the ₱690.10 comparison) — recompute with daily × 313 ÷ 12 and Sahod's rules if it changes |
 
 

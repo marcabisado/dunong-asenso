@@ -13,6 +13,14 @@ function peso(x){return '₱'+(Math.round(x*100)/100).toLocaleString('en-PH',{mi
 function el(tag,attrs,text){const e=document.createElement(tag);if(attrs)for(const k in attrs){if(k==='class')e.className=attrs[k];else e.setAttribute(k,attrs[k])}if(text!=null)e.textContent=text;return e}
 function line(k,v,cls){const r=el('div',{class:'row'+(cls?' '+cls:'')});r.append(el('span',null,k),el('b',null,v));return r}
 function hint(t){return el('p',{class:'hint'},t)}
+// Sahod is for the employee; Kasama (/kasama/) is its partner app for the employer. Both read the same rates.js.
+function toKasama(pay){
+  const p=hint(L('Ikaw ba ang nagpapasahod, o may kasambahay ka? Gamitin ang ','Do you pay wages, or have a kasambahay? Use '));
+  p.append(el('a',{href:'/kasama/'},'Kasama'),L(': payslip, hulog ng employer at due dates, gamit ang parehong rates.',': payslips, the employer share and due dates, using the same rates.'));
+  const k=R.kasambahay;
+  if(k&&pay>0&&pay<k.employerPaysAllBelow){const w=el('p',{class:'warnp'},L('Kasambahay ka ba? Kapag mas mababa sa '+peso(k.employerPaysAllBelow)+' ang buwanang sahod ng kasambahay, employer ang sasagot ng buong contribution at walang kaltas sa iyo. Makikita ang tamang hatian sa ','Are you a kasambahay? When the monthly wage of a kasambahay is below '+peso(k.employerPaysAllBelow)+', the employer pays every contribution and nothing is deducted from you. The right split is shown in '));w.append(el('a',{href:'/kasama/'},'Kasama'),'.');return [w,p]}
+  return [p];
+}
 
 // ---------- rules ----------
 function sssFor(comp){
@@ -87,6 +95,7 @@ function net(){
     el('li',null,L('Pag-IBIG: 2% ng sahod, hanggang ₱200.','Pag-IBIG: 2% of pay, up to ₱200.')));
   d.append(ul);card.append(d);
   card.append(hint(L('Tantiya ito. Puwedeng iba nang kaunti ang payslip mo dahil sa absences, overtime o paraan ng employer mo sa paghati ng kaltas.','This is an estimate. Your payslip may differ a little because of absences, overtime, or how your employer splits deductions.')));
+  toKasama(basic).forEach(x=>card.append(x));
   out.append(card);
 }
 
@@ -144,6 +153,7 @@ function contrib(){
     line(L('Kaltas mo sa isang taon','Your share in a year'),peso(ee*12)));
   card.append(lines);
   card.append(hint(L('Para sa empleyado. Ang self-employed, voluntary at OFW ay may ibang patakaran sa paghulog.','For employees. Self-employed, voluntary and OFW members follow different rules.')));
+  toKasama(pay).forEach(x=>card.append(x));
   out.append(card);
 }
 
