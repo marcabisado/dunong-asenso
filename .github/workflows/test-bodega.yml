@@ -1,0 +1,29 @@
+name: Test Bodega
+
+on:
+  push:
+    branches: [main]
+    paths: ['bodega/**', 'tests/test_bodega.py', 'tests/run_bodega.sh', '.github/workflows/test-bodega.yml']
+  pull_request:
+    paths: ['bodega/**', 'tests/test_bodega.py', 'tests/run_bodega.sh']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install tools
+        run: |
+          pip install playwright
+          test -x /usr/bin/google-chrome || python -m playwright install chromium
+          npm i --prefix /tmp/axe axe-core@4
+      - name: Run browser tests
+        run: AXE=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/run_bodega.sh
